@@ -66,24 +66,24 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   align-items: center;
   gap: 0.6rem;
   padding: 0.45rem 1rem;
-  background: rgba(247, 245, 240, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(26, 26, 26, 0.12);
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.2px solid rgba(44, 38, 32, 0.35);
   border-radius: 999px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 6px 20px -2px rgba(45, 35, 25, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   font-family: var(--font-mono, monospace);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
-  color: var(--gray-800, #2a2a2a);
+  color: #2c2520;
   pointer-events: auto;
   transition: all 0.4s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .webgl-zone-pill:hover {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(200, 16, 46, 0.3);
-  box-shadow: 0 6px 22px rgba(200, 16, 46, 0.12);
+  background: #ffffff;
+  border-color: rgba(200, 16, 46, 0.45);
+  box-shadow: 0 8px 24px rgba(200, 16, 46, 0.15), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .webgl-zone-pill .pill-dot {
@@ -153,30 +153,30 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   letter-spacing: 0.04em;
 }
 
-/* 3D Room Quick Teleport Rail (Inside HUD) */
+/* 3D Room Quick Teleport Rail (Inside HUD) - Line Art with Shades */
 .webgl-room-rail {
   display: flex;
   align-items: center;
   gap: 0.4rem;
   pointer-events: auto;
-  background: rgba(247, 245, 240, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  padding: 0.3rem 0.45rem;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 0.32rem 0.55rem;
   border-radius: 999px;
-  border: 1px solid rgba(26, 26, 26, 0.12);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  border: 1.5px solid rgba(44, 38, 32, 0.35);
+  box-shadow: 0 8px 24px rgba(45, 35, 25, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .webgl-rail-btn {
   background: transparent;
-  border: none;
+  border: 1.2px solid transparent;
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--gray-600, #606060);
+  font-weight: 700;
+  color: #4a4036;
   cursor: pointer;
   transition: all 0.25s ease;
   display: inline-flex;
@@ -185,69 +185,75 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 }
 
 .webgl-rail-btn:hover {
-  background: rgba(26, 26, 26, 0.08);
-  color: var(--black, #0a0a0a);
+  background: rgba(44, 38, 32, 0.06);
+  color: #1a1614;
 }
 
 .webgl-rail-btn.active {
-  background: var(--black, #0a0a0a);
-  color: var(--white, #ffffff);
+  background: rgba(200, 16, 46, 0.08);
+  border-color: #c8102e;
+  color: #c8102e;
+  box-shadow: 0 2px 8px rgba(200, 16, 46, 0.15);
 }
 
 .webgl-rail-btn[data-rail-zone="spotify"].active {
-  background: #1db954;
-  color: #ffffff;
-  box-shadow: 0 0 14px rgba(29, 185, 84, 0.45);
+  background: rgba(29, 185, 84, 0.1);
+  border-color: #1db954;
+  color: #1db954;
+  box-shadow: 0 2px 10px rgba(29, 185, 84, 0.25);
 }
 
 .webgl-rail-btn[data-rail-zone="gaming"].active {
-  background: #ff007f;
-  color: #ffffff;
-  box-shadow: 0 0 14px rgba(255, 0, 127, 0.45);
+  background: rgba(200, 16, 46, 0.1);
+  border-color: #c8102e;
+  color: #c8102e;
+  box-shadow: 0 2px 10px rgba(200, 16, 46, 0.25);
 }
 
 .webgl-rail-btn .rail-kanji {
   font-family: var(--font-jp, serif);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #c8102e;
 }
 
-/* Reset Perspective Button */
+/* Reset Perspective Button & Tour Button - Line Art with Shades */
 .webgl-reset-cam,
 .webgl-tour-btn {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.45rem 0.95rem;
-  background: rgba(247, 245, 240, 0.9);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(26, 26, 26, 0.12);
+  padding: 0.42rem 0.88rem;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.2px solid rgba(44, 38, 32, 0.3);
   border-radius: 999px;
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.08em;
-  color: var(--gray-800, #2a2a2a);
+  color: #1a1614;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 14px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition: all 0.3s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .webgl-reset-cam:hover,
 .webgl-tour-btn:hover {
-  background: var(--black, #0a0a0a);
-  color: var(--white, #ffffff);
-  border-color: var(--black, #0a0a0a);
+  background: #ffffff;
+  color: #c8102e;
+  border-color: #c8102e;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 20px rgba(200, 16, 46, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .webgl-tour-btn.active {
-  background: #961a14;
+  background: #c8102e;
   color: #ffffff;
-  border-color: #961a14;
-  box-shadow: 0 0 14px rgba(150, 26, 20, 0.45);
+  border-color: #c8102e;
+  box-shadow: 0 0 14px rgba(200, 16, 46, 0.45);
 }
 
 .webgl-reset-cam .reset-icon {
@@ -272,51 +278,55 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.65rem;
-  background: rgba(247, 245, 240, 0.85);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(26, 26, 26, 0.1);
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.2px solid rgba(44, 38, 32, 0.3);
   border-radius: 999px;
   font-family: var(--font-mono, monospace);
   font-size: 0.62rem;
   font-weight: 600;
-  color: var(--gray-700, #404040);
+  color: #2c2520;
+  box-shadow: 0 4px 12px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .spatial-badge kbd {
-  background: var(--black, #0a0a0a);
-  color: var(--white, #ffffff);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a1614;
   padding: 0.1rem 0.35rem;
   border-radius: 3px;
+  border: 1px solid rgba(44, 38, 32, 0.35);
   font-size: 0.58rem;
   font-weight: 700;
+  box-shadow: 0 1px 3px rgba(45, 35, 25, 0.08), inset 0 -1px 0 rgba(44, 38, 32, 0.12);
 }
 
 .webgl-exit-3d-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.35rem 0.85rem;
-  background: rgba(247, 245, 240, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(200, 16, 46, 0.38);
+  padding: 0.38rem 0.88rem;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(200, 16, 46, 0.5);
   border-radius: 999px;
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--accent, #c8102e);
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(200, 16, 46, 0.12);
+  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
 }
 
 .webgl-exit-3d-btn:hover {
-  background: var(--accent, #c8102e);
+  background: #c8102e;
   color: #ffffff;
-  border-color: var(--accent, #c8102e);
-  box-shadow: 0 4px 18px rgba(200, 16, 46, 0.35);
+  border-color: #c8102e;
+  box-shadow: 0 6px 20px rgba(200, 16, 46, 0.35);
   transform: translateY(-1px);
 }
 
@@ -329,8 +339,8 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 .webgl-exit-3d-btn .exit-btn-kbd {
   display: inline-block;
   padding: 0.08rem 0.35rem;
-  background: rgba(200, 16, 46, 0.12);
-  border: 1px solid rgba(200, 16, 46, 0.25);
+  background: rgba(200, 16, 46, 0.08);
+  border: 1px solid rgba(200, 16, 46, 0.3);
   border-radius: 3px;
   font-size: 0.58rem;
   font-family: var(--font-mono, monospace);
@@ -359,16 +369,18 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   display: inline-flex;
   align-items: center;
   gap: 0.95rem;
-  padding: 0.5rem 0.55rem 0.5rem 0.55rem;
-  background: linear-gradient(135deg, #181512 0%, #0a0908 100%);
-  color: #f8f6f0;
-  border: 1px solid rgba(212, 175, 55, 0.55);
+  padding: 0.45rem 0.65rem 0.45rem 0.55rem;
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.95) 0%, rgba(247, 242, 232, 0.90) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #1a1614;
+  border: 1.5px solid rgba(44, 38, 32, 0.5);
   border-radius: 100px;
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 28px -4px rgba(10, 8, 6, 0.35), 0 0 18px rgba(200, 16, 46, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 28px -4px rgba(45, 35, 25, 0.14), 0 2px 8px rgba(45, 35, 25, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: none;
 }
 
@@ -376,7 +388,7 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  background: linear-gradient(90deg, transparent, rgba(200, 16, 46, 0.06), rgba(212, 175, 55, 0.1), transparent);
   transform: translateX(-100%);
   transition: transform 0.75s ease;
 }
@@ -386,16 +398,16 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 }
 
 .hero-3d-enter-btn:hover {
-  background: linear-gradient(135deg, #241f1a 0%, #12100d 100%);
-  border-color: rgba(212, 175, 55, 0.9);
-  transform: translateY(-3px);
-  box-shadow: 0 14px 38px -4px rgba(200, 16, 46, 0.35), 0 0 25px rgba(212, 175, 55, 0.35);
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #c8102e;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -4px rgba(200, 16, 46, 0.22), 0 4px 12px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+  color: #1a1614;
 }
 
 .hero-3d-enter-btn:active {
   transform: translateY(1px);
-  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.25);
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.18);
 }
 
 .hero-3d-enter-btn .enter-btn-kanji {
@@ -403,42 +415,44 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.08em;
-  padding: 0.45rem 0.85rem;
-  background: linear-gradient(135deg, #c8102e 0%, #8c1020 100%);
-  color: #ffffff;
+  padding: 0.42rem 0.82rem;
+  background: rgba(200, 16, 46, 0.07);
+  color: #c8102e;
   border-radius: 100px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 2px 8px rgba(200, 16, 46, 0.45);
+  border: 1.5px solid #c8102e;
+  box-shadow: 0 2px 8px rgba(200, 16, 46, 0.15), inset 0 0 6px rgba(200, 16, 46, 0.08);
   transition: all 0.3s ease;
 }
 
 .hero-3d-enter-btn:hover .enter-btn-kanji {
-  background: linear-gradient(135deg, #e01538 0%, #a81226 100%);
-  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.6);
+  background: #c8102e;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.4);
 }
 
 .hero-3d-enter-btn .enter-btn-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #fcfbfa;
-  padding-left: 0.2rem;
+  color: #1a1614;
+  padding-left: 0.15rem;
 }
 
 .enter-btn-arrow-wrap {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: rgba(44, 38, 32, 0.05);
+  border: 1.5px solid rgba(44, 38, 32, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  color: #f7f4ee;
-  margin-right: 0.2rem;
+  color: #1a1614;
+  margin-right: 0.15rem;
+  box-shadow: 0 2px 6px rgba(45, 35, 25, 0.06);
 }
 
 .hero-3d-enter-btn .enter-btn-arrow {
@@ -449,8 +463,9 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 .hero-3d-enter-btn:hover .enter-btn-arrow-wrap {
   background: #c8102e;
   border-color: #c8102e;
+  color: #ffffff;
   transform: translateX(3px);
-  box-shadow: 0 0 10px rgba(200, 16, 46, 0.6);
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.45);
 }
 
 .hero-3d-hint {
@@ -611,12 +626,13 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-label {
     scrollbar-width: none;
     max-width: 100%;
     gap: 0.35rem;
-    padding: 0.3rem 0.6rem;
-    background: rgba(22, 19, 16, 0.9);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 0.32rem 0.65rem;
+    background: rgba(255, 253, 248, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(44, 38, 32, 0.35);
     border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(45, 35, 25, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     pointer-events: auto;
   }
   .webgl-room-rail::-webkit-scrollbar {
@@ -626,14 +642,38 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-label {
   .webgl-rail-btn {
     padding: 0.35rem 0.65rem;
     font-size: 0.62rem;
+    font-weight: 700;
+    color: #4a4036;
     flex-shrink: 0;
   }
 
-  .webgl-controls-hint {
-    align-self: center;
-    font-size: 0.6rem;
-    padding: 0.3rem 0.75rem;
+  .webgl-hud-actions-dock {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
     pointer-events: auto;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .webgl-hud-actions-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .webgl-hud-actions-dock .webgl-hud-btn,
+  .webgl-hud-actions-dock .webgl-tour-btn,
+  .webgl-hud-actions-dock .webgl-reset-cam {
+    padding: 0.32rem 0.62rem;
+    font-size: 0.62rem;
+    flex-shrink: 0;
+  }
+
+  .webgl-touch-controls {
+    bottom: calc(4.6rem + var(--sab, 0px));
+    left: 1.25rem;
   }
 
   .hero-3d-enter-btn .enter-btn-label {
@@ -716,18 +756,18 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   pointer-events: auto;
 }
 
-/* 9. Spatial Compass Rose (方位磁石) */
+/* 9. Spatial Compass Rose (方位磁石) - Line Art with Paper Shades */
 .webgl-compass {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.3rem 0.75rem;
-  background: rgba(247, 245, 240, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(26, 26, 26, 0.12);
+  padding: 0.32rem 0.75rem;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.2px solid rgba(44, 38, 32, 0.32);
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 14px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   user-select: none;
 }
 
@@ -735,9 +775,10 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1.5px solid rgba(26, 26, 26, 0.2);
+  border: 1.2px solid rgba(44, 38, 32, 0.35);
   position: relative;
-  background: radial-gradient(circle, #fffdfa 0%, #f0eae1 100%);
+  background: radial-gradient(circle, #ffffff 0%, #f6f1e8 100%);
+  box-shadow: inset 0 1px 2px rgba(45, 35, 25, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -748,7 +789,7 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   font-family: var(--font-jp, serif);
   font-size: 0.45rem;
   font-weight: 700;
-  color: var(--gray-600, #666666);
+  color: #6b6055;
   line-height: 1;
 }
 
@@ -763,7 +804,7 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   position: absolute;
   top: 5px;
   left: 13px;
-  background: linear-gradient(to bottom, #c8102e 50%, #1a1a1a 50%);
+  background: linear-gradient(to bottom, #c8102e 50%, #2c2520 50%);
   border-radius: 1px;
   transform-origin: center center;
   transition: transform 0.1s linear;
@@ -779,52 +820,59 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
   font-weight: 700;
-  color: var(--black, #0a0a0a);
+  color: #1a1614;
   letter-spacing: 0.06em;
 }
 
 .compass-sub {
   font-family: var(--font-mono, monospace);
   font-size: 0.5rem;
-  color: var(--gray-500, #808080);
+  color: #8a7e72;
   letter-spacing: 0.1em;
 }
 
-/* 10. HUD Action Buttons (Time-of-Day, Sound, Tour) */
+/* 10. HUD Action Buttons Dock & Line-Art Buttons */
+.webgl-hud-actions-dock {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  pointer-events: auto;
+}
+
 .webgl-hud-btn {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.45rem 0.85rem;
-  background: rgba(247, 245, 240, 0.9);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(26, 26, 26, 0.12);
+  padding: 0.42rem 0.85rem;
+  background: rgba(255, 253, 248, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.2px solid rgba(44, 38, 32, 0.32);
   border-radius: 999px;
   font-family: var(--font-mono, monospace);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--gray-800, #2a2a2a);
+  color: #2c2520;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 14px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition: all 0.3s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .webgl-hud-btn:hover {
-  background: var(--black, #0a0a0a);
-  color: var(--white, #ffffff);
-  border-color: var(--black, #0a0a0a);
+  background: #ffffff;
+  color: #1a1614;
+  border-color: rgba(44, 38, 32, 0.65);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 22px rgba(45, 35, 25, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .webgl-hud-btn.active {
-  background: #961a14;
-  color: #ffffff;
-  border-color: #961a14;
-  box-shadow: 0 0 14px rgba(150, 26, 20, 0.45);
+  background: rgba(200, 16, 46, 0.08);
+  color: #c8102e;
+  border-color: #c8102e;
+  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.2);
 }
 
 /* 11. Diegetic In-Scene Inspection Modal */
@@ -988,14 +1036,17 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
 }
 
 .diegetic-action-btn.primary {
-  background: #1c1916;
-  color: #ffffff;
-  border: 1px solid #1c1916;
+  background: rgba(200, 16, 46, 0.08);
+  color: #c8102e;
+  border: 1.5px solid #c8102e;
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .diegetic-action-btn.primary:hover {
-  background: var(--accent, #c8102e);
-  border-color: var(--accent, #c8102e);
+  background: #c8102e;
+  color: #ffffff;
+  border-color: #c8102e;
+  box-shadow: 0 6px 18px rgba(200, 16, 46, 0.35);
   transform: translateY(-1px);
 }
 
@@ -1189,17 +1240,17 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   align-items: center;
   gap: 0.65rem;
   padding: 0.55rem 1.25rem;
-  background: rgba(247, 245, 240, 0.94);
+  background: rgba(255, 253, 248, 0.95);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(26, 26, 26, 0.18);
+  border: 1.5px solid rgba(44, 38, 32, 0.4);
   border-radius: 999px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 24px -2px rgba(45, 35, 25, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   font-family: var(--font-mono, monospace);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.09em;
-  color: #1a1a1a;
+  color: #1a1614;
   cursor: pointer;
   pointer-events: auto;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1207,11 +1258,11 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
 }
 
 .return-to-3d-btn:hover {
-  background: #1a1a1a;
-  color: #f7f5f0;
-  border-color: #1a1a1a;
+  background: #ffffff;
+  color: #1a1614;
+  border-color: #c8102e;
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18), 0 0 14px rgba(200, 16, 46, 0.25);
+  box-shadow: 0 12px 28px -4px rgba(200, 16, 46, 0.22), 0 2px 8px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .return-to-3d-btn:active {
@@ -1280,14 +1331,14 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  background: rgba(22, 19, 16, 0.92);
+  background: rgba(255, 253, 248, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 175, 55, 0.5);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 18px rgba(212, 175, 55, 0.2);
-  padding: 0.7rem 1.25rem;
+  border: 1.5px solid rgba(44, 38, 32, 0.35);
+  box-shadow: 0 10px 32px -4px rgba(45, 35, 25, 0.16), 0 2px 8px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  padding: 0.65rem 1.25rem;
   border-radius: 9999px;
-  color: #f5ede0;
+  color: #1a1614;
 }
 
 .lazy-badge-kanji {
@@ -1296,12 +1347,14 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   justify-content: center;
   width: 28px;
   height: 28px;
-  background: #c8102e;
-  color: #fff;
+  background: rgba(200, 16, 46, 0.08);
+  color: #c8102e;
+  border: 1.2px solid #c8102e;
   font-family: var(--font-jp, serif);
   font-size: 0.9rem;
   font-weight: 700;
-  border-radius: 4px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(200, 16, 46, 0.15);
 }
 
 .lazy-badge-body {
@@ -1314,20 +1367,20 @@ body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #d4af37;
+  color: #1a1614;
 }
 
 .lazy-badge-sub {
   font-size: 0.68rem;
-  color: #a89f91;
+  color: #6b6055;
   font-family: var(--font-sans, sans-serif);
 }
 
 .lazy-badge-spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(212, 175, 55, 0.25);
-  border-top-color: #d4af37;
+  border: 2px solid rgba(44, 38, 32, 0.15);
+  border-top-color: #c8102e;
   border-radius: 50%;
   animation: lazySpin 0.8s linear infinite;
 }
@@ -1382,11 +1435,11 @@ body.mode-3d-fullscreen .webgl-touch-controls {
   width: 104px;
   height: 104px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(30, 26, 22, 0.85) 0%, rgba(14, 12, 10, 0.94) 100%);
+  background: radial-gradient(circle, rgba(255, 253, 248, 0.94) 0%, rgba(246, 240, 230, 0.88) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(212, 175, 55, 0.45);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(212, 175, 55, 0.15);
+  border: 1.5px solid rgba(44, 38, 32, 0.45);
+  box-shadow: 0 10px 32px rgba(45, 35, 25, 0.18), inset 0 0 0 3px rgba(212, 175, 55, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1396,15 +1449,15 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 }
 
 .joystick-base.touch-active {
-  border-color: rgba(200, 16, 46, 0.8);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(200, 16, 46, 0.35), inset 0 0 18px rgba(200, 16, 46, 0.2);
+  border-color: #c8102e;
+  box-shadow: 0 12px 36px rgba(200, 16, 46, 0.25), inset 0 0 0 3px rgba(200, 16, 46, 0.25), inset 0 1px 0 rgba(255, 255, 255, 1);
   cursor: grabbing;
 }
 
 .joystick-guide-arrow {
   position: absolute;
   font-size: 0.55rem;
-  color: rgba(212, 175, 55, 0.5);
+  color: rgba(200, 16, 46, 0.7);
   pointer-events: none;
   line-height: 1;
 }
@@ -1418,9 +1471,9 @@ body.mode-3d-fullscreen .webgl-touch-controls {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #423830 0%, #1a1614 70%, #0d0b0a 100%);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f6f1e8 70%, #ede5d8 100%);
   border: 2px solid #c8102e;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 10px rgba(200, 16, 46, 0.45);
+  box-shadow: 0 6px 18px rgba(45, 35, 25, 0.2), 0 0 8px rgba(200, 16, 46, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1431,15 +1484,14 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 
 .joystick-base.touch-active .joystick-stick {
   transition: none;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7), 0 0 16px rgba(200, 16, 46, 0.7);
+  box-shadow: 0 6px 22px rgba(200, 16, 46, 0.35), 0 0 12px rgba(200, 16, 46, 0.4), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 .joystick-kanji {
   font-family: var(--font-jp, serif);
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #ffcccc;
-  text-shadow: 0 0 6px rgba(200, 16, 46, 0.8);
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #c8102e;
   pointer-events: none;
 }
 
@@ -1451,13 +1503,13 @@ body.mode-3d-fullscreen .webgl-touch-controls {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(24, 20, 17, 0.88);
+  background: rgba(255, 253, 248, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
-  color: #c0b8ad;
+  border: 1.5px solid rgba(212, 175, 55, 0.7);
+  color: #2c2520;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 18px rgba(45, 35, 25, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition: all 0.25s ease;
   touch-action: manipulation;
   pointer-events: auto;
@@ -1466,22 +1518,24 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 .touch-sprint-btn .sprint-icon {
   font-size: 0.95rem;
   line-height: 1;
+  color: #c8102e;
 }
 
 .touch-sprint-btn .sprint-label {
   font-family: var(--font-mono, monospace);
   font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   line-height: 1;
   margin-top: 2px;
+  color: #2c2520;
 }
 
 .touch-sprint-btn.active {
-  background: #c8102e;
-  border-color: #ff6666;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(200, 16, 46, 0.7);
+  background: rgba(200, 16, 46, 0.12);
+  border-color: #c8102e;
+  color: #c8102e;
+  box-shadow: 0 0 18px rgba(200, 16, 46, 0.35);
   transform: scale(1.08);
 }
 
