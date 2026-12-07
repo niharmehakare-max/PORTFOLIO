@@ -171,13 +171,14 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 .webgl-rail-btn {
   background: transparent;
   border: 1.2px solid transparent;
-  padding: 0.35rem 0.75rem;
+  padding: 0.35rem 0.72rem;
   border-radius: 999px;
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: #4a4036;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.25s ease;
   display: inline-flex;
   align-items: center;
@@ -357,7 +358,7 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 
 /* 3. Hero 3D Enter CTA Button */
 .hero-3d-enter-wrapper {
-  margin-top: 1.25rem;
+  margin-top: clamp(1.25rem, 2.5vh, 1.65rem);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -368,18 +369,18 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 .hero-3d-enter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.95rem;
-  padding: 0.45rem 0.65rem 0.45rem 0.55rem;
-  background: linear-gradient(135deg, rgba(255, 253, 248, 0.95) 0%, rgba(247, 242, 232, 0.90) 100%);
+  gap: 0.75rem;
+  padding: 0.38rem 0.55rem 0.38rem 0.45rem;
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.94) 0%, rgba(247, 242, 232, 0.88) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: #1a1614;
-  border: 1.5px solid rgba(44, 38, 32, 0.5);
+  border: 1.2px solid rgba(44, 38, 32, 0.32);
   border-radius: 100px;
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 28px -4px rgba(45, 35, 25, 0.14), 0 2px 8px rgba(45, 35, 25, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 20px -4px rgba(45, 35, 25, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: none;
 }
@@ -412,15 +413,15 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 
 .hero-3d-enter-btn .enter-btn-kanji {
   font-family: var(--font-jp, serif);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 900;
   letter-spacing: 0.08em;
-  padding: 0.42rem 0.82rem;
+  padding: 0.36rem 0.72rem;
   background: rgba(200, 16, 46, 0.07);
   color: #c8102e;
   border-radius: 100px;
-  border: 1.5px solid #c8102e;
-  box-shadow: 0 2px 8px rgba(200, 16, 46, 0.15), inset 0 0 6px rgba(200, 16, 46, 0.08);
+  border: 1.2px solid rgba(200, 16, 46, 0.75);
+  box-shadow: 0 2px 6px rgba(200, 16, 46, 0.12), inset 0 0 6px rgba(200, 16, 46, 0.06);
   transition: all 0.3s ease;
 }
 
@@ -432,27 +433,27 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 
 .hero-3d-enter-btn .enter-btn-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #1a1614;
-  padding-left: 0.15rem;
+  padding-left: 0.1rem;
 }
 
 .enter-btn-arrow-wrap {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: rgba(44, 38, 32, 0.05);
-  border: 1.5px solid rgba(44, 38, 32, 0.45);
+  border: 1.2px solid rgba(44, 38, 32, 0.35);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   color: #1a1614;
-  margin-right: 0.15rem;
-  box-shadow: 0 2px 6px rgba(45, 35, 25, 0.06);
+  margin-right: 0.1rem;
+  box-shadow: 0 2px 6px rgba(45, 35, 25, 0.05);
 }
 
 .hero-3d-enter-btn .enter-btn-arrow {
@@ -603,6 +604,27 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-label {
 }
 
 /* 6. Responsive Tuning */
+@media (max-width: 1380px) and (min-width: 901px) {
+  .webgl-hud-bottom {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  .webgl-rail-btn {
+    padding: 0.3rem 0.58rem;
+    font-size: 0.62rem;
+  }
+
+  .webgl-hud-btn,
+  .webgl-tour-btn,
+  .webgl-reset-cam {
+    padding: 0.36rem 0.68rem;
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 900px) {
   .webgl-hud-overlay {
     padding: calc(1.2rem + var(--sat, 0px)) 1rem calc(1rem + var(--sab, 0px)) 1rem;

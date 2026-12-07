@@ -251,8 +251,10 @@ function initHero() {
     // Center divider
     setTimeout(() => {
       const divider = document.querySelector('.center-divider');
-      divider.style.transition = 'transform 1s cubic-bezier(0.16, 1, 0.3, 1)';
-      divider.style.transform = 'scaleY(1)';
+      if (divider) {
+        divider.style.transition = 'transform 1s cubic-bezier(0.16, 1, 0.3, 1)';
+        divider.style.transform = 'scaleY(1)';
+      }
     }, 400);
 
     // Cross decorations
@@ -268,9 +270,11 @@ function initHero() {
     // Navigation
     setTimeout(() => {
       const logo = document.querySelector('.nav-logo');
-      logo.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-      logo.style.opacity = '1';
-      logo.style.transform = 'translateY(0)';
+      if (logo) {
+        logo.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+        logo.style.opacity = '1';
+        logo.style.transform = 'translateY(0)';
+      }
     }, 500);
 
     setTimeout(() => {
@@ -285,9 +289,11 @@ function initHero() {
 
     setTimeout(() => {
       const cta = document.querySelector('.nav-cta');
-      cta.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-      cta.style.opacity = '1';
-      cta.style.transform = 'translateY(0)';
+      if (cta) {
+        cta.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+        cta.style.opacity = '1';
+        cta.style.transform = 'translateY(0)';
+      }
     }, 900);
 
     // Character Dossier Card
@@ -310,19 +316,15 @@ function initHero() {
       });
     }, 1000);
 
-    // Stats
+    // Role tag (top eyebrow)
     setTimeout(() => {
-      document.querySelectorAll('.stat-item').forEach((item, i) => {
-        setTimeout(() => {
-          item.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-          item.style.opacity = '1';
-          item.style.transform = 'translateY(0)';
-          const numEl = item.querySelector('.stat-number');
-          const target = parseFloat(numEl.dataset.target);
-          animateNumber(numEl, target);
-        }, i * 150);
-      });
-    }, 800);
+      const tag = document.querySelector('.role-tag');
+      if (tag) {
+        tag.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+        tag.style.opacity = '1';
+        tag.style.transform = 'translateY(0)';
+      }
+    }, 700);
 
     // Title lines
     setTimeout(() => {
@@ -332,36 +334,50 @@ function initHero() {
           line.style.transform = 'translateY(0)';
         }, i * 120);
       });
-    }, 900);
+    }, 850);
 
     // JP accent
     setTimeout(() => {
       const jp = document.querySelector('.jp-accent');
-      jp.style.transition = 'opacity 1.5s ease';
-      jp.style.opacity = '1';
-    }, 1200);
+      if (jp) {
+        jp.style.transition = 'opacity 1.5s ease';
+        jp.style.opacity = '1';
+      }
+    }, 1050);
 
     // Subtitle
     setTimeout(() => {
       const sub = document.querySelector('.hero-subtitle');
-      sub.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-      sub.style.opacity = '1';
-      sub.style.transform = 'translateY(0)';
-    }, 1300);
+      if (sub) {
+        sub.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+        sub.style.opacity = '1';
+        sub.style.transform = 'translateY(0)';
+      }
+    }, 1150);
 
-    // Role tag
+    // Stats
     setTimeout(() => {
-      const tag = document.querySelector('.role-tag');
-      tag.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-      tag.style.opacity = '1';
-      tag.style.transform = 'translateY(0)';
-    }, 1500);
+      document.querySelectorAll('.stat-item').forEach((item, i) => {
+        setTimeout(() => {
+          item.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+          item.style.opacity = '1';
+          item.style.transform = 'translateY(0)';
+          const numEl = item.querySelector('.stat-number');
+          if (numEl) {
+            const target = parseFloat(numEl.dataset.target);
+            animateNumber(numEl, target);
+          }
+        }, i * 150);
+      });
+    }, 1250);
 
     // Vertical label
     setTimeout(() => {
       const vl = document.querySelector('.vertical-label');
-      vl.style.transition = 'opacity 1s ease';
-      vl.style.opacity = '1';
+      if (vl) {
+        vl.style.transition = 'opacity 1s ease';
+        vl.style.opacity = '1';
+      }
     }, 1400);
 
     // BG text
@@ -396,40 +412,49 @@ function initHero() {
     // Scroll indicator
     setTimeout(() => {
       const si = document.querySelector('.scroll-indicator');
-      si.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-      si.style.opacity = '1';
-      si.style.transform = 'translateY(0)';
-    }, 1800);
+      if (si) {
+        si.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+        si.style.opacity = '1';
+        si.style.transform = 'translateY(0)';
+      }
+    }, 1600);
 
     // Year marker
     setTimeout(() => {
       const ym = document.querySelector('.year-marker');
-      ym.style.transition = 'opacity 0.8s ease';
-      ym.style.opacity = '1';
+      if (ym) {
+        ym.style.transition = 'opacity 0.8s ease';
+        ym.style.opacity = '1';
+      }
     }, 1600);
 
     // Sound toggle
     setTimeout(() => {
       const st = document.querySelector('.sound-toggle');
-      st.style.transition = 'opacity 0.8s ease';
-      st.style.opacity = '1';
-    }, 2000);
+      if (st) {
+        st.style.transition = 'opacity 0.8s ease';
+        st.style.opacity = '1';
+      }
+    }, 1800);
 
     // Ink overlay (static)
     setTimeout(() => {
       const ink = document.querySelector('.ink-overlay');
-      ink.style.transition = 'opacity 2s ease';
-      ink.style.opacity = '1';
+      if (ink) {
+        ink.style.transition = 'opacity 2s ease';
+        ink.style.opacity = '1';
+      }
     }, 1500);
 
-    // *** DYNAMIC INK SYSTEM â€” launch with character reveal ***
+    // *** DYNAMIC INK SYSTEM — launch with character reveal ***
     setTimeout(() => {
       initInkSystem();
     }, 800);
 
     // Cursor follower
     setTimeout(() => {
-      document.querySelector('.cursor-follower').classList.add('active');
+      const cf = document.querySelector('.cursor-follower');
+      if (cf) cf.classList.add('active');
     }, 1500);
 
     // Particles
@@ -440,7 +465,7 @@ function initHero() {
     // Glitch effect
     setTimeout(() => {
       const title = document.querySelector('.hero-title');
-      title.classList.add('glitch-active');
+      if (title) title.classList.add('glitch-active');
     }, 2500);
 
     // Typing effect for subtitle
@@ -757,10 +782,10 @@ function initHero() {
   if (heroTitle) {
     heroTitle.addEventListener('mouseenter', () => {
       heroTitle.style.transition = 'letter-spacing 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
-      heroTitle.style.letterSpacing = '-0.02em';
+      heroTitle.style.letterSpacing = '-0.015em';
     });
     heroTitle.addEventListener('mouseleave', () => {
-      heroTitle.style.letterSpacing = '-0.04em';
+      heroTitle.style.letterSpacing = '-0.025em';
     });
   }
 

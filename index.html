@@ -52,41 +52,33 @@
   <nav class="nav" id="main-nav">
     <a href="#" class="nav-logo" aria-label="Nihar Mehakare Homepage">
       <span class="logo-hanko-seal" title="印 Hanko Seal: 仁 (Benevolence / Humanity)">仁</span>
-      <div class="logo-text-group">
-        <span class="logo-brand-name">NIHAR<span class="dot"></span></span>
-        <span class="logo-brand-sub">STUDIO // 空間工房</span>
-      </div>
+      <span class="logo-brand-name">NIHAR<span class="dot"></span></span>
     </a>
 
     <ul class="nav-links" id="nav-links">
-      <li><a href="#" id="nav-about-btn"><span class="nav-num">01</span><span class="nav-label">About</span></a></li>
-      <li><a href="#" id="nav-projects-btn"><span class="nav-num">02</span><span class="nav-label">Projects</span></a></li>
-      <li><a href="#" id="nav-experience-btn"><span class="nav-num">03</span><span class="nav-label">Experience</span></a></li>
-      <li><a href="#" id="nav-gaming-btn" title="Gaming Dojo - Currently Playing"><span class="nav-num">04</span><span class="nav-label">Gaming</span></a></li>
-      <li><a href="#" id="nav-spotify-btn" title="Spotify - What I Listen To"><span class="nav-num">05</span><span class="nav-label">Spotify</span></a></li>
-      <li><a href="#" id="nav-contact-btn"><span class="nav-num">06</span><span class="nav-label">Contact</span></a></li>
+      <li><a href="#" id="nav-about-btn"><span class="nav-label">About</span></a></li>
+      <li><a href="#" id="nav-projects-btn"><span class="nav-label">Projects</span></a></li>
+      <li><a href="#" id="nav-experience-btn"><span class="nav-label">Experience</span></a></li>
+      <li><a href="#" id="nav-gaming-btn" title="Gaming Dojo - Currently Playing"><span class="nav-label">Gaming</span></a></li>
+      <li><a href="#" id="nav-spotify-btn" title="Spotify - What I Listen To"><span class="nav-label">Spotify</span></a></li>
     </ul>
 
-    <!-- 3D & Map Nav Triggers -->
-    <div class="nav-gamified-actions">
-      <button class="nav-action-pill nav-3d-btn" id="nav-3d-toggle" aria-label="Toggle Full 3D Spatial Canvas"
-        title="Toggle Full 3D Spatial Canvas">
-        <span class="pill-seal">⛩</span>
-        <span class="pill-text">3D ATELIER</span>
-        <span class="pill-pulse-dot"></span>
-      </button>
-      <button class="nav-action-pill nav-map-btn" id="nav-map-btn" aria-label="Open Manuscript Blueprint Map"
-        title="Open Manuscript Blueprint Map">
-        <span class="pill-seal">図</span>
-        <span class="pill-text">BLUEPRINT</span>
-      </button>
-    </div>
+    <!-- Quiet Right Utility Links -->
+    <div class="nav-right-utils">
+      <div class="nav-gamified-actions">
+        <button class="nav-action-pill nav-map-btn" id="nav-map-btn" aria-label="Open Manuscript Blueprint Map"
+          title="Open Manuscript Blueprint Map">
+          <span class="pill-seal">図</span>
+          <span class="pill-text">Blueprint</span>
+        </button>
+      </div>
 
-    <div class="nav-cta">
-      <a href="mailto:niharmehakare@gmail.com" class="nav-cta-link">
-        <span class="cta-label">Get In Touch</span>
-        <span class="cta-arrow-icon">↗</span>
-      </a>
+      <div class="nav-cta">
+        <a href="#" id="nav-contact-btn" class="nav-cta-link">
+          <span class="cta-label">Contact</span>
+          <span class="cta-arrow-icon">↗</span>
+        </a>
+      </div>
     </div>
     <!-- Mobile Hamburger Toggle -->
     <button class="nav-mobile-toggle" id="nav-mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
@@ -200,6 +192,7 @@
 
           <div class="webgl-spatial-shortcuts">
             <span class="spatial-badge"><kbd>WASD / Arrows</kbd> Walk</span>
+            <span class="spatial-badge"><kbd>Space</kbd> Jump</span>
             <span class="spatial-badge"><kbd>Drag</kbd> Look Around</span>
             <span class="spatial-badge"><kbd>Shift</kbd> Sprint</span>
           </div>
@@ -337,7 +330,6 @@
       </div>
     </div>
   </div>
-  </div>
 
   <!-- Hero Section -->
   <section class="hero" id="hero">
@@ -347,6 +339,26 @@
     <!-- Hero Left Editorial Showcase -->
     <div class="hero-left">
       <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="role-tag">
+        <span class="status-beacon">
+          <span class="beacon-core"></span>
+          <span class="beacon-ring"></span>
+        </span>
+        <span class="role-tag-text">ACTIVE SPEC // RAG · LLMs · DISTRIBUTED SYSTEMS</span>
+      </div>
+
+      <div class="hero-title-wrapper">
+        <h1 class="hero-title text-scramble" data-scramble="Nihar Mehakare" data-text="Nihar Mehakare">
+          <span class="line"><span class="line-inner">Nihar Mehakare</span></span>
+        </h1>
+        <div class="jp-accent">知</div>
+      </div>
+
+      <div class="hero-subtitle">
+        <span class="subtitle-badge">AI SYSTEMS ARCHITECT</span>
+        <p class="subtitle-text">Engineering resilient distributed intelligence, agentic RAG &amp; spatial computing.</p>
+      </div>
 
       <div class="stats-row">
         <div class="stat-item" id="stat-1">
@@ -364,26 +376,6 @@
           <div class="stat-number" data-target="9.13"><span class="plus star">★</span>9.13</div>
           <div class="stat-label">CGPA // VIT Pune</div>
         </div>
-      </div>
-
-      <div class="hero-title-wrapper">
-        <h1 class="hero-title text-scramble" data-scramble="Nihar Mehakare" data-text="Nihar Mehakare">
-          <span class="line"><span class="line-inner">Nihar Mehakare</span></span>
-        </h1>
-        <div class="jp-accent">知</div>
-      </div>
-
-      <div class="hero-subtitle">
-        <span class="subtitle-badge">AI SYSTEMS ARCHITECT</span>
-        <p class="subtitle-text">Engineering resilient distributed intelligence, agentic RAG &amp; spatial computing.</p>
-      </div>
-
-      <div class="role-tag">
-        <span class="status-beacon">
-          <span class="beacon-core"></span>
-          <span class="beacon-ring"></span>
-        </span>
-        <span class="role-tag-text">ACTIVE SPEC // RAG · LLMs · DISTRIBUTED SYSTEMS</span>
       </div>
 
       <!-- Hero 3D Spatial World CTA -->
