@@ -831,3 +831,42 @@
     font-size: 0.95rem;
   }
 }
+
+.parchment-spotify-overlay .paper-close {
+  position: fixed;
+  top: calc(1.5rem + var(--sat, 0px));
+  right: calc(1.5rem + var(--sar, 0px));
+  z-index: 2100;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.parchment-spotify-overlay .paper-close svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.parchment-spotify-overlay .paper-close:hover,
+.parchment-spotify-overlay .paper-close:active {
+  background: #1c1a17 !important;
+  color: #f5f0e6 !important;
+  border-color: #1c1a17 !important;
+  transform: rotate(90deg);
+}
+
+@media (max-width: 768px) {
+  .parchment-spotify-overlay .paper-close {
+    top: calc(0.9rem + var(--sat, 0px));
+    right: calc(0.9rem + var(--sar, 0px));
+    width: 38px;
+    height: 38px;
+  }
+}

@@ -155,6 +155,15 @@
 
 					spherical.setFromVector3( offset );
 
+					if ( instantTheta !== 0 || instantPhi !== 0 ) {
+
+						spherical.theta += instantTheta;
+						spherical.phi += instantPhi;
+						instantTheta = 0;
+						instantPhi = 0;
+
+					}
+
 					if ( scope.autoRotate && state === STATE.NONE ) {
 
 						rotateLeft( getAutoRotationAngle() );
@@ -288,6 +297,8 @@
 
 			const spherical = new THREE.Spherical();
 			const sphericalDelta = new THREE.Spherical();
+			let instantTheta = 0;
+			let instantPhi = 0;
 			let scale = 1;
 			const panOffset = new THREE.Vector3();
 			let zoomChanged = false;
@@ -324,6 +335,24 @@
 				sphericalDelta.phi -= angle;
 
 			}
+
+			scope.rotateBy = function ( deltaTheta, deltaPhi, immediate ) {
+
+				if ( immediate ) {
+
+					instantTheta += deltaTheta;
+					instantPhi += deltaPhi;
+					if ( deltaTheta !== 0 && sphericalDelta.theta * deltaTheta < 0 ) sphericalDelta.theta = 0;
+					if ( deltaPhi !== 0 && sphericalDelta.phi * deltaPhi < 0 ) sphericalDelta.phi = 0;
+
+				} else {
+
+					sphericalDelta.theta += deltaTheta;
+					sphericalDelta.phi += deltaPhi;
+
+				}
+
+			};
 
 			const panLeft = function () {
 
@@ -563,16 +592,25 @@
 
 			}
 
+			function getCanvasTouches( event ) {
+
+				return ( event.targetTouches && event.targetTouches.length > 0 ) ? event.targetTouches : event.touches;
+
+			}
+
 			function handleTouchStartRotate( event ) {
 
-				if ( event.touches.length == 1 ) {
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length === 0 ) return;
 
-					rotateStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+				if ( touches.length == 1 ) {
+
+					rotateStart.set( touches[ 0 ].pageX, touches[ 0 ].pageY );
 
 				} else {
 
-					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
-					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					const x = 0.5 * ( touches[ 0 ].pageX + touches[ 1 ].pageX );
+					const y = 0.5 * ( touches[ 0 ].pageY + touches[ 1 ].pageY );
 					rotateStart.set( x, y );
 
 				}
@@ -581,14 +619,17 @@
 
 			function handleTouchStartPan( event ) {
 
-				if ( event.touches.length == 1 ) {
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length === 0 ) return;
 
-					panStart.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+				if ( touches.length == 1 ) {
+
+					panStart.set( touches[ 0 ].pageX, touches[ 0 ].pageY );
 
 				} else {
 
-					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
-					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					const x = 0.5 * ( touches[ 0 ].pageX + touches[ 1 ].pageX );
+					const y = 0.5 * ( touches[ 0 ].pageY + touches[ 1 ].pageY );
 					panStart.set( x, y );
 
 				}
@@ -597,8 +638,11 @@
 
 			function handleTouchStartDolly( event ) {
 
-				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
-				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length < 2 ) return;
+
+				const dx = touches[ 0 ].pageX - touches[ 1 ].pageX;
+				const dy = touches[ 0 ].pageY - touches[ 1 ].pageY;
 				const distance = Math.sqrt( dx * dx + dy * dy );
 				dollyStart.set( 0, distance );
 
@@ -620,14 +664,17 @@
 
 			function handleTouchMoveRotate( event ) {
 
-				if ( event.touches.length == 1 ) {
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length === 0 ) return;
 
-					rotateEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+				if ( touches.length == 1 ) {
+
+					rotateEnd.set( touches[ 0 ].pageX, touches[ 0 ].pageY );
 
 				} else {
 
-					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
-					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					const x = 0.5 * ( touches[ 0 ].pageX + touches[ 1 ].pageX );
+					const y = 0.5 * ( touches[ 0 ].pageY + touches[ 1 ].pageY );
 					rotateEnd.set( x, y );
 
 				}
@@ -643,14 +690,17 @@
 
 			function handleTouchMovePan( event ) {
 
-				if ( event.touches.length == 1 ) {
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length === 0 ) return;
 
-					panEnd.set( event.touches[ 0 ].pageX, event.touches[ 0 ].pageY );
+				if ( touches.length == 1 ) {
+
+					panEnd.set( touches[ 0 ].pageX, touches[ 0 ].pageY );
 
 				} else {
 
-					const x = 0.5 * ( event.touches[ 0 ].pageX + event.touches[ 1 ].pageX );
-					const y = 0.5 * ( event.touches[ 0 ].pageY + event.touches[ 1 ].pageY );
+					const x = 0.5 * ( touches[ 0 ].pageX + touches[ 1 ].pageX );
+					const y = 0.5 * ( touches[ 0 ].pageY + touches[ 1 ].pageY );
 					panEnd.set( x, y );
 
 				}
@@ -663,8 +713,11 @@
 
 			function handleTouchMoveDolly( event ) {
 
-				const dx = event.touches[ 0 ].pageX - event.touches[ 1 ].pageX;
-				const dy = event.touches[ 0 ].pageY - event.touches[ 1 ].pageY;
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length < 2 ) return;
+
+				const dx = touches[ 0 ].pageX - touches[ 1 ].pageX;
+				const dy = touches[ 0 ].pageY - touches[ 1 ].pageY;
 				const distance = Math.sqrt( dx * dx + dy * dy );
 				dollyEnd.set( 0, distance );
 				dollyDelta.set( 0, Math.pow( dollyEnd.y / dollyStart.y, scope.zoomSpeed ) );
@@ -776,9 +829,8 @@
 						break;
 
 					case THREE.MOUSE.ROTATE:
-						if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+						if ( scope.enablePan && ( event.ctrlKey || event.metaKey || event.shiftKey ) ) {
 
-							if ( scope.enablePan === false ) return;
 							handleMouseDownPan( event );
 							state = STATE.PAN;
 
@@ -793,9 +845,8 @@
 						break;
 
 					case THREE.MOUSE.PAN:
-						if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+						if ( scope.enableRotate && ( event.ctrlKey || event.metaKey || event.shiftKey ) ) {
 
-							if ( scope.enableRotate === false ) return;
 							handleMouseDownRotate( event );
 							state = STATE.ROTATE;
 
@@ -881,9 +932,11 @@
 			function onTouchStart( event ) {
 
 				if ( scope.enabled === false ) return;
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length === 0 ) return;
 				event.preventDefault(); // prevent scrolling
 
-				switch ( event.touches.length ) {
+				switch ( touches.length ) {
 
 					case 1:
 						switch ( scope.touches.ONE ) {
@@ -945,6 +998,8 @@
 			function onTouchMove( event ) {
 
 				if ( scope.enabled === false ) return;
+				const touches = getCanvasTouches( event );
+				if ( ! touches || touches.length === 0 ) return;
 				event.preventDefault(); // prevent scrolling
 
 				switch ( state ) {
@@ -963,13 +1018,21 @@
 
 					case STATE.TOUCH_DOLLY_PAN:
 						if ( scope.enableZoom === false && scope.enablePan === false ) return;
-						handleTouchMoveDollyPan( event );
+						if ( touches.length === 1 && scope.enableRotate ) {
+							handleTouchMoveRotate( event );
+						} else {
+							handleTouchMoveDollyPan( event );
+						}
 						scope.update();
 						break;
 
 					case STATE.TOUCH_DOLLY_ROTATE:
 						if ( scope.enableZoom === false && scope.enableRotate === false ) return;
-						handleTouchMoveDollyRotate( event );
+						if ( touches.length === 1 && scope.enableRotate ) {
+							handleTouchMoveRotate( event );
+						} else {
+							handleTouchMoveDollyRotate( event );
+						}
 						scope.update();
 						break;
 
@@ -984,6 +1047,12 @@
 
 				if ( scope.enabled === false ) return;
 				handleTouchEnd( event );
+				const remaining = event.targetTouches ? event.targetTouches.length : 0;
+				if ( remaining === 1 && scope.touches.ONE === THREE.TOUCH.ROTATE && scope.enableRotate ) {
+					handleTouchStartRotate( event );
+					state = STATE.TOUCH_ROTATE;
+					return;
+				}
 				scope.dispatchEvent( _endEvent );
 				state = STATE.NONE;
 

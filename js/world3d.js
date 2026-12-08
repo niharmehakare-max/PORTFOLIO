@@ -466,7 +466,7 @@ class SpatialWorld3D {
       hero: { pos: new THREE.Vector3(0, 1.85, 18), look: new THREE.Vector3(0, 1.65, 0), zone: 'SANCTUARY TIMELINE' },
       about: { pos: new THREE.Vector3(-22, 1.85, -12), look: new THREE.Vector3(-28, 1.65, -16), zone: 'ATELIER DESK' },
       projects: { pos: new THREE.Vector3(22, 1.85, -12), look: new THREE.Vector3(28, 1.65, -16), zone: 'PROJECT GALLERY' },
-      gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'GAMING DOJO' },
+      gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'CYBER SANCTUARY' },
       studio: { pos: new THREE.Vector3(30, 1.85, -42), look: new THREE.Vector3(36, 1.65, -48), zone: 'CRT STUDIO LAB' },
       spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'SOUND PAVILION' },
       experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'CHRONICLE GARDEN' },
@@ -491,13 +491,16 @@ class SpatialWorld3D {
     this.timeOfDay = 'day'; // 'day', 'dusk', 'night'
     this.audioEngine = window.spatialAudio;
 
-    // Keyboard Ground Movement Controls (WASD, Arrows & Space Jump)
+    // Keyboard Ground Movement & Camera Orbit Controls (WASD, Arrows, Q/E Turn & Space Jump)
     this.keys = {
       KeyW: false, KeyS: false, KeyA: false, KeyD: false,
+      KeyQ: false, KeyE: false,
       ShiftLeft: false, ShiftRight: false,
       ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false,
       Space: false
     };
+    this.isFreeLookActive = false;
+    this._lastPointerLockExitAt = 0;
     this.flightVelocity = new THREE.Vector3();
 
     // Solid Physics, Surface Elevation, Collision & 3rd-Person Avatar State
@@ -640,7 +643,6 @@ class SpatialWorld3D {
     this.buildCoffeeSteamParticles();
     this.buildTeaSteamParticles();
     this.buildWaterSplashParticles();
-    this.buildEldenGraceParticles();
     this.buildPathEnergyBeacons();
 
     this.bindEvents();
@@ -7359,43 +7361,44 @@ class SpatialWorld3D {
   }
 
   /* ============================================
-     ZONE: GAMING DOJO & ESPORTS SANCTUARY (遊戯道場・電脳神社)
-     Aesthetic: Neo-Tokyo Arcade, Valorant Ascendant, Elden Grace, Cyberpunk 2077
+     ZONE: CYBER SANCTUARY // GAMING ARENA
+     Aesthetic: Dark Yakisugi Timber, Obsidian Hardware, 7-Game Roster & Strategy Chess Altar
      ============================================ */
   buildGamingDojo() {
     const dojoGroup = new THREE.Group();
     dojoGroup.position.set(44, 0, -29);
 
-    const yakisugiPBR = this.getYakisugiTexture();
     const roofTilesTex = this.getJapaneseRoofTileTexture();
-    const volcanicPBR = this.getVolcanicRockTexture();
     const arcadeSideLeft = this.getArcadeSideArtTexture('left');
     const arcadeSideRight = this.getArcadeSideArtTexture('right');
     const arcadePanel = this.getArcadeControlPanelTexture();
-    const cyberMon0 = this.getCyberpunkMonitorTexture(0);
-    const cyberMon1 = this.getCyberpunkMonitorTexture(1);
     const brushedGunmetalTex = this.getBrushedMetalTexture('gunmetal');
 
     const yakisugiMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('dark') });
-    const cyberDarkMat = this.createToonMat({ color: 0x222633, map: brushedGunmetalTex });
-    const neonCyanMat = new THREE.MeshStandardMaterial({
-      color: 0x00f0ff,
-      emissive: 0x00f0ff,
-      emissiveIntensity: 1.5,
-      roughness: 0.15
+    const cyberDarkMat = this.createToonMat({ color: 0x1e212b, map: brushedGunmetalTex });
+    const accentCyanMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.75,
+      roughness: 0.25
     });
-    const neonMagentaMat = new THREE.MeshStandardMaterial({
-      color: 0xff007f,
-      emissive: 0xff007f,
-      emissiveIntensity: 1.5,
-      roughness: 0.15
+    const accentCrimsonMat = new THREE.MeshStandardMaterial({
+      color: 0xc8102e,
+      emissive: 0x961a14,
+      emissiveIntensity: 0.65,
+      roughness: 0.28
     });
     const goldMat = this.createToonMat({ color: 0xd4af37 });
-    const obsidianMat = this.createToonMat({ color: 0x161722 });
+    const ivoryMat = this.createToonMat({ color: 0xf7f2e8 });
+    const obsidianMat = this.createToonMat({ color: 0x15161e });
     const stoneMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('mossy') });
     const roofSlateMat = this.createToonMat({ color: 0xffffff, map: roofTilesTex.map });
 
-    // 1. Cyber-Dojo Architecture, Stone Steps, Elevated Deck & Neo-Tokyo Roof
+    // Clear retired Elden Ring & Cyberpunk animation targets cleanly
+    this.eldenGraceParticles = null;
+    this.cyberpunkHolo = null;
+
+    // 1. Dark Yakisugi Timber Sanctuary Deck, Granite Step & Tempered Crimson/Cyan Inlay
     const baseStone = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.12, 6.3), stoneMat);
     baseStone.position.y = 0.06;
     baseStone.receiveShadow = true;
@@ -7408,25 +7411,27 @@ class SpatialWorld3D {
     this.addCartoonOutline(platform, 0.022);
     dojoGroup.add(platform);
 
-    const dojoStep = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.72), stoneMat);
+    const dojoStep = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.10, 0.72), stoneMat);
     dojoStep.position.set(0, 0.05, 3.25);
     this.addCartoonOutline(dojoStep, 0.018);
     dojoGroup.add(dojoStep);
 
-    // Glowing Neon Perimeter Piping on Deck Edge
-    const leftPipe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 5.8), neonCyanMat);
-    leftPipe.position.set(-3.4, 0.25, 0);
+    const arenaMatMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.026, 3.6), this.createToonMat({ color: 0x1d1f26 }));
+    arenaMatMesh.position.set(0, 0.252, -0.1);
+    this.addCartoonOutline(arenaMatMesh, 0.014);
+    dojoGroup.add(arenaMatMesh);
+
+    const leftPipe = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 5.75), accentCyanMat);
+    leftPipe.position.set(-3.38, 0.245, 0);
     dojoGroup.add(leftPipe);
-
-    const rightPipe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 5.8), neonMagentaMat);
-    rightPipe.position.set(3.4, 0.25, 0);
+    const rightPipe = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.035, 5.75), accentCrimsonMat);
+    rightPipe.position.set(3.38, 0.245, 0);
     dojoGroup.add(rightPipe);
-
-    const frontPipe = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.05, 0.05), neonCyanMat);
-    frontPipe.position.set(0, 0.25, 2.9);
+    const frontPipe = new THREE.Mesh(new THREE.BoxGeometry(6.75, 0.035, 0.04), goldMat);
+    frontPipe.position.set(0, 0.245, 2.88);
     dojoGroup.add(frontPipe);
 
-    // 4 Upright Pillars with Carbon Fiber Wrap + Granite Plinths + Beams
+    // 4 Upright Corner Pillars & Hipped Slate Roof
     const pillarPositions = [[-3.1, -2.6], [3.1, -2.6], [-3.1, 2.6], [3.1, 2.6]];
     pillarPositions.forEach(([px, pz]) => {
       const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.22, 8), stoneMat);
@@ -7439,52 +7444,42 @@ class SpatialWorld3D {
       this.addCartoonOutline(pillar, 0.024);
       dojoGroup.add(pillar);
 
-      // Neon LED collar ring
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.025, 6, 16), (px > 0 ? neonMagentaMat : neonCyanMat));
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.022, 6, 16), goldMat);
       collar.rotation.x = Math.PI / 2;
       collar.position.set(px, 3.2, pz);
       dojoGroup.add(collar);
     });
 
-    // Back Cyber-Shoji Lattice Wall framing Radiant Spike & Gaming Banners
-    const cyberBackPanel = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.8, 0.1), obsidianMat);
-    cyberBackPanel.position.set(0, 2.2, -2.62);
-    this.addCartoonOutline(cyberBackPanel, 0.024);
-    dojoGroup.add(cyberBackPanel);
-
-    const backCyanFrame = new THREE.Mesh(new THREE.BoxGeometry(6.05, 0.08, 0.14), neonCyanMat);
-    backCyanFrame.position.set(0, 4.08, -2.62);
-    dojoGroup.add(backCyanFrame);
-
-    // Front Cyber-Torii Header Beam & Dojo Sign (`遊戯道場 // CYBER SANCTUARY`)
     const dFrontBeam = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.22, 0.22), cyberDarkMat);
     dFrontBeam.position.set(0, 4.36, 2.6);
     this.addCartoonOutline(dFrontBeam, 0.024);
     dojoGroup.add(dFrontBeam);
 
+    // Crisp English Header Marquee (`CYBER SANCTUARY // 07 GAMES`)
     const djHeadCanvas = document.createElement('canvas');
     djHeadCanvas.width = 512;
     djHeadCanvas.height = 96;
     const djctx = djHeadCanvas.getContext('2d');
-    djctx.fillStyle = '#090910';
+    djctx.fillStyle = '#12131a';
     djctx.fillRect(0, 0, 512, 96);
-    djctx.strokeStyle = '#ff007f';
+    djctx.strokeStyle = '#c8102e';
     djctx.lineWidth = 6;
     djctx.strokeRect(5, 5, 502, 86);
-    djctx.fillStyle = '#00f0ff';
-    djctx.font = 'bold 34px serif';
+    djctx.fillStyle = '#38bdf8';
+    djctx.fillRect(14, 14, 10, 68);
+    djctx.fillStyle = '#fbf6ea';
+    djctx.font = 'bold 26px monospace';
     djctx.textAlign = 'center';
     djctx.textBaseline = 'middle';
-    djctx.fillText('遊戯道場 // CYBER SANCTUARY', 256, 48);
+    djctx.fillText('CYBER SANCTUARY // 07 GAMES', 262, 49);
     const djSign = new THREE.Mesh(
-      new THREE.BoxGeometry(3.1, 0.48, 0.09),
+      new THREE.BoxGeometry(3.25, 0.46, 0.09),
       this.createToonMat({ map: new THREE.CanvasTexture(djHeadCanvas) })
     );
     djSign.position.set(0, 4.36, 2.68);
     this.addCartoonOutline(djSign, 0.018);
     dojoGroup.add(djSign);
 
-    // Flared Roof Eave Fascia + Grand Curved Tiled Roof + Split Cyan/Magenta Neon Ridge
     const dEaves = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.15, 6.4), cyberDarkMat);
     dEaves.position.set(0, 4.5, 0);
     this.addCartoonOutline(dEaves, 0.024);
@@ -7498,506 +7493,486 @@ class SpatialWorld3D {
     this.addCartoonOutline(roof, 0.036);
     dojoGroup.add(roof);
 
-    const ridgeL = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.22), neonCyanMat);
+    const ridgeL = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 0.22), accentCyanMat);
     ridgeL.position.set(-1.1, 6.12, 0);
     dojoGroup.add(ridgeL);
-    const ridgeR = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.22), neonMagentaMat);
+    const ridgeR = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 0.22), accentCrimsonMat);
     ridgeR.position.set(1.1, 6.12, 0);
     dojoGroup.add(ridgeR);
 
-    // Twin Cyber Dojo Hanging Silk Banners (掛軸)
-    const createDojoBanner = (kanji, slogan, bx) => {
-      const bCanvas = document.createElement('canvas');
-      bCanvas.width = 128;
-      bCanvas.height = 384;
-      const bctx = bCanvas.getContext('2d');
-      bctx.fillStyle = '#0a0a0f';
-      bctx.fillRect(0, 0, 128, 384);
-      bctx.strokeStyle = bx > 0 ? '#ff007f' : '#00f0ff';
-      bctx.lineWidth = 4;
-      bctx.strokeRect(6, 6, 116, 372);
-
-      bctx.fillStyle = '#d4af37';
-      bctx.font = 'bold 44px serif';
-      bctx.textAlign = 'center';
-      for (let c = 0; c < kanji.length; c++) {
-        bctx.fillText(kanji[c], 64, 75 + c * 55);
-      }
-
-      bctx.font = 'bold 13px monospace';
-      bctx.fillStyle = '#ffffff';
-      bctx.fillText(slogan, 64, 340);
-
-      const bMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.85, 2.6),
-        new THREE.MeshStandardMaterial({
-          map: new THREE.CanvasTexture(bCanvas),
-          roughness: 0.8,
-          side: THREE.DoubleSide
-        })
-      );
-      bMesh.position.set(bx, 3.0, -2.55);
-      return bMesh;
-    };
-    dojoGroup.add(createDojoBanner('不撓不屈', 'VALORANT ASCENDANT', -2.1));
-    dojoGroup.add(createDojoBanner('明鏡止水', 'ELDEN RING 100%', 2.1));
-
-    // Dual Cyberpunk Chōchin Lanterns (`遊` PLAY and `勝` WIN)
-    const createCyberLantern = (lx, lz, kanji, color) => {
+    // Clean English Arena Pendant Sconces (`ARENA` & `ROSTER`)
+    const createArenaBeacon = (lx, lz, tag, glowHex) => {
       const lGroup = new THREE.Group();
-      lGroup.position.set(lx, 3.4, lz);
+      lGroup.position.set(lx, 3.45, lz);
+
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.85, 6), goldMat);
+      cord.position.y = 0.52;
+      lGroup.add(cord);
 
       const lCanvas = document.createElement('canvas');
       lCanvas.width = 128;
-      lCanvas.height = 256;
+      lCanvas.height = 192;
       const lctx = lCanvas.getContext('2d');
-      lctx.fillStyle = '#0f0f18';
-      lctx.fillRect(0, 0, 128, 256);
-      lctx.strokeStyle = color;
+      lctx.fillStyle = '#151720';
+      lctx.fillRect(0, 0, 128, 192);
+      lctx.strokeStyle = glowHex === 0x38bdf8 ? '#38bdf8' : '#e63946';
       lctx.lineWidth = 6;
-      lctx.strokeRect(6, 6, 116, 244);
-      lctx.fillStyle = color;
-      lctx.font = 'bold 92px serif';
+      lctx.strokeRect(6, 6, 116, 180);
+      lctx.fillStyle = '#fbf6ea';
+      lctx.font = 'bold 21px monospace';
       lctx.textAlign = 'center';
       lctx.textBaseline = 'middle';
-      lctx.fillText(kanji, 64, 128);
+      lctx.fillText(tag, 64, 96);
 
       const lMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.28, 0.75, 12),
+        new THREE.CylinderGeometry(0.20, 0.24, 0.56, 12),
         new THREE.MeshStandardMaterial({
           map: new THREE.CanvasTexture(lCanvas),
-          roughness: 0.8,
-          emissive: color === '#00f0ff' ? 0x00f0ff : 0xff007f,
-          emissiveIntensity: 0.65
+          roughness: 0.72,
+          emissive: glowHex,
+          emissiveIntensity: 0.35
         })
       );
       lGroup.add(lMesh);
 
-      const light = new THREE.PointLight(color === '#00f0ff' ? 0x00f0ff : 0xff007f, 1.8, 8, 1.4);
-      light.position.set(0, 0, 0);
+      const light = new THREE.PointLight(glowHex, 1.35, 8.5, 1.4);
       lGroup.add(light);
       this.candleLights.push(light);
-
       return lGroup;
     };
-    dojoGroup.add(createCyberLantern(-2.6, 2.6, '遊', '#00f0ff'));
-    dojoGroup.add(createCyberLantern(2.6, 2.6, '勝', '#ff007f'));
+    dojoGroup.add(createArenaBeacon(-2.6, 2.55, 'ARENA', 0x38bdf8));
+    dojoGroup.add(createArenaBeacon(2.6, 2.55, 'ROSTER', 0xff6b6b));
 
-    // 2. NEO-TOKYO SCULPTED CUSTOM ARCADE CABINET ("VALORANT / CLUTCH MASTER")
+    // 2. ARCHITECTURAL BACK-WALL 7-GAME ROSTER MATRIX (`z = -2.55`)
+    const cyberBackPanel = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.8, 0.12), obsidianMat);
+    cyberBackPanel.position.set(0, 2.2, -2.62);
+    this.addCartoonOutline(cyberBackPanel, 0.024);
+    dojoGroup.add(cyberBackPanel);
+
+    const backAccentBar = new THREE.Mesh(new THREE.BoxGeometry(6.05, 0.07, 0.14), goldMat);
+    backAccentBar.position.set(0, 4.08, -2.62);
+    dojoGroup.add(backAccentBar);
+
+    const createGameWallPlaque = (cfg, w, h, x, y, z) => {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+
+      const drawPlaque = (artImg) => {
+        ctx.fillStyle = '#14161f';
+        ctx.fillRect(0, 0, 512, 360);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(6, 6, 500, 348);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(14, 14, 484, 240);
+        ctx.clip();
+        if (artImg) {
+          const targetW = 484;
+          const targetH = 240;
+          const srcW = artImg.naturalWidth || artImg.width || targetW;
+          const srcH = artImg.naturalHeight || artImg.height || targetH;
+          const scale = Math.max(targetW / srcW, targetH / srcH);
+          const dw = srcW * scale;
+          const dh = srcH * scale;
+          ctx.drawImage(artImg, 14 + (targetW - dw) * 0.5, 14 + (targetH - dh) * 0.5, dw, dh);
+        } else {
+          ctx.fillStyle = '#1d2130';
+          ctx.fillRect(14, 14, 484, 240);
+          ctx.fillStyle = cfg.accent;
+          ctx.font = 'bold 42px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(cfg.shortTag, 256, 142);
+        }
+        ctx.restore();
+
+        ctx.fillStyle = '#101218';
+        ctx.fillRect(14, 256, 484, 90);
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(14, 256, 8, 90);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fbf6ea';
+        ctx.font = 'bold 28px "Georgia", serif';
+        ctx.fillText(cfg.title, 34, 294);
+        ctx.fillStyle = '#a8a095';
+        ctx.font = 'bold 17px monospace';
+        ctx.fillText(`${cfg.platform}  •  UID & RANK PENDING`, 34, 328);
+        tex.needsUpdate = true;
+      };
+
+      drawPlaque(null);
+      const artImg = new Image();
+      artImg.onload = () => drawPlaque(artImg);
+      artImg.src = `assets/gaming/${cfg.file}`;
+
+      const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.06), cyberDarkMat);
+      plaqueFrame.position.set(x, y, z);
+      this.addCartoonOutline(plaqueFrame, 0.014);
+      dojoGroup.add(plaqueFrame);
+
+      const plaqueFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: tex })
+      );
+      plaqueFace.position.set(x, y, z + 0.036);
+      plaqueFace.userData = {
+        targetChapter: 'gaming',
+        targetProject: `game_${cfg.slug}`,
+        label: `${cfg.title} (${cfg.platform}) — Open Cyber Sanctuary`
+      };
+      dojoGroup.add(plaqueFace);
+      this.clickableObjects.push(plaqueFace);
+    };
+
+    const flagshipValorant = {
+      slug: 'valorant',
+      file: 'valorant.jpg',
+      title: 'VALORANT',
+      shortTag: '5v5 FPS',
+      platform: 'PC // RIOT GAMES',
+      accent: '#ff4655'
+    };
+    createGameWallPlaque(flagshipValorant, 2.02, 1.38, 0, 2.86, -2.54);
+
+    const wallWingGames = [
+      { slug: 'clash-of-clans', file: 'clash-of-clans.jpg', title: 'CLASH OF CLANS', shortTag: 'COC', platform: 'SUPERCELL', accent: '#f59e0b', x: -2.02, y: 3.36 },
+      { slug: 'free-fire', file: 'free-fire.jpg', title: 'FREE FIRE', shortTag: 'FF BR', platform: 'GARENA', accent: '#f97316', x: -2.02, y: 2.38 },
+      { slug: 'cod-mobile', file: 'cod-mobile.jpg', title: 'COD: MOBILE', shortTag: 'CODM', platform: 'ACTIVISION', accent: '#38bdf8', x: -2.02, y: 1.40 },
+      { slug: 'fc-mobile', file: 'fc-mobile.jpg', title: 'FC MOBILE', shortTag: 'FCM', platform: 'EA SPORTS', accent: '#34d399', x: 2.02, y: 3.36 },
+      { slug: 'chess-com', file: 'chess-com.png', title: 'CHESS.COM', shortTag: 'CHESS', platform: 'STRATEGY', accent: '#d4af37', x: 2.02, y: 2.38 },
+      { slug: 'clash-royale', file: 'clash-royale.jpg', title: 'CLASH ROYALE', shortTag: 'CR', platform: 'SUPERCELL', accent: '#60a5fa', x: 2.02, y: 1.40 }
+    ];
+    wallWingGames.forEach(g => createGameWallPlaque(g, 1.28, 0.84, g.x, g.y, -2.54));
+
+    // 3. WEST STATION: VALORANT TACTICAL PRO CABINET (`-1.95, 0.24, -0.45`)
     const arcadeGroup = new THREE.Group();
-    arcadeGroup.position.set(-1.8, 0.24, -0.6);
-    arcadeGroup.rotation.y = 0.25;
+    arcadeGroup.position.set(-1.95, 0.24, -0.45);
+    arcadeGroup.rotation.y = 0.26;
 
-    // Lower Main Shell + Overhanging Marquee Hood + Recessed CRT Bezel
-    const cabBase = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.95, 0.92), cyberDarkMat);
-    cabBase.position.y = 0.975;
+    const cabBase = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.90, 0.90), cyberDarkMat);
+    cabBase.position.y = 0.95;
     cabBase.castShadow = true;
-    this.addCartoonOutline(cabBase, 0.022);
+    this.addCartoonOutline(cabBase, 0.02);
     arcadeGroup.add(cabBase);
 
-    const marqueeHood = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.34, 1.06), obsidianMat);
-    marqueeHood.position.set(0, 1.82, 0.05);
+    const marqueeHood = new THREE.Mesh(new THREE.BoxGeometry(1.20, 0.34, 1.02), obsidianMat);
+    marqueeHood.position.set(0, 1.78, 0.05);
     this.addCartoonOutline(marqueeHood, 0.018);
     arcadeGroup.add(marqueeHood);
 
-    // Left & Right Glowing T-Molding Edge Ribs
-    const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.96, 0.04), neonCyanMat);
-    trimL.position.set(-0.6, 0.98, 0.46);
+    const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.032, 1.92, 0.04), accentCyanMat);
+    trimL.position.set(-0.58, 0.96, 0.45);
     arcadeGroup.add(trimL);
-    const trimR = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.96, 0.04), neonMagentaMat);
-    trimR.position.set(0.6, 0.98, 0.46);
+
+    const trimR = new THREE.Mesh(new THREE.BoxGeometry(0.032, 1.92, 0.04), accentCrimsonMat);
+    trimR.position.set(0.58, 0.96, 0.45);
     arcadeGroup.add(trimR);
 
-    // Left Flank Side Art Decal Panel
     const leftArtMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.92, 1.88),
-      new THREE.MeshStandardMaterial({
-        map: arcadeSideLeft,
-        roughness: 0.35,
-        metalness: 0.2
-      })
+      new THREE.PlaneGeometry(0.90, 1.84),
+      new THREE.MeshStandardMaterial({ map: arcadeSideLeft, roughness: 0.35, metalness: 0.2 })
     );
-    leftArtMesh.position.set(-0.605, 0.975, 0);
+    leftArtMesh.position.set(-0.585, 0.95, 0);
     leftArtMesh.rotation.y = -Math.PI / 2;
     arcadeGroup.add(leftArtMesh);
 
-    // Right Flank Side Art Decal Panel
     const rightArtMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.92, 1.88),
-      new THREE.MeshStandardMaterial({
-        map: arcadeSideRight,
-        roughness: 0.35,
-        metalness: 0.2
-      })
+      new THREE.PlaneGeometry(0.90, 1.84),
+      new THREE.MeshStandardMaterial({ map: arcadeSideRight, roughness: 0.35, metalness: 0.2 })
     );
-    rightArtMesh.position.set(0.605, 0.975, 0);
+    rightArtMesh.position.set(0.585, 0.95, 0);
     rightArtMesh.rotation.y = Math.PI / 2;
     arcadeGroup.add(rightArtMesh);
 
-    // Glowing Illuminated Marquee ("ASCENDANT 1")
     const mCanvas = document.createElement('canvas');
     mCanvas.width = 256;
     mCanvas.height = 64;
     const mctx = mCanvas.getContext('2d');
-    mctx.fillStyle = '#0a0a14';
+    mctx.fillStyle = '#0e1118';
     mctx.fillRect(0, 0, 256, 64);
-    mctx.strokeStyle = '#00f0ff';
+    mctx.strokeStyle = '#ff4655';
     mctx.lineWidth = 4;
     mctx.strokeRect(3, 3, 250, 58);
-    mctx.fillStyle = '#00f0ff';
+    mctx.fillStyle = '#fbf6ea';
     mctx.font = '900 22px monospace';
     mctx.textAlign = 'center';
-    mctx.fillText('ASCENDANT 1', 128, 30);
+    mctx.fillText('VALORANT RIG', 128, 28);
     mctx.font = '11px monospace';
-    mctx.fillStyle = '#ff007f';
-    mctx.fillText('VALORANT CLUTCH DOJO', 128, 50);
+    mctx.fillStyle = '#38bdf8';
+    mctx.fillText('5V5 TACTICAL // UID PENDING', 128, 49);
 
     const marquee = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.14, 0.28),
-      new THREE.MeshStandardMaterial({
-        map: new THREE.CanvasTexture(mCanvas),
-        emissive: 0x00f0ff,
-        emissiveIntensity: 0.65
-      })
+      new THREE.PlaneGeometry(1.10, 0.28),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(mCanvas) })
     );
-    marquee.position.set(0, 1.82, 0.48);
+    marquee.position.set(0, 1.78, 0.47);
     arcadeGroup.add(marquee);
 
-    // Animated 16-Bit CRT Arcade Tactical Screen
     const arcadeCanvas = document.createElement('canvas');
     arcadeCanvas.width = 256;
     arcadeCanvas.height = 256;
     const actx = arcadeCanvas.getContext('2d');
     const arcadeTexture = new THREE.CanvasTexture(arcadeCanvas);
-
     const arcadeScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.0, 0.82),
+      new THREE.PlaneGeometry(0.98, 0.80),
       new THREE.MeshBasicMaterial({ map: arcadeTexture })
     );
-    arcadeScreen.position.set(0, 1.25, 0.46);
+    arcadeScreen.position.set(0, 1.22, 0.45);
     arcadeScreen.rotation.x = -0.15;
     arcadeGroup.add(arcadeScreen);
     this.arcadeCRT = { canvas: arcadeCanvas, ctx: actx, texture: arcadeTexture };
 
-    // Control Panel Angled Shelf with Joysticks & Buttons
-    const ctrlShelf = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.12, 0.42), new THREE.MeshStandardMaterial({ color: 0x1f1d24, metalness: 0.6 }));
-    ctrlShelf.position.set(0, 0.82, 0.58);
+    const ctrlShelf = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.12, 0.42), new THREE.MeshStandardMaterial({ color: 0x1f1d24, metalness: 0.55 }));
+    ctrlShelf.position.set(0, 0.80, 0.56);
     ctrlShelf.rotation.x = 0.2;
     arcadeGroup.add(ctrlShelf);
-
-    // Carbon-Fiber Twill Control Panel Graphic Decal
     const panelOverlay = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.14, 0.38),
-      new THREE.MeshStandardMaterial({
-        map: arcadePanel,
-        roughness: 0.32,
-        metalness: 0.35
-      })
+      new THREE.PlaneGeometry(1.10, 0.36),
+      new THREE.MeshStandardMaterial({ map: arcadePanel, roughness: 0.32, metalness: 0.35 })
     );
     panelOverlay.position.set(0, 0.062, 0);
     panelOverlay.rotation.x = -Math.PI / 2;
     ctrlShelf.add(panelOverlay);
 
-    // Dual Ball-top Joysticks (Player 1 Cyan, Player 2 Magenta)
-    [-0.35, 0.35].forEach((jx, ji) => {
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 8), new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9 }));
-      shaft.position.set(jx, 0.94, 0.56);
+    [-0.34, 0.34].forEach((jx, ji) => {
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 8), goldMat);
+      shaft.position.set(jx, 0.92, 0.54);
       arcadeGroup.add(shaft);
-
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 10), ji === 0 ? neonCyanMat : neonMagentaMat);
-      ball.position.set(jx, 1.0, 0.56);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), ji === 0 ? accentCyanMat : accentCrimsonMat);
+      ball.position.set(jx, 0.98, 0.54);
       arcadeGroup.add(ball);
-
-      // 6 Arcade Push Buttons each
-      for (let btn = 0; btn < 6; btn++) {
-        const bx = jx + 0.1 + (btn % 3) * 0.06;
-        const bz = 0.52 + Math.floor(btn / 3) * 0.06;
-        const button = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 8), ji === 0 ? neonCyanMat : neonMagentaMat);
-        button.position.set(bx, 0.88, bz);
-        arcadeGroup.add(button);
-      }
     });
-
-    // Coin Door with Illuminated Coin Return Inserts
-    const coinDoor = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.04), new THREE.MeshStandardMaterial({ color: 0x111116, metalness: 0.7 }));
-    coinDoor.position.set(0, 0.36, 0.48);
-    arcadeGroup.add(coinDoor);
 
     arcadeGroup.userData = {
       targetChapter: 'gaming',
       targetProject: 'gaming_arcade',
       isArcade: true,
-      label: 'Play Valorant Arcade // Ascendant 1 (1,400+ hrs)'
+      label: 'Valorant Tactical Rig // Inspect FPS Setup'
     };
     dojoGroup.add(arcadeGroup);
     this.clickableObjects.push(arcadeScreen, cabBase);
 
-    // 3. VALORANT RADIANT SPIKE ENERGY CORE (スパイク)
-    const spikeGroup = new THREE.Group();
-    spikeGroup.position.set(0, 0.24, -1.0);
+    // 4. CENTERPIECE: 3D CHESSBOARD & ARENA TACTICAL CRYSTAL ALTAR (`0, 0.24, -0.75`)
+    const altarGroup = new THREE.Group();
+    altarGroup.position.set(0, 0.24, -0.75);
 
-    // Obsidian Hexagonal Stepped Pedestal
-    const spikePedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.68, 0.85, 6), obsidianMat);
-    spikePedestal.position.y = 0.425;
-    spikePedestal.castShadow = true;
-    this.addCartoonOutline(spikePedestal, 0.022);
-    spikeGroup.add(spikePedestal);
+    const altarPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.82, 8), obsidianMat);
+    altarPedestal.position.y = 0.41;
+    altarPedestal.castShadow = true;
+    this.addCartoonOutline(altarPedestal, 0.02);
+    altarGroup.add(altarPedestal);
 
-    // Glowing Radiant Glyph Inlay on Pedestal
-    const pRing = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.025, 6, 24), neonCyanMat);
-    pRing.rotation.x = Math.PI / 2;
-    pRing.position.y = 0.86;
-    spikeGroup.add(pRing);
+    const altarTop = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.08, 1.12), yakisugiMat);
+    altarTop.position.y = 0.86;
+    this.addCartoonOutline(altarTop, 0.016);
+    altarGroup.add(altarTop);
 
-    // Floating Geometric Spike Core (Inverted Dual Tetrahedrons)
-    const spikeCore = new THREE.Group();
-    spikeCore.position.set(0, 1.38, 0);
-
-    const outerCasing = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.3, 0),
-      this.createToonMat({ color: 0x222536 })
-    );
-    outerCasing.scale.set(0.85, 1.4, 0.85);
-    this.addCartoonOutline(outerCasing, 0.02);
-    spikeCore.add(outerCasing);
-
-    const innerRadiant = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshStandardMaterial({
-        color: 0x00f0ff,
-        emissive: 0x00ffcc,
-        emissiveIntensity: 2.2,
-        roughness: 0.1
-      })
-    );
-    innerRadiant.scale.set(0.75, 1.25, 0.75);
-    spikeCore.add(innerRadiant);
-
-    // 4 Orbiting Satellite Radiant Shards
-    for (let s = 0; s < 4; s++) {
-      const shard = new THREE.Mesh(
-        new THREE.TetrahedronGeometry(0.06, 0),
-        new THREE.MeshStandardMaterial({ color: 0x00ffcc, emissive: 0x00f0ff, emissiveIntensity: 1.8 })
-      );
-      spikeCore.add(shard);
-      this.spikeCrystals.push({ mesh: shard, phase: (s * Math.PI) / 2, radius: 0.48, speed: 2.2 });
+    const chessCanvas = document.createElement('canvas');
+    chessCanvas.width = 256;
+    chessCanvas.height = 256;
+    const chctx = chessCanvas.getContext('2d');
+    for (let r = 0; r < 8; r++) {
+      for (let col = 0; col < 8; col++) {
+        chctx.fillStyle = (r + col) % 2 === 0 ? '#f4ede0' : '#26221e';
+        chctx.fillRect(col * 32, r * 32, 32, 32);
+      }
     }
+    chctx.strokeStyle = '#d4af37';
+    chctx.lineWidth = 8;
+    chctx.strokeRect(4, 4, 248, 248);
 
-    // Turquoise Volumetric Pulse Light
-    const spikeLight = new THREE.PointLight(0x00ffcc, 2.2, 8, 1.4);
-    spikeLight.position.set(0, 1.35, 0);
-    spikeGroup.add(spikeLight);
-    this.candleLights.push(spikeLight);
+    const boardMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.96, 0.96),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(chessCanvas) })
+    );
+    boardMesh.rotation.x = -Math.PI / 2;
+    boardMesh.position.y = 0.905;
+    altarGroup.add(boardMesh);
 
-    spikeGroup.add(spikeCore);
+    const kingBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, 0.22, 10), ivoryMat);
+    kingBase.position.set(-0.18, 1.01, 0.14);
+    this.addCartoonOutline(kingBase, 0.012);
+    altarGroup.add(kingBase);
+    const kingCrown = new THREE.Mesh(new THREE.OctahedronGeometry(0.055), goldMat);
+    kingCrown.position.set(-0.18, 1.16, 0.14);
+    altarGroup.add(kingCrown);
+
+    const knightPiece = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 6), accentCrimsonMat);
+    knightPiece.position.set(0.20, 1.01, -0.16);
+    this.addCartoonOutline(knightPiece, 0.012);
+    altarGroup.add(knightPiece);
+
+    // Hovering Arena Tactical Prism Core (`valorantSpike` animated smoothly above board)
+    const spikeCore = new THREE.Group();
+    spikeCore.position.set(0, 1.52, 0);
+    const outerPrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), obsidianMat);
+    outerPrism.scale.set(0.9, 1.35, 0.9);
+    this.addCartoonOutline(outerPrism, 0.016);
+    spikeCore.add(outerPrism);
+
+    const innerPrism = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), accentCyanMat);
+    innerPrism.scale.set(0.8, 1.2, 0.8);
+    spikeCore.add(innerPrism);
+
+    for (let s = 0; s < 4; s++) {
+      const shard = new THREE.Mesh(new THREE.TetrahedronGeometry(0.048, 0), goldMat);
+      spikeCore.add(shard);
+      this.spikeCrystals.push({ mesh: shard, phase: (s * Math.PI) / 2, radius: 0.36, speed: 1.9 });
+    }
+    altarGroup.add(spikeCore);
     this.valorantSpike = spikeCore;
 
-    spikeGroup.userData = {
+    altarGroup.userData = {
       targetChapter: 'gaming',
-      targetProject: 'valorant_spike',
-      label: 'Inspect Radiant Spike // Clutch Core (Valorant)'
+      targetProject: 'strategy_table',
+      label: 'Chess.com & Strategy Altar // Inspect Roster'
     };
-    dojoGroup.add(spikeGroup);
-    this.clickableObjects.push(outerCasing, spikePedestal);
+    dojoGroup.add(altarGroup);
+    this.clickableObjects.push(altarPedestal, boardMesh, outerPrism);
 
-    // 4. ELDEN RING SITE OF LOST GRACE (祝福の光)
-    const graceGroup = new THREE.Group();
-    graceGroup.position.set(1.9, 0.24, 0.8);
-
-    // Volcanic Rock Cairn Base with Comic Ink Outlines
-    for (let r = 0; r < 8; r++) {
-      const ang = (r * Math.PI * 2) / 8;
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18 + (r % 3) * 0.05, 0), stoneMat);
-      rock.scale.set(1.2, 0.7, 1.0);
-      rock.position.set(Math.cos(ang) * 0.38, 0.08, Math.sin(ang) * 0.38);
-      this.addCartoonOutline(rock, 0.018);
-      graceGroup.add(rock);
-    }
-
-    // Central Grace Flame + Volumetric Erdtree Light Flare
-    const graceFlameMat = new THREE.MeshStandardMaterial({
-      color: 0xffea75,
-      emissive: 0xffd700,
-      emissiveIntensity: 2.5,
-      roughness: 0.2
-    });
-    const graceFlame = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.65, 8), graceFlameMat);
-    graceFlame.position.set(0, 0.45, 0);
-    graceGroup.add(graceFlame);
-
-    const graceHalo = this.createGlowHalo(0xffd700, 1.5, 0.55);
-    graceHalo.position.set(0, 0.55, 0);
-    graceGroup.add(graceHalo);
-
-    // Golden Halo Ring (Erdtree Rune)
-    const graceRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.26, 0.018, 6, 24),
-      new THREE.MeshBasicMaterial({ color: 0xffdd44 })
-    );
-    graceRing.rotation.x = Math.PI / 2;
-    graceRing.position.set(0, 0.45, 0);
-    graceGroup.add(graceRing);
-
-    // Intense Golden Point Light
-    const graceLight = new THREE.PointLight(0xffd700, 2.4, 9, 1.2);
-    graceLight.position.set(0, 0.55, 0);
-    graceGroup.add(graceLight);
-    this.candleLights.push(graceLight);
-
-    graceGroup.userData = {
-      targetChapter: 'gaming',
-      targetProject: 'elden_grace',
-      isGrace: true,
-      label: 'Touch Lost Grace // Elden Ring (100% Achievements)'
-    };
-    dojoGroup.add(graceGroup);
-    this.clickableObjects.push(graceFlame);
-
-    // 5. CYBERPUNK 2077 BATTLESTATION & SAMURAI ONI MASK
+    // 5. EAST STATION: MOBILE ESPORTS & MULTI-ARENA COMMAND DESK (`1.85, 0.24, -0.75`)
     const stationGroup = new THREE.Group();
-    stationGroup.position.set(1.6, 0.24, -1.2);
-    stationGroup.rotation.y = -0.3;
+    stationGroup.position.set(1.85, 0.24, -0.75);
+    stationGroup.rotation.y = -0.30;
 
-    // Heavy Industrial Gaming Desk + Legs
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 1.1), cyberDarkMat);
-    desk.position.set(0, 1.0, 0);
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.11, 1.02), cyberDarkMat);
+    desk.position.set(0, 0.96, 0);
     desk.castShadow = true;
-    this.addCartoonOutline(desk, 0.02);
+    this.addCartoonOutline(desk, 0.018);
     stationGroup.add(desk);
-    [-1.05, 1.05].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.0, 0.9), obsidianMat);
-      leg.position.set(lx, 0.5, 0);
-      this.addCartoonOutline(leg, 0.016);
+    [-0.95, 0.95].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.96, 0.82), obsidianMat);
+      leg.position.set(lx, 0.48, 0);
+      this.addCartoonOutline(leg, 0.015);
       stationGroup.add(leg);
     });
 
-    // Dual Panoramic Curved Displays with High-Density HUD Textures
-    [-0.55, 0.55].forEach((mx, mi) => {
-      const monHousing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.07), cyberDarkMat);
-      monHousing.position.set(mx, 1.45, 0);
-      monHousing.rotation.y = (mi === 0 ? 0.22 : -0.22);
-      this.addCartoonOutline(monHousing, 0.016);
+    const createEsportsScreen = (titleLine, subLine, listLines, accentHex) => {
+      const sc = document.createElement('canvas');
+      sc.width = 384;
+      sc.height = 240;
+      const sctx = sc.getContext('2d');
+      sctx.fillStyle = '#0e1118';
+      sctx.fillRect(0, 0, 384, 240);
+      sctx.strokeStyle = accentHex;
+      sctx.lineWidth = 6;
+      sctx.strokeRect(4, 4, 376, 232);
+      sctx.fillStyle = accentHex;
+      sctx.font = 'bold 20px monospace';
+      sctx.fillText(titleLine, 20, 42);
+      sctx.fillStyle = '#9ca3af';
+      sctx.font = '14px monospace';
+      sctx.fillText(subLine, 20, 68);
+      listLines.forEach((line, li) => {
+        sctx.fillStyle = '#fbf6ea';
+        sctx.font = 'bold 19px monospace';
+        sctx.fillText(line, 24, 118 + li * 36);
+      });
+      return new THREE.CanvasTexture(sc);
+    };
+
+    const leftMonTex = createEsportsScreen(
+      'SQUAD // MOBILE ARENAS',
+      'CLAN WAR • BATTLE ROYALE • ROYALE',
+      ['▸ CLASH OF CLANS   [UID SOON]', '▸ FREE FIRE        [UID SOON]', '▸ CLASH ROYALE     [UID SOON]'],
+      '#f59e0b'
+    );
+    const rightMonTex = createEsportsScreen(
+      'COMPETITIVE // HUB',
+      'SPEC OPS • FOOTBALL • 64-SQUARE',
+      ['▸ COD: MOBILE      [UID SOON]', '▸ FC MOBILE        [UID SOON]', '▸ CHESS.COM        [ELO SOON]'],
+      '#38bdf8'
+    );
+
+    [-0.50, 0.50].forEach((mx, mi) => {
+      const monHousing = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.55, 0.06), obsidianMat);
+      monHousing.position.set(mx, 1.38, -0.08);
+      monHousing.rotation.y = mi === 0 ? 0.20 : -0.20;
+      this.addCartoonOutline(monHousing, 0.015);
       stationGroup.add(monHousing);
 
       const monScreen = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.92, 0.54),
-        new THREE.MeshStandardMaterial({
-          map: mi === 0 ? cyberMon0 : cyberMon1,
-          emissive: mi === 0 ? 0x00f0ff : 0xff007f,
-          emissiveIntensity: 0.35,
-          roughness: 0.2
-        })
+        new THREE.PlaneGeometry(0.84, 0.50),
+        new THREE.MeshBasicMaterial({ map: mi === 0 ? leftMonTex : rightMonTex })
       );
-      monScreen.position.set(mx, 1.45, 0.04);
-      monScreen.rotation.y = (mi === 0 ? 0.22 : -0.22);
+      monScreen.position.set(mx, 1.38, -0.045);
+      monScreen.rotation.y = mi === 0 ? 0.20 : -0.20;
       stationGroup.add(monScreen);
     });
 
-    // Custom Water-Cooled Open-Air PC Rig with Glowing Cyan Coolant Tubes
-    const pcChassis = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.65, 0.38), obsidianMat);
-    pcChassis.position.set(1.4, 0.35, 0);
-    this.addCartoonOutline(pcChassis, 0.016);
-    stationGroup.add(pcChassis);
+    const tabletStand = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.04), obsidianMat);
+    tabletStand.position.set(0, 1.12, 0.22);
+    tabletStand.rotation.x = -0.55;
+    this.addCartoonOutline(tabletStand, 0.012);
+    stationGroup.add(tabletStand);
 
-    const coolantTube = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 6, 16), neonCyanMat);
-    coolantTube.position.set(1.4, 0.42, 0.2);
-    stationGroup.add(coolantTube);
-
-    // Ergonomic Esports Throne Chair angled cleanly beside Desk
     const gChair = new THREE.Group();
-    gChair.position.set(0.95, 0, 0.75);
-    gChair.rotation.y = -0.72;
-    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.58), obsidianMat);
-    chairSeat.position.y = 0.52;
-    this.addCartoonOutline(chairSeat, 0.016);
+    gChair.position.set(0.65, 0, 0.78);
+    gChair.rotation.y = -0.65;
+    const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.10, 0.54), obsidianMat);
+    chairSeat.position.y = 0.50;
+    this.addCartoonOutline(chairSeat, 0.015);
     gChair.add(chairSeat);
-    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.82, 0.1), cyberDarkMat);
-    chairBack.position.set(0, 0.94, 0.24);
+    const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.78, 0.10), cyberDarkMat);
+    chairBack.position.set(0, 0.90, 0.22);
     chairBack.rotation.x = 0.1;
-    this.addCartoonOutline(chairBack, 0.016);
+    this.addCartoonOutline(chairBack, 0.015);
     gChair.add(chairBack);
-    const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.48, 8), obsidianMat);
-    chairStem.position.y = 0.24;
+    const chairStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.45, 8), obsidianMat);
+    chairStem.position.y = 0.23;
     gChair.add(chairStem);
     stationGroup.add(gChair);
 
-    // Floating Holographic Samurai Oni Cyber Mask (サイバー鬼面)
-    const oniGroup = new THREE.Group();
-    oniGroup.position.set(0, 1.95, -0.15);
-
-    const oniFace = new THREE.Mesh(
-      new THREE.ConeGeometry(0.18, 0.32, 5),
-      this.createToonMat({ color: 0xb91c1c })
-    );
-    oniFace.rotation.x = Math.PI;
-    this.addCartoonOutline(oniFace, 0.016);
-    oniGroup.add(oniFace);
-
-    // Glowing Golden Horns
-    [-0.14, 0.14].forEach(hx => {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.18, 6), goldMat);
-      horn.rotation.z = (hx > 0 ? -1 : 1) * 0.45;
-      horn.position.set(hx, 0.16, 0);
-      this.addCartoonOutline(horn, 0.012);
-      oniGroup.add(horn);
-    });
-
-    // Glowing Yellow Ocular Implants (Eyes)
-    [-0.07, 0.07].forEach(ex => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfcee0a }));
-      eye.position.set(ex, 0.04, 0.12);
-      oniGroup.add(eye);
-    });
-
-    stationGroup.add(oniGroup);
-    this.cyberpunkHolo = oniGroup;
-
     stationGroup.userData = {
       targetChapter: 'gaming',
-      targetProject: 'cyberpunk_station',
-      label: 'Inspect Cyberpunk 2077 // Phantom Liberty'
+      targetProject: 'mobile_arena',
+      label: 'Mobile & Squad Command Rig // Inspect Roster'
     };
     dojoGroup.add(stationGroup);
-    this.clickableObjects.push(desk, oniFace);
+    this.clickableObjects.push(desk, tabletStand);
 
-    // 6. THREE ESPORTS TROPHY PEDESTALS (実績台座) with Neon Floor Rings & Comic Outlines
+    // 6. FRONT-EDGE TRIO CATEGORY PODIUMS
     const trophyData = [
-      { text: 'ASCENDANT 1', game: 'VALORANT', x: -2.4, z: 1.6, hex: 0x00f0ff },
-      { text: '100% ACHIEVED', game: 'ELDEN RING', x: 0, z: 2.1, hex: 0xffd700 },
-      { text: 'NIGHT CITY LEGEND', game: 'CYBERPUNK', x: 2.4, z: 1.6, hex: 0xff007f }
+      { game: 'FPS ROSTER', text: 'VALORANT · FF · CODM', x: -2.35, z: 1.85, hex: 0x38bdf8 },
+      { game: 'STRATEGY', text: 'CHESS.COM · CLASH OF CLANS', x: 0, z: 2.15, hex: 0xd4af37 },
+      { game: 'ARENA & PITCH', text: 'CLASH ROYALE · FC MOBILE', x: 2.35, z: 1.85, hex: 0xc8102e }
     ];
 
     trophyData.forEach(tr => {
       const pGroup = new THREE.Group();
       pGroup.position.set(tr.x, 0.24, tr.z);
 
-      const tRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.02, 6, 16), new THREE.MeshBasicMaterial({ color: tr.hex }));
+      const tRing = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.02, 6, 16), new THREE.MeshBasicMaterial({ color: tr.hex }));
       tRing.rotation.x = Math.PI / 2;
       tRing.position.y = 0.02;
       pGroup.add(tRing);
 
-      // Granite Plinth
-      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.29, 0.48, 8), obsidianMat);
-      plinth.position.y = 0.24;
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.27, 0.46, 8), obsidianMat);
+      plinth.position.y = 0.23;
       plinth.castShadow = true;
-      this.addCartoonOutline(plinth, 0.018);
+      this.addCartoonOutline(plinth, 0.016);
       pGroup.add(plinth);
 
-      // Golden Trophy Cup / Star
-      const trophy = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 6), goldMat);
-      trophy.position.y = 0.6;
-      trophy.castShadow = true;
+      const trophy = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.26, 6), goldMat);
+      trophy.position.y = 0.58;
       this.addCartoonOutline(trophy, 0.014);
       pGroup.add(trophy);
 
-      const crown = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.022, 6, 12), goldMat);
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.02, 6, 12), goldMat);
       crown.rotation.x = Math.PI / 2;
-      crown.position.y = 0.74;
+      crown.position.y = 0.72;
       pGroup.add(crown);
 
       pGroup.userData = {
         targetChapter: 'gaming',
-        label: `Trophy: ${tr.game} (${tr.text})`
+        targetProject: 'gaming_arcade',
+        label: `${tr.game}: ${tr.text}`
       };
       dojoGroup.add(pGroup);
       this.clickableObjects.push(trophy, plinth);
@@ -8007,14 +7982,12 @@ class SpatialWorld3D {
       this.addCircleCollider(44 + px, -29 + pz, 0.26, 0.2, 4.8);
     });
     this.addBoxCollider(44, -31.62, 3.05, 0.22, 0.2, 4.2);
-    this.addBoxCollider(42.2, -29.6, 0.68, 0.56, 0.2, 2.4);
-    this.addCircleCollider(44, -30.0, 0.74, 0.2, 2.6);
-    this.addCircleCollider(45.9, -28.2, 0.62, 0.2, 1.6);
-    this.addBoxCollider(45.6, -30.2, 1.28, 0.64, 0.2, 2.4);
-    this.addCircleCollider(46.55, -29.45, 0.4, 0.2, 1.8);
-    this.addCircleCollider(41.6, -27.4, 0.38, 0.2, 1.3);
-    this.addCircleCollider(44, -26.9, 0.38, 0.2, 1.3);
-    this.addCircleCollider(46.4, -27.4, 0.38, 0.2, 1.3);
+    this.addBoxCollider(42.05, -29.45, 0.65, 0.54, 0.2, 2.3);
+    this.addCircleCollider(44, -29.75, 0.72, 0.2, 2.4);
+    this.addBoxCollider(45.85, -29.75, 1.18, 0.62, 0.2, 2.2);
+    this.addCircleCollider(41.65, -27.15, 0.36, 0.2, 1.3);
+    this.addCircleCollider(44, -26.85, 0.36, 0.2, 1.3);
+    this.addCircleCollider(46.35, -27.15, 0.36, 0.2, 1.3);
 
     this.scene.add(dojoGroup);
   }
@@ -9724,6 +9697,9 @@ class SpatialWorld3D {
      DIEGETIC IN-SCENE INSPECTION MODAL (In-World Preview)
      ============================================ */
   showDiegeticInspection(targetChapter, targetProject) {
+    if (typeof this.exitFreeLookMode === 'function') {
+      this.exitFreeLookMode();
+    }
     const modal = document.getElementById('webgl-diegetic-modal');
     if (!modal) return;
 
@@ -9883,60 +9859,95 @@ class SpatialWorld3D {
         }
       },
       gaming_arcade: {
-        seal: '11', code: 'ARCADE // TELEMETRY',
-        title: 'NEO-PUNE TACTICAL ARCADE CABINET',
-        desc: 'High-stress tactical FPS clutch discipline, split-second utility timing, and crisp crosshair mechanics on 240Hz esports displays.',
+        seal: '11', code: 'CYBER SANCTUARY // FPS',
+        title: 'VALORANT · TACTICAL ARENA RIG',
+        desc: 'Flagship 5v5 tactical shooter rig paired with Free Fire and Call of Duty Mobile loadouts. UID & rank dossiers updating shortly.',
         metrics: [
-          { val: '1,400+ hrs', lbl: 'Valorant' },
-          { val: 'Ascendant 1', lbl: 'Peak Rank' },
-          { val: '0.5 ms', lbl: 'Input Latency' }
+          { val: '07 Games', lbl: 'Active Roster' },
+          { val: 'PC + Mobile', lbl: 'Platforms' },
+          { val: 'Pending', lbl: 'UID & Rank' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playArcadeChirp();
           if (window.openGamingOverlay) window.openGamingOverlay();
         }
       },
-      valorant_spike: {
-        seal: '12', code: 'RADIANT // PROTOCOL',
-        title: 'RADIANT SPIKE ENERGY CORE',
-        desc: 'Geometric tactical defuse core forged from pure Radiant energy shards. High clutch focus and site retake precision.',
+      strategy_table: {
+        seal: '12', code: 'STRATEGY // CHESS & CLASH',
+        title: 'CHESS.COM · CLASH OF CLANS ALTAR',
+        desc: 'Pattern recognition on the 64-square board meets calculated Clan War funneling and base strategy.',
         metrics: [
-          { val: '45s', lbl: 'Detonation Fuse' },
-          { val: '7s', lbl: 'Defuse Window' },
-          { val: 'Ascendant', lbl: 'Tier Class' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('RADIANT CORE: Tactical defuse simulation verified. Ascendant 1 combat rating.');
-        }
-      },
-      elden_grace: {
-        seal: '13', code: 'CHECKPOINT // GRACE',
-        title: 'SITE OF LOST GRACE',
-        desc: '“Touch lost grace. Golden rays guide the Tarnished through punishing pattern recognition and spatial architectural bosses.”',
-        metrics: [
-          { val: '185 hrs', lbl: 'Playtime' },
-          { val: '100%', lbl: 'Achievements' },
-          { val: 'Shadow', lbl: 'Erdtree Conquered' }
+          { val: 'Chess.com', lbl: 'Rapid / Blitz' },
+          { val: 'Clash of Clans', lbl: 'Clan Wars' },
+          { val: 'Pending', lbl: 'Tag & Elo' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playGraceChime();
-          alert('SITE OF GRACE DISCOVERED: Rest and reflect. "Hesitation is defeat."');
+          if (window.openGamingOverlay) window.openGamingOverlay();
         }
       },
-      cyberpunk_station: {
-        seal: '14', code: 'CYBER // WORKSTATION',
-        title: 'CYBERPUNK 2077 SAMURAI RIG',
-        desc: 'Ray-traced Night City transhumanist battlestation with liquid-cooled custom computing and holographic optics.',
+      mobile_arena: {
+        seal: '13', code: 'MOBILE ESPORTS // SQUAD RIG',
+        title: 'MULTI-ARENA MOBILE COMMAND STATION',
+        desc: 'Dedicated arena hub spanning Clash Royale, FC Mobile, Free Fire, and Call of Duty Mobile competitive playlists.',
         metrics: [
-          { val: '120 hrs', lbl: 'Night City' },
-          { val: '4K HDR', lbl: 'Ray Tracing' },
-          { val: 'All Endings', lbl: 'Phantom Liberty' }
+          { val: 'Supercell', lbl: 'CoC & Royale' },
+          { val: 'EA / Garena', lbl: 'FC & Free Fire' },
+          { val: 'Activision', lbl: 'COD Mobile' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playArcadeChirp();
           if (window.openGamingOverlay) window.openGamingOverlay();
         }
+      },
+      game_valorant: {
+        seal: '01', code: 'PC // RIOT GAMES',
+        title: 'VALORANT — TACTICAL MAIN',
+        desc: '5v5 tactical hero shooter focused on crosshair placement, utility chains, and calm late-round site retakes.',
+        metrics: [{ val: '5v5 FPS', lbl: 'Genre' }, { val: 'Pending', lbl: 'Riot ID' }, { val: 'Updating', lbl: 'Rank' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+      },
+      'game_clash-of-clans': {
+        seal: '02', code: 'MOBILE // SUPERCELL',
+        title: 'CLASH OF CLANS — WAR STRATEGIST',
+        desc: 'Village strategy, hero-funnel planning, and Clan War League attack execution.',
+        metrics: [{ val: 'Strategy', lbl: 'Genre' }, { val: 'Pending', lbl: 'Player Tag' }, { val: 'Updating', lbl: 'Town Hall' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+      },
+      'game_free-fire': {
+        seal: '03', code: 'MOBILE // GARENA',
+        title: 'FREE FIRE — BATTLE ROYALE',
+        desc: 'Fast island drop rotations, gloo-wall cover trades, and Clash Squad tactical engagements.',
+        metrics: [{ val: 'BR / CS', lbl: 'Modes' }, { val: 'Pending', lbl: 'UID' }, { val: 'Updating', lbl: 'Tier' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+      },
+      'game_cod-mobile': {
+        seal: '04', code: 'MOBILE // ACTIVISION',
+        title: 'CALL OF DUTY: MOBILE — SPEC OPS',
+        desc: 'Custom Gunsmith builds, Search & Destroy map control, and ranked Multiplayer firefights.',
+        metrics: [{ val: 'MP / BR', lbl: 'Modes' }, { val: 'Pending', lbl: 'UID' }, { val: 'Updating', lbl: 'Rank' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+      },
+      'game_fc-mobile': {
+        seal: '05', code: 'MOBILE // EA SPORTS',
+        title: 'FC MOBILE — MATCHDAY XI',
+        desc: 'Division Rivals Head-to-Head competition and Ultimate Team squad building.',
+        metrics: [{ val: 'Football', lbl: 'Genre' }, { val: 'Pending', lbl: 'Manager UID' }, { val: 'Updating', lbl: 'OVR / Div' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+      },
+      'game_chess-com': {
+        seal: '06', code: 'PC · MOBILE // CHESS.COM',
+        title: 'CHESS.COM — 64-SQUARE TACTICS',
+        desc: 'Rapid and blitz positional battles, tactical combinations, and endgame precision.',
+        metrics: [{ val: 'Board', lbl: 'Genre' }, { val: 'Pending', lbl: 'Username' }, { val: 'Updating', lbl: 'Elo' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+      },
+      'game_clash-royale': {
+        seal: '07', code: 'MOBILE // SUPERCELL',
+        title: 'CLASH ROYALE — ARENA DUEL',
+        desc: 'Elixir counting, card-cycle defense, and overtime twin-lane arena pressure.',
+        metrics: [{ val: 'Card Duel', lbl: 'Genre' }, { val: 'Pending', lbl: 'Player Tag' }, { val: 'Updating', lbl: 'Trophies' }],
+        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
       },
       connect_boat: {
         seal: '15', code: 'VESSEL // DISPATCH',
@@ -10291,6 +10302,9 @@ class SpatialWorld3D {
       if (this.playerAvatar) this.playerAvatar.visible = true;
       if (this.controls) {
         this.controls.enabled = true;
+        this.controls.enablePan = false;
+        this.controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+        this.controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
         this.controls.minDistance = 2.0;
         this.controls.maxDistance = 12.0;
         this.controls.maxPolarAngle = Math.PI * 0.485;
@@ -10340,6 +10354,10 @@ class SpatialWorld3D {
       this.autoTourActive = false;
       this.hideDiegeticInspection();
       if (this.controls) {
+        this.exitFreeLookMode();
+        this.controls.enablePan = true;
+        this.controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+        this.controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
         this.controls.minDistance = 0.5;
         this.controls.maxDistance = 120.0;
         this.controls.enabled = false;
@@ -10354,6 +10372,35 @@ class SpatialWorld3D {
 
     if (window.achievementsManager) {
       window.achievementsManager.unlock('director');
+    }
+  }
+
+  toggleFreeLookMode() {
+    if (!this.isFull3DMode || !this.canvas) return;
+    if (document.pointerLockElement === this.canvas) {
+      this.exitFreeLookMode();
+      return;
+    }
+    try {
+      const req = this.canvas.requestPointerLock && this.canvas.requestPointerLock();
+      if (req && typeof req.catch === 'function') req.catch(() => {});
+    } catch (_) {}
+  }
+
+  exitFreeLookMode() {
+    try {
+      if (document.pointerLockElement === this.canvas && document.exitPointerLock) {
+        this._lastPointerLockExitAt = performance.now();
+        document.exitPointerLock();
+      }
+    } catch (_) {}
+    this.isFreeLookActive = false;
+    document.body.classList.remove('mode-3d-freelook');
+    const freeLookBtn = document.getElementById('webgl-freelook-btn');
+    if (freeLookBtn) {
+      freeLookBtn.classList.remove('active');
+      const lbl = freeLookBtn.querySelector('.freelook-label');
+      if (lbl) lbl.textContent = 'FREE LOOK';
     }
   }
 
@@ -10402,11 +10449,40 @@ class SpatialWorld3D {
     const reticle = document.getElementById('webgl-interaction-reticle');
     const reticleLabel = document.getElementById('reticle-label');
 
+    document.addEventListener('pointerlockchange', () => {
+      const locked = !!(this.canvas && document.pointerLockElement === this.canvas);
+      if (!locked && this.isFreeLookActive) {
+        this._lastPointerLockExitAt = performance.now();
+      }
+      this.isFreeLookActive = locked;
+      document.body.classList.toggle('mode-3d-freelook', locked);
+      const freeLookBtn = document.getElementById('webgl-freelook-btn');
+      if (freeLookBtn) {
+        freeLookBtn.classList.toggle('active', locked);
+        const lbl = freeLookBtn.querySelector('.freelook-label');
+        if (lbl) lbl.textContent = locked ? 'FREE LOOK: ON' : 'FREE LOOK';
+      }
+    });
+
     window.addEventListener('mousemove', (e) => {
-      this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      this.normalizedMouse.x = (e.clientX / window.innerWidth) - 0.5;
-      this.normalizedMouse.y = (e.clientY / window.innerHeight) - 0.5;
+      const isLocked = !!(this.canvas && document.pointerLockElement === this.canvas);
+      if (isLocked && this.isFull3DMode) {
+        this.mouse.set(0, 0);
+        this.normalizedMouse.x = 0;
+        this.normalizedMouse.y = 0;
+        if (this.controls && typeof this.controls.rotateBy === 'function') {
+          const dx = e.movementX || 0;
+          const dy = e.movementY || 0;
+          const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
+          const spd = this.controls.rotateSpeed || 0.48;
+          this.controls.rotateBy(-2 * Math.PI * (dx * spd) / h, -2 * Math.PI * (dy * spd) / h);
+        }
+      } else {
+        this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        this.normalizedMouse.x = (e.clientX / window.innerWidth) - 0.5;
+        this.normalizedMouse.y = (e.clientY / window.innerHeight) - 0.5;
+      }
 
       // Strict Isolation: In 2D mode, NEVER show reticle or capture mouse for 3D interactions
       if (!this.isFull3DMode) {
@@ -10416,8 +10492,8 @@ class SpatialWorld3D {
       }
 
       if (reticle) {
-        reticle.style.left = `${e.clientX}px`;
-        reticle.style.top = `${e.clientY}px`;
+        reticle.style.left = isLocked ? '50%' : `${e.clientX}px`;
+        reticle.style.top = isLocked ? '50%' : `${e.clientY}px`;
       }
 
       if (this.canvas && this.clickableObjects.length > 0) {
@@ -10462,9 +10538,12 @@ class SpatialWorld3D {
       this.pointerDownPos.time = performance.now();
     });
 
-    // WASD & Arrow Key Ground Movement + ESC to exit 3D mode
+    // WASD & Arrow Key Ground Movement + Q/E Orbit + L Free Look + ESC to exit 3D mode
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if ((this.canvas && document.pointerLockElement === this.canvas) || (performance.now() - this._lastPointerLockExitAt < 300)) {
+          return;
+        }
         if (this.minimapActive) {
           this.hideMinimap();
           return;
@@ -10480,8 +10559,12 @@ class SpatialWorld3D {
         }
         return;
       }
+      const tag = document.activeElement?.tagName;
+      if (e.code === 'KeyL' && !e.repeat && !e.ctrlKey && !e.metaKey && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        this.toggleFreeLookMode();
+        return;
+      }
       if (this.keys.hasOwnProperty(e.code)) {
-        const tag = document.activeElement?.tagName;
         if ((e.code === 'Space' || e.code.startsWith('Arrow')) && tag !== 'INPUT' && tag !== 'TEXTAREA') {
           e.preventDefault();
         }
@@ -10495,6 +10578,12 @@ class SpatialWorld3D {
     window.addEventListener('keyup', (e) => {
       if (this.keys.hasOwnProperty(e.code)) {
         this.keys[e.code] = false;
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      for (const k in this.keys) {
+        this.keys[k] = false;
       }
     });
 
@@ -10519,10 +10608,13 @@ class SpatialWorld3D {
         return;
       }
 
-      const clickMouse = new THREE.Vector2(
-        (e.clientX / window.innerWidth) * 2 - 1,
-        -(e.clientY / window.innerHeight) * 2 + 1
-      );
+      const isLockedClick = !!(this.canvas && document.pointerLockElement === this.canvas);
+      const clickMouse = isLockedClick
+        ? new THREE.Vector2(0, 0)
+        : new THREE.Vector2(
+            (e.clientX / window.innerWidth) * 2 - 1,
+            -(e.clientY / window.innerHeight) * 2 + 1
+          );
       this.raycaster.setFromCamera(clickMouse, this.camera);
       const intersects = this.raycaster.intersectObjects(this.clickableObjects, true);
 
@@ -10557,18 +10649,22 @@ class SpatialWorld3D {
           // Dedicated 3D Contact Object Actions & CONNECT ME Boat
           if (ch === 'contact') {
             if (act === 'email') {
+              if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();
               if (this.audioEngine) this.audioEngine.playPaperRustle();
               if (window.openContact) window.openContact();
               return;
             } else if (act === 'github') {
+              if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();
               if (this.audioEngine) this.audioEngine.playFurinChime();
               window.open('https://github.com/nhr-09', '_blank');
               return;
             } else if (act === 'linkedin') {
+              if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();
               if (this.audioEngine) this.audioEngine.playFurinChime();
               window.open('https://www.linkedin.com/in/nihar-mehakare', '_blank');
               return;
             } else if (act === 'resume') {
+              if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();
               if (this.audioEngine) this.audioEngine.playPaperRustle();
               const link = document.createElement('a');
               link.href = 'assets/resume.pdf';
@@ -10592,7 +10688,7 @@ class SpatialWorld3D {
             if (this.audioEngine) this.audioEngine.playVinylChord();
             this.showDiegeticInspection('spotify', prj || 'spotify_turntable');
           } else if (this.isFull3DMode && ch === 'gaming') {
-            if (prj === 'elden_grace') {
+            if (prj === 'strategy_table' || prj === 'game_chess-com') {
               if (this.audioEngine) this.audioEngine.playGraceChime();
             } else if (this.audioEngine) {
               this.audioEngine.playArcadeChirp();
@@ -10677,6 +10773,16 @@ class SpatialWorld3D {
       soundBtn.addEventListener('click', (e) => {
         e.preventDefault();
         if (this.audioEngine) this.audioEngine.toggle();
+      });
+    }
+
+    // Free Look (Pointer Lock) Toggle Button
+    const freeLookBtn = document.getElementById('webgl-freelook-btn');
+    if (freeLookBtn) {
+      freeLookBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.toggleFreeLookMode();
       });
     }
 
@@ -10924,6 +11030,9 @@ class SpatialWorld3D {
      ============================================ */
   toggleMinimap() {
     this.minimapActive = !this.minimapActive;
+    if (this.minimapActive && typeof this.exitFreeLookMode === 'function') {
+      this.exitFreeLookMode();
+    }
     const modal = document.getElementById('webgl-minimap-modal');
     const btn = document.getElementById('webgl-minimap-btn');
     if (modal) {
@@ -11132,7 +11241,15 @@ class SpatialWorld3D {
         }
       }
     } else if (this.isFull3DMode && this.controls) {
+      const turnSpeed = 2.1 * delta;
+      if (this.keys.KeyQ && typeof this.controls.rotateBy === 'function') {
+        this.controls.rotateBy(turnSpeed, 0, true);
+      }
+      if (this.keys.KeyE && typeof this.controls.rotateBy === 'function') {
+        this.controls.rotateBy(-turnSpeed, 0, true);
+      }
       this.controls.update();
+      this.camera.getWorldDirection(forward);
     } else if (!this.isFull3DMode) {
       // Elegant, subtle 2.5D background mouse parallax in 2D mode
       const targetX = this.waypoints.hero.pos.x + this.normalizedMouse.x * 0.75;
@@ -11660,7 +11777,7 @@ class SpatialWorld3D {
 
       if (this.valorantSpike) {
         this.valorantSpike.rotation.y = time * 1.5;
-        this.valorantSpike.position.y = 1.35 + Math.sin(time * 2.2) * 0.06;
+        this.valorantSpike.position.y = 1.52 + Math.sin(time * 2.2) * 0.05;
       }
       if (this.spikeCrystals && this.spikeCrystals.length > 0) {
         for (let s = 0; s < this.spikeCrystals.length; s++) {

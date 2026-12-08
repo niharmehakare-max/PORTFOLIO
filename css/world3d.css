@@ -26,10 +26,15 @@
 
 body.mode-3d-fullscreen #webgl-canvas {
   cursor: grab;
+  touch-action: none;
 }
 
 body.mode-3d-fullscreen #webgl-canvas:active {
   cursor: grabbing;
+}
+
+body.mode-3d-freelook #webgl-canvas {
+  cursor: none;
 }
 
 /* 2. Spatial 3D HUD Overlay */
@@ -810,6 +815,21 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-kanji {
 body.mode-3d-fullscreen .webgl-interaction-reticle.visible {
   opacity: 1;
   visibility: visible;
+}
+
+body.mode-3d-fullscreen.mode-3d-freelook .webgl-interaction-reticle {
+  opacity: 0.45;
+  visibility: visible;
+  left: 50% !important;
+  top: 50% !important;
+}
+
+body.mode-3d-fullscreen.mode-3d-freelook .webgl-interaction-reticle.visible {
+  opacity: 1;
+}
+
+body.mode-3d-fullscreen.mode-3d-freelook .webgl-interaction-reticle:not(.visible) .reticle-label {
+  display: none;
 }
 
 .reticle-ring {
