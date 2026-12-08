@@ -56,7 +56,40 @@ function initSpotify() {
       const data = await res.json();
       if (!data || !data.configured) return;
 
-      // 1. Update Currently Playing
+      // 1. Update Currently Playing & Sync 3D Listening Lounge Board
+      let displayInfo = null;
+      if (data.currentlyPlaying && data.currentlyPlaying.isPlaying && data.currentlyPlaying.title) {
+        displayInfo = {
+          isLive: true,
+          title: data.currentlyPlaying.title,
+          artist: data.currentlyPlaying.artist,
+          album: data.currentlyPlaying.album || '',
+          cover: data.currentlyPlaying.cover || null,
+          progressMs: data.currentlyPlaying.progressMs || 0,
+          durationMs: data.currentlyPlaying.durationMs || 0,
+          timeAgo: 'Live'
+        };
+      } else if (data.recentlyPlayed && data.recentlyPlayed.length > 0) {
+        const lastTrack = data.recentlyPlayed[0];
+        displayInfo = {
+          isLive: false,
+          title: lastTrack.title,
+          artist: lastTrack.artist,
+          album: lastTrack.album || '',
+          cover: lastTrack.cover || null,
+          progressMs: 0,
+          durationMs: 0,
+          timeAgo: lastTrack.timeAgo || 'Recent'
+        };
+      }
+
+      if (displayInfo) {
+        window.__latestSpotifyDisplay = displayInfo;
+        if (window.spatialWorld && typeof window.spatialWorld.updateSpotifyDisplay === 'function') {
+          window.spatialWorld.updateSpotifyDisplay(displayInfo);
+        }
+      }
+
       if (nowPlayingBar) {
         const titleEl = nowPlayingBar.querySelector('.now-playing-title');
         const artistEl = nowPlayingBar.querySelector('.now-playing-artist');
@@ -74,7 +107,7 @@ function initSpotify() {
             coverEl.alt = data.currentlyPlaying.title;
           }
           if (equalizer) equalizer.style.opacity = '1';
-          if (pauseBtn) pauseBtn.textContent = '⏸';
+          if (pauseBtn) pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
         } else if (data.recentlyPlayed && data.recentlyPlayed.length > 0) {
           const lastTrack = data.recentlyPlayed[0];
           if (titleEl) titleEl.textContent = lastTrack.title;
@@ -85,7 +118,7 @@ function initSpotify() {
             coverEl.alt = lastTrack.title;
           }
           if (equalizer) equalizer.style.opacity = '0.35';
-          if (pauseBtn) pauseBtn.textContent = '▶';
+          if (pauseBtn) pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
         }
       }
 
@@ -246,10 +279,22 @@ function initSpotify() {
     }
   });
 
+  // Sync 3D wall board immediately on page load & keep refreshing cleanly when tab is visible
+  setTimeout(() => loadSpotifyLive(currentRange), 450);
+  setInterval(() => {
+    if (document.hidden) return;
+    const isOverlayOpen = spotifyOverlay && spotifyOverlay.classList.contains('active');
+    const inSpotifyZone = window.spatialWorld && (window.spatialWorld.currentZone === 'spotify' || window.spatialWorld.isFull3DMode);
+    if (!isOverlayOpen && inSpotifyZone) {
+      loadSpotifyLive(currentRange);
+    }
+  }, 25000);
+
   // Global exports
   window.openSpotifyOverlay = openSpotify;
   window.closeSpotifyOverlay = closeSpotify;
   window.openSpotifySection = openSpotify;
+  window.refreshSpotifyLive = () => loadSpotifyLive(currentRange);
 }
 
 window.initSpotify = initSpotify;

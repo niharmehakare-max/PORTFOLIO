@@ -6,43 +6,43 @@
 const ACHIEVEMENTS_DEF = [
   {
     id: 'explorer',
-    badge: '門',
-    title: 'Explorer // 開巻',
+    badge: '01',
+    title: 'Explorer',
     desc: 'Turn the page to any manuscript chapter or blueprint.',
     hint: 'Click About, Projects, Experience, or Contact.'
   },
   {
     id: 'wanderer',
-    badge: '歩',
-    title: 'Wanderer // 歴訪',
+    badge: '02',
+    title: 'Wanderer',
     desc: 'Journey through the experience timeline or dossier spine.',
     hint: 'Scroll through the About section or drag Experience timeline.'
   },
   {
     id: 'art_critic',
-    badge: '鑑',
-    title: 'Art Critic // 目利き',
+    badge: '03',
+    title: 'Art Critic',
     desc: 'Inspect a project architecture blueprint or code repository.',
     hint: 'Click a project card or inspect architectural recovery.'
   },
   {
     id: 'director',
-    badge: '局',
-    title: 'Studio Director // 工房主',
+    badge: '04',
+    title: 'Studio Director',
     desc: 'Drag to spin the 3D retro terminal carousel in the Lab.',
     hint: 'Drag horizontally across the Studio monitor carousel.'
   },
   {
     id: 'scholar',
-    badge: '筆',
-    title: 'Scholar // 記録者',
-    desc: 'Summon the Scholar’s Dispatch HUD or explore the Blueprint Map.',
+    badge: '05',
+    title: 'Scholar',
+    desc: 'Summon the Command Dispatch HUD or explore the Blueprint Map.',
     hint: 'Press "/" or click the MAP / Blueprint button.'
   },
   {
     id: 'sociable',
-    badge: '港',
-    title: 'Sociable // 通信',
+    badge: '06',
+    title: 'Sociable',
     desc: 'Visit the Contact Hub or discover direct correspondence channels.',
     hint: 'Open the Contact Hub or hover over radial communication nodes.'
   }
@@ -120,11 +120,11 @@ class AchievementsManager {
     toast.innerHTML = `
       <div class="toast-seal-badge">${def.badge}</div>
       <div class="toast-body">
-        <div class="toast-tag">🏆 ACHIEVEMENT UNLOCKED // 探索皆伝</div>
+        <div class="toast-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>ACHIEVEMENT UNLOCKED</div>
         <h4 class="toast-title">${def.title}</h4>
         <p class="toast-desc">${def.desc}</p>
       </div>
-      <button class="toast-close" aria-label="Dismiss">✕</button>
+      <button class="toast-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     `;
 
     const closeBtn = toast.querySelector('.toast-close');
@@ -172,15 +172,15 @@ class AchievementsManager {
       item.className = `achievement-item ${isDone ? 'unlocked' : 'locked'}`;
       item.innerHTML = `
         <div class="ach-seal-icon">
-          ${isDone ? `<span class="ach-hanko-seal">${def.badge}</span>` : '<span class="ach-lock-icon">🔒</span>'}
+          ${isDone ? `<span class="ach-hanko-seal">${def.badge}</span>` : '<span class="ach-lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>'}
         </div>
         <div class="ach-info">
           <div class="ach-header-row">
             <h4 class="ach-title">${def.title}</h4>
-            <span class="ach-status-tag">${isDone ? '済 UNLOCKED' : 'LOCKED'}</span>
+            <span class="ach-status-tag">${isDone ? 'UNLOCKED' : 'LOCKED'}</span>
           </div>
           <p class="ach-desc">${def.desc}</p>
-          ${!isDone ? `<span class="ach-hint">※ Hint: ${def.hint}</span>` : '<span class="ach-completed-stamp">印 探索完了</span>'}
+          ${!isDone ? `<span class="ach-hint">Hint: ${def.hint}</span>` : '<span class="ach-completed-stamp">COMPLETED</span>'}
         </div>
       `;
       listEl.appendChild(item);

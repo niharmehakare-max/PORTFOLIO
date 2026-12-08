@@ -41,12 +41,16 @@ class ProceduralSpatialAudio {
       const icon = sBtn.querySelector('.sound-icon');
       const label = sBtn.querySelector('.sound-label');
       if (this.enabled) {
-        if (icon) icon.textContent = '🔊';
+        if (icon) {
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+        }
         if (label) label.textContent = 'SOUND';
         sBtn.classList.remove('muted');
         this.playTempleGong(130);
       } else {
-        if (icon) icon.textContent = '🔇';
+        if (icon) {
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+        }
         if (label) label.textContent = 'MUTED';
         sBtn.classList.add('muted');
       }
@@ -459,14 +463,14 @@ class SpatialWorld3D {
     // Spatial Zones & Waypoints
     this.zoneOrder = ['hero', 'about', 'projects', 'gaming', 'studio', 'spotify', 'experience', 'contact'];
     this.waypoints = {
-      hero: { pos: new THREE.Vector3(0, 1.85, 18), look: new THREE.Vector3(0, 1.65, 0), zone: 'ENTRANCE // 門・玄関' },
-      about: { pos: new THREE.Vector3(-22, 1.85, -12), look: new THREE.Vector3(-28, 1.65, -16), zone: 'ATELIER DESK // 略・書斎' },
-      projects: { pos: new THREE.Vector3(22, 1.85, -12), look: new THREE.Vector3(28, 1.65, -16), zone: 'CLOTHESLINE GALLERY // 廊・画廊' },
-      gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'GAMING DOJO // 遊・電脳道場' },
-      studio: { pos: new THREE.Vector3(30, 1.85, -42), look: new THREE.Vector3(36, 1.65, -48), zone: 'RETRO TERMINAL LAB // 工・工房' },
-      spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'SPOTIFY SOUND PAVILION // 音・音響閣' },
-      experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'CHRONICLE GARDEN // 歴・庭園' },
-      contact: { pos: new THREE.Vector3(-0.45, 1.82, -76.8), look: new THREE.Vector3(0.85, 1.55, -84.2), zone: 'OCEAN DOCK & BOAT // 港・船着場' }
+      hero: { pos: new THREE.Vector3(0, 1.85, 18), look: new THREE.Vector3(0, 1.65, 0), zone: 'SANCTUARY TIMELINE' },
+      about: { pos: new THREE.Vector3(-22, 1.85, -12), look: new THREE.Vector3(-28, 1.65, -16), zone: 'ATELIER DESK' },
+      projects: { pos: new THREE.Vector3(22, 1.85, -12), look: new THREE.Vector3(28, 1.65, -16), zone: 'PROJECT GALLERY' },
+      gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'GAMING DOJO' },
+      studio: { pos: new THREE.Vector3(30, 1.85, -42), look: new THREE.Vector3(36, 1.65, -48), zone: 'CRT STUDIO LAB' },
+      spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'SOUND PAVILION' },
+      experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'CHRONICLE GARDEN' },
+      contact: { pos: new THREE.Vector3(0, 1.85, -81.2), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'OCEAN DOCK' }
     };
 
     this.currentZone = 'hero';
@@ -531,6 +535,8 @@ class SpatialWorld3D {
     this.norenCurtains = [];
     this.bambooCulms = [];
     this.shideStreamers = [];
+    this.sanctuaryTimeRings = [];
+    this.timelineOrbNodes = [];
     this.ribbons = [];
     this.koiFish = [];
     this.pathBeacons = [];
@@ -564,6 +570,7 @@ class SpatialWorld3D {
     this.floatingMusicNotes = [];
     this.pulsingWoofers = [];
     this.tubeFilaments = [];
+    this.spotifyDisplayBoard = null;
     this.arcadeCRT = null;
     this.valorantSpike = null;
     this.spikeCrystals = [];
@@ -601,7 +608,7 @@ class SpatialWorld3D {
     // Procedural 3D Japanese Architectural World
     this.buildGroundAndEngawa();
     this.buildEntranceDoors();
-    this.buildSenbonToriiCorridor();
+    this.buildTimelinePathCorridor();
     this.buildGrandSakuraTree();
     this.buildBambooGroves();
     this.buildAtelierPavilionAndDesk();
@@ -1349,7 +1356,7 @@ class SpatialWorld3D {
       ctx.fillRect(110, 275, 402, 45);
       ctx.fillStyle = '#22c55e';
       ctx.font = '11px monospace';
-      ctx.fillText('✓ BUILD PASSING // Latency: 0.4ms // 0 Errors // VRAM: 14.2 GB', 125, 302);
+      ctx.fillText('[OK] BUILD PASSING // Latency: 0.4ms // 0 Errors // VRAM: 14.2 GB', 125, 302);
     } else {
       // Secondary Display: Night City Wireframe & Neural Telemetry
       ctx.fillStyle = '#0f1322';
@@ -1570,7 +1577,103 @@ class SpatialWorld3D {
     return outline;
   }
 
-  getCartoonWashiGroundTexture(repeatX = 32, repeatY = 32) {
+  getCartoonSkyTexture(mode = 'day') {
+    const key = `cartoon_sky_${mode}`;
+    if (this.procTextures[key]) return this.procTextures[key];
+
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    const SKY_THEMES = {
+      day: {
+        stops: [
+          [0.0, '#3e8ede'],
+          [0.26, '#6ab3f2'],
+          [0.44, '#b3dcfb'],
+          [0.495, '#eef3f6'],
+          [0.57, '#e7dfd1'],
+          [1.0, '#d2c7b3']
+        ],
+        orbColor: 'rgba(255, 248, 214, 0.94)',
+        orbHalo: 'rgba(255, 232, 168, 0.32)',
+        orbPos: [0.22, 0.24],
+        stars: false
+      },
+      dusk: {
+        stops: [
+          [0.0, '#2a2e5c'],
+          [0.24, '#6d4b75'],
+          [0.41, '#d47c70'],
+          [0.50, '#f0be93'],
+          [0.64, '#d9a480'],
+          [1.0, '#7a5a4d']
+        ],
+        orbColor: 'rgba(255, 198, 130, 0.95)',
+        orbHalo: 'rgba(255, 118, 74, 0.32)',
+        orbPos: [0.5, 0.41],
+        stars: false
+      },
+      night: {
+        stops: [
+          [0.0, '#070b18'],
+          [0.26, '#101b36'],
+          [0.44, '#1b2d50'],
+          [0.52, '#223556'],
+          [0.68, '#162238'],
+          [1.0, '#0b101d']
+        ],
+        orbColor: 'rgba(235, 242, 255, 0.96)',
+        orbHalo: 'rgba(140, 180, 245, 0.24)',
+        orbPos: [0.74, 0.22],
+        stars: true
+      }
+    };
+
+    const pal = SKY_THEMES[mode] || SKY_THEMES.day;
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    pal.stops.forEach(([pos, col]) => grad.addColorStop(pos, col));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 512);
+
+    // Subtle crisp starfield for night sky
+    if (pal.stars) {
+      for (let i = 0; i < 220; i++) {
+        const sx = (i * 197 + 43) % 1024;
+        const sy = ((i * 89 + 17) % 210) + 12;
+        const sr = i % 9 === 0 ? 1.9 : (i % 3 === 0 ? 1.3 : 0.9);
+        ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 244, 214, 0.9)' : 'rgba(220, 234, 255, 0.78)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Sun / Moon glow halo + crisp disk
+    const ox = pal.orbPos[0] * 1024;
+    const oy = pal.orbPos[1] * 512;
+    const orbGrad = ctx.createRadialGradient(ox, oy, 10, ox, oy, 76);
+    orbGrad.addColorStop(0, pal.orbHalo);
+    orbGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = orbGrad;
+    ctx.beginPath();
+    ctx.arc(ox, oy, 76, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = pal.orbColor;
+    ctx.beginPath();
+    ctx.arc(ox, oy, mode === 'night' ? 18 : 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    this.procTextures[key] = tex;
+    return tex;
+  }
+
+  getCartoonWashiGroundTexture(repeatX = 48, repeatY = 48) {
     const key = `washi_ground_${repeatX}_${repeatY}`;
     if (this.procTextures[key]) return this.procTextures[key];
 
@@ -1581,54 +1684,55 @@ class SpatialWorld3D {
       c.height = 512;
       const ctx = c.getContext('2d');
 
-      ctx.fillStyle = '#efe5d3';
+      ctx.fillStyle = '#e5dac4';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Subtle hand-inked courtyard gravel arcs & washi fiber blotches
-      for (let i = 0; i < 40; i++) {
-        const cx = Math.random() * 512;
-        const cy = Math.random() * 512;
-        const rad = 18 + Math.random() * 44;
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(216, 200, 174, 0.35)' : 'rgba(252, 248, 240, 0.32)';
+      // Rich organic tonal earth / moss dapples for stylized painterly surface
+      for (let i = 0; i < 48; i++) {
+        const cx = (i * 137 + 29) % 512;
+        const cy = (i * 211 + 53) % 512;
+        const rad = 20 + (i % 5) * 9;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(202, 186, 158, 0.42)' : 'rgba(248, 241, 228, 0.36)';
         ctx.beginPath();
-        ctx.ellipse(cx, cy, rad, rad * 0.65, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, rad, rad * 0.65, (i * 0.7) % Math.PI, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Expressive comic pebbles & ink stipple dots
-      for (let i = 0; i < 160; i++) {
-        const px = Math.random() * 512;
-        const py = Math.random() * 512;
-        const rx = 2.5 + Math.random() * 5.5;
-        const ry = 1.8 + Math.random() * 3.5;
-        ctx.fillStyle = i % 3 === 0 ? '#d8c9b0' : '#c6b69a';
+      // Crisp hand-inked courtyard pebbles & mineral flagstones
+      for (let i = 0; i < 180; i++) {
+        const px = (i * 73 + 19) % 512;
+        const py = (i * 149 + 37) % 512;
+        const rx = 2.4 + (i % 4) * 1.4;
+        const ry = 1.8 + (i % 3) * 1.1;
+        ctx.fillStyle = i % 3 === 0 ? '#cbb99b' : (i % 3 === 1 ? '#bba787' : '#d8cab0');
         ctx.beginPath();
-        ctx.ellipse(px, py, rx, ry, Math.random() * Math.PI, 0, Math.PI * 2);
+        ctx.ellipse(px, py, rx, ry, (i * 0.9) % Math.PI, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(42, 34, 26, 0.34)';
-        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = 'rgba(38, 30, 22, 0.42)';
+        ctx.lineWidth = 1.3;
         ctx.stroke();
       }
 
-      // Hand-drawn grass/moss tufts
-      for (let i = 0; i < 24; i++) {
-        const gx = Math.random() * 512;
-        const gy = Math.random() * 512;
-        ctx.strokeStyle = 'rgba(72, 108, 44, 0.45)';
-        ctx.lineWidth = 1.4;
+      // Stylized ink grass/foliage tufts (blend cleanly over meadows & stones)
+      for (let i = 0; i < 42; i++) {
+        const gx = (i * 113 + 41) % 512;
+        const gy = (i * 173 + 61) % 512;
+        ctx.strokeStyle = 'rgba(54, 86, 36, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(gx, gy);
-        ctx.lineTo(gx - 4, gy - 8);
+        ctx.lineTo(gx - 4, gy - 9);
         ctx.moveTo(gx, gy);
-        ctx.lineTo(gx + 1, gy - 10);
+        ctx.lineTo(gx + 1, gy - 11);
         ctx.moveTo(gx, gy);
-        ctx.lineTo(gx + 6, gy - 7);
+        ctx.lineTo(gx + 6, gy - 8);
         ctx.stroke();
       }
 
-      // Loose comic raked sand contour strokes
-      ctx.strokeStyle = 'rgba(70, 56, 42, 0.12)';
-      ctx.lineWidth = 1.5;
+      // Subtle raked gravel & comic surface contour strokes
+      ctx.strokeStyle = 'rgba(64, 52, 38, 0.18)';
+      ctx.lineWidth = 1.4;
       for (let y = 16; y < 512; y += 32) {
         ctx.beginPath();
         ctx.moveTo(0, y);
@@ -1645,6 +1749,9 @@ class SpatialWorld3D {
     const tex = new THREE.CanvasTexture(baseTex);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(repeatX, repeatY);
+    if (this.renderer && this.renderer.capabilities) {
+      tex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+    }
     this.procTextures[key] = tex;
     return tex;
   }
@@ -1927,14 +2034,33 @@ class SpatialWorld3D {
     return sprite;
   }
 
+  getResponsiveFov() {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    return aspect < 0.85 ? 68 : 52;
+  }
+
+  getFollowDistance() {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    return aspect < 0.85 ? 5.9 : 4.5;
+  }
+
+  updateResponsiveCamera() {
+    if (!this.camera) return;
+    const width = window.innerWidth;
+    const height = Math.max(1, window.innerHeight);
+    this.camera.aspect = width / height;
+    this.camera.fov = this.getResponsiveFov();
+    this.camera.updateProjectionMatrix();
+  }
+
   /* ============================================
      RENDERER & SCENE SETUP
      ============================================ */
   setupRenderer() {
     const width = window.innerWidth;
-    const height = window.innerHeight;
+    const height = Math.max(1, window.innerHeight);
 
-    this.camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 950);
+    this.camera = new THREE.PerspectiveCamera(this.getResponsiveFov(), width / height, 0.1, 950);
     this.camera.position.copy(this.waypoints.hero.pos);
     this.camera.lookAt(this.waypoints.hero.look);
 
@@ -1963,8 +2089,93 @@ class SpatialWorld3D {
 
   setupScene() {
     this.scene = new THREE.Scene();
-    // Warm Echizen Washi Paper Fog with majestic landscape draw distance
-    this.scene.fog = new THREE.FogExp2(0xf6ede0, 0.0075);
+    // Stylized painted sky dome + matching horizon atmosphere fog
+    this.scene.fog = new THREE.FogExp2(0xeef3f6, 0.0044);
+    const skyGeo = new THREE.SphereGeometry(420, 32, 20);
+    const skyMat = new THREE.MeshBasicMaterial({
+      map: this.getCartoonSkyTexture('day'),
+      side: THREE.BackSide,
+      fog: false,
+      depthWrite: false
+    });
+    this.skyDome = new THREE.Mesh(skyGeo, skyMat);
+    this.skyDome.position.set(0, -10, -30);
+    this.scene.add(this.skyDome);
+
+    this.buildSkyClouds();
+  }
+
+  buildSkyClouds() {
+    this.skyClouds = [];
+    // Shared flat-bottom fluffy puff geometry shaded vertically (white crown -> cool sky underside)
+    const puffGeo = new THREE.IcosahedronGeometry(1, 2);
+    const pos = puffGeo.attributes.position;
+    const cols = new Float32Array(pos.count * 3);
+    const colTop = new THREE.Color(0xffffff);
+    const colMid = new THREE.Color(0xebf4fd);
+    const colBot = new THREE.Color(0xbcd7f0);
+    const tmp = new THREE.Color();
+
+    for (let i = 0; i < pos.count; i++) {
+      let y = pos.getY(i);
+      if (y < -0.18) {
+        y = -0.18 + (y + 0.18) * 0.22;
+        pos.setY(i, y);
+      }
+      const t = Math.max(0, Math.min(1, (y + 0.35) / 1.35));
+      if (t < 0.45) tmp.copy(colBot).lerp(colMid, t / 0.45);
+      else tmp.copy(colMid).lerp(colTop, (t - 0.45) / 0.55);
+      cols[i * 3] = tmp.r;
+      cols[i * 3 + 1] = tmp.g;
+      cols[i * 3 + 2] = tmp.b;
+    }
+    puffGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    puffGeo.computeVertexNormals();
+
+    this.skyCloudMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      color: 0xffffff,
+      fog: false
+    });
+
+    const cloudConfigs = [
+      [-145, 29, -155, 4.6, 2.2], [-65, 34, -185, 5.4, 2.6], [30, 31, -170, 5.0, 2.4],
+      [125, 36, -165, 4.8, 2.1], [195, 28, -125, 4.2, 2.9], [-195, 32, -95, 4.5, 2.5],
+      [-105, 42, -90, 3.8, 3.2], [78, 44, -105, 4.1, 2.8], [-15, 46, -130, 4.4, 2.3],
+      [-160, 27, -25, 4.0, 2.7], [160, 30, -35, 4.3, 2.4], [-80, 38, 15, 3.7, 3.1],
+      [95, 35, 25, 3.9, 2.6], [-25, 40, -55, 3.6, 3.4], [140, 41, -70, 4.0, 2.2],
+      [-135, 37, -225, 6.2, 1.9], [15, 43, -240, 6.6, 1.8], [165, 39, -220, 5.8, 2.0]
+    ];
+
+    const puffSpecs = [
+      [0, 0.15, 0, 2.5, 1.45, 1.75],
+      [-2.1, -0.05, 0.25, 1.75, 1.05, 1.35],
+      [2.2, -0.08, -0.2, 1.85, 1.0, 1.4],
+      [-0.95, 0.72, -0.2, 1.65, 1.25, 1.35],
+      [1.05, 0.58, 0.3, 1.5, 1.1, 1.25]
+    ];
+
+    cloudConfigs.forEach(([x, y, z, s, speed], idx) => {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      group.scale.setScalar(s);
+      group.rotation.y = (idx % 5) * 0.25 - 0.5;
+
+      puffSpecs.forEach(([px, py, pz, sx, sy, sz]) => {
+        const puff = new THREE.Mesh(puffGeo, this.skyCloudMat);
+        puff.position.set(px, py, pz);
+        puff.scale.set(sx, sy, sz);
+        group.add(puff);
+      });
+
+      this.scene.add(group);
+      this.skyClouds.push({
+        group,
+        baseY: y,
+        speed,
+        phase: idx * 1.13
+      });
+    });
   }
 
   setupLights() {
@@ -2603,8 +2814,10 @@ class SpatialWorld3D {
       consider(bridgeY);
     }
 
-    // 14. Ocean Harbor Pier & Smooth Threshold Ramp (0, -78..-92)
-    if (Math.abs(x) <= 2.05 && z <= -76.2 && z >= -92.1) {
+    // 14. Ocean Harbor Pier & Expanded Waterfront Dispatch Terrace (0, -78..-92.6)
+    const onNarrowPier = Math.abs(x) <= 2.05 && z <= -76.2 && z >= -92.6;
+    const onWideTerrace = Math.abs(x) <= 3.85 && z <= -85.1 && z >= -92.6;
+    if (onNarrowPier || onWideTerrace) {
       if (z > -77.9) {
         const rampT = Math.max(0, Math.min(1, (-76.2 - z) / 1.7));
         consider(0.14 + rampT * (0.645 - 0.14));
@@ -2641,14 +2854,21 @@ class SpatialWorld3D {
         }
       }
 
-      // C. Deep Ocean Shoreline & Pier Edge / Guardrail Bounds
+      // C. Deep Ocean Shoreline, Pier Corridor & Waterfront Terrace Bounds
       if (pos.z < -77.25) {
-        if (Math.abs(pos.x) <= 1.75) {
-          if (pos.z < -91.5) pos.z = -91.5;
+        if (pos.z <= -85.35) {
+          if (pos.x < -3.42) pos.x = -3.42;
+          if (pos.x > 3.42) pos.x = 3.42;
+          if (pos.z < -92.1) pos.z = -92.1;
+        } else if (Math.abs(pos.x) <= 1.62) {
           if (pos.z < -78.2) {
-            if (pos.x < -1.25) pos.x = -1.25;
-            if (pos.x > 1.38) pos.x = 1.38;
+            if (pos.x < -1.35) pos.x = -1.35;
+            if (pos.x > 1.35) pos.x = 1.35;
           }
+        } else if (pos.z < -81.2) {
+          if (pos.x < -3.42) pos.x = -3.42;
+          if (pos.x > 3.42) pos.x = 3.42;
+          pos.z = -85.35;
         } else {
           pos.z = -77.25;
         }
@@ -2706,31 +2926,67 @@ class SpatialWorld3D {
   buildGroundAndEngawa() {
     const dummy = new THREE.Object3D();
 
-    // 1. Sculpted Elevated Terrain Mesh with Hand-Inked Washi Courtyard Texture
+    // 1. Sculpted Elevated Terrain Mesh with Biome Vertex Shading & Inked Ground Texture
     const groundGeo = new THREE.PlaneGeometry(260, 260, 104, 104);
     groundGeo.rotateX(-Math.PI / 2);
     const gPos = groundGeo.attributes.position;
+    const gColors = new Float32Array(gPos.count * 3);
+    const sandCol = new THREE.Color(0xf7efe0);
+    const grassCol = new THREE.Color(0xa6d174);
+    const hillCol = new THREE.Color(0x88b856);
+    const shoreCol = new THREE.Color(0xdfd2ba);
+    const tmpCol = new THREE.Color();
+    const smoothstep = (e0, e1, v) => {
+      const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+
     for (let i = 0; i < gPos.count; i++) {
       const wx = gPos.getX(i);
       const wz = gPos.getZ(i) - 30;
-      gPos.setY(i, this.getTerrainElevation(wx, wz));
+      const elev = this.getTerrainElevation(wx, wz);
+      gPos.setY(i, elev);
+
+      // Keep walkways, plazas, and architectural footprints sandy gravel; transition outer lawns & hills to green
+      let pathClear = smoothstep(4.2, 8.2, Math.abs(wx));
+      if (wz > -21 && wz < -11 && Math.abs(wx) < 31) {
+        pathClear *= smoothstep(2.0, 4.8, Math.abs(wz + 16));
+      }
+      if (wz > -56 && wz < -42 && Math.abs(wx) < 28) {
+        pathClear *= smoothstep(4.5, 8.5, Math.abs(wz + 49));
+      }
+      const shoreFade = smoothstep(-74, -64, wz);
+      const meadowFactor = Math.max(smoothstep(0.06, 0.55, elev), pathClear * 0.85) * shoreFade;
+
+      tmpCol.copy(sandCol).lerp(grassCol, meadowFactor);
+      if (elev > 0.35) {
+        tmpCol.lerp(hillCol, smoothstep(0.35, 2.2, elev) * 0.8);
+      }
+      if (wz < -68) {
+        tmpCol.lerp(shoreCol, smoothstep(-68, -78, wz));
+      }
+      gColors[i * 3] = tmpCol.r;
+      gColors[i * 3 + 1] = tmpCol.g;
+      gColors[i * 3 + 2] = tmpCol.b;
     }
+    groundGeo.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
     groundGeo.computeVertexNormals();
 
     const groundMat = this.createToonMat({
-      color: 0xfaf5ec,
-      map: this.getCartoonWashiGroundTexture(32, 32)
+      color: 0xffffff,
+      vertexColors: true,
+      map: this.getCartoonWashiGroundTexture(48, 48)
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.position.set(0, -0.01, -30);
     ground.receiveShadow = true;
     this.scene.add(ground);
 
-    // 2. Sumi-e Courtyard Concentric Rings
+    // 2. Sumi-e Courtyard Concentric Rings (subtle courtyard plaza accents)
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0x2b221a,
+      color: 0x3b2e22,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.11,
       side: THREE.DoubleSide
     });
     for (let r = 12; r <= 88; r += 14) {
@@ -3173,28 +3429,53 @@ class SpatialWorld3D {
 
     // 1. Natural Winding Stream Path Curves (Tsukubai -> Courtyard -> Koi Pond)
     const streamPoints = [
-      new THREE.Vector3(-6.2, 0.05, -7.5),
-      new THREE.Vector3(-4.8, 0.04, -11.0),
-      new THREE.Vector3(-3.2, 0.03, -15.5),
-      new THREE.Vector3(-2.0, 0.03, -20.0),
-      new THREE.Vector3(-3.5, 0.03, -25.0),
-      new THREE.Vector3(-5.5, 0.04, -29.5)
+      new THREE.Vector3(-6.2, 0.02, -7.5),
+      new THREE.Vector3(-4.8, 0.02, -11.0),
+      new THREE.Vector3(-3.2, 0.02, -15.5),
+      new THREE.Vector3(-2.0, 0.02, -20.0),
+      new THREE.Vector3(-3.5, 0.02, -25.0),
+      new THREE.Vector3(-5.5, 0.02, -29.5)
     ];
     const streamCurve = new THREE.CatmullRomCurve3(streamPoints);
 
-    // Riverbed trench lining
-    const bedGeo = new THREE.TubeGeometry(streamCurve, 40, 0.75, 8, false);
-    const bedMesh = new THREE.Mesh(bedGeo, riverbedMat);
-    bedMesh.scale.set(1.4, 0.25, 1.0);
-    bedMesh.position.y = -0.05;
+    // Build ground-hugging curved stream ribbon aligned directly along streamCurve
+    const createStreamRibbon = (halfWidth, yOffset, segments = 44) => {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        const pt = streamCurve.getPoint(u);
+        const tan = streamCurve.getTangent(u);
+        const normX = -tan.z;
+        const normZ = tan.x;
+        const len = Math.hypot(normX, normZ) || 1;
+        const nx = normX / len;
+        const nz = normZ / len;
+        // Taper start gently beneath Tsukubai stone basin and flare smoothly at Koi margin
+        const taper = u < 0.08 ? 0.55 + (u / 0.08) * 0.45 : (u > 0.92 ? 1.0 - ((u - 0.92) / 0.08) * 0.25 : 1.0);
+        const hw = halfWidth * taper;
+        positions.push(pt.x - nx * hw, yOffset, pt.z - nz * hw);
+        positions.push(pt.x + nx * hw, yOffset, pt.z + nz * hw);
+        uvs.push(0, u * 6, 1, u * 6);
+        if (i < segments) {
+          const base = i * 2;
+          indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    };
+
+    const bedMesh = new THREE.Mesh(createStreamRibbon(0.62, 0.012), riverbedMat);
     bedMesh.receiveShadow = true;
     streamGroup.add(bedMesh);
 
-    // Reflective Water Stream Surface
-    const waterGeo = new THREE.TubeGeometry(streamCurve, 40, 0.55, 8, false);
-    const waterStreamMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterStreamMesh.scale.set(1.3, 0.15, 1.0);
-    waterStreamMesh.position.y = 0.02;
+    const waterStreamMesh = new THREE.Mesh(createStreamRibbon(0.42, 0.026), waterMat);
     streamGroup.add(waterStreamMesh);
 
     // Instanced River Pebbles along Stream Banks (52 pebbles -> 1 draw call)
@@ -3622,7 +3903,7 @@ class SpatialWorld3D {
     kSpout.position.set(0.18, 0.10, 0);
     kettleGroup.add(kSpout);
 
-    kettleGroup.userData = { isTeaKettle: true, label: 'Brew Matcha Tea // 囲炉裏' };
+    kettleGroup.userData = { isTeaKettle: true, label: 'Brew Matcha Tea' };
     hearthGroup.add(kettleGroup);
     this.clickableObjects.push(kettleGroup);
 
@@ -3926,7 +4207,7 @@ class SpatialWorld3D {
     const fireboxMat = new THREE.MeshBasicMaterial({ color: 0xffc05c });
 
     const coords = [];
-    const promenadeZ = [16, 8, 0, -8, -16, -24, -32, -42, -58, -68, -76];
+    const promenadeZ = [-8, -16, -24, -32, -42, -58, -68, -76];
     promenadeZ.forEach(z => {
       coords.push([-2.4, z], [2.4, z]);
     });
@@ -4463,330 +4744,441 @@ class SpatialWorld3D {
   }
 
   /* ============================================
-     ZONE 0: 3D ENTRANCE TORII, SHIMENAWA & FURIN
+     ZONE 0: SANCTUARY CHRONOS GATE (2022–2026)
+     Sculpted kinetic astrolabe dial ring, hourglass beacons & chrono-ledger threshold
      ============================================ */
   buildEntranceDoors() {
     const entranceGroup = new THREE.Group();
     entranceGroup.position.set(0, 0, 0);
 
     const darkWoodMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('dark') });
+    const cedarMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('cedar') });
     const vermilionMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('vermilion') });
     const stoneMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('mossy') });
     const monolithStoneMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('monolith') });
-    const roofSlateMat = this.createToonMat({ color: 0xffffff, map: this.getJapaneseRoofTileTexture().map });
-    const shimenawaStrawMat = this.createToonMat({ color: 0xc4a36e });
     const brassMat = this.createToonMat({ color: 0xd4af37 });
+    const copperMat = this.createToonMat({ color: 0xb87333 });
 
-    // Granite Entry Threshold Step (Kutsunugi-ishi)
-    const thresholdSlab = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.09, 1.35), stoneMat);
-    thresholdSlab.position.set(0, 0.045, 0.1);
+    // 1. Octagonal Obsidian & Mossy Granite Dais + Inlaid Floor Brass Dial Compass (flush at y = 0.138)
+    const thresholdSlab = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.75, 0.13, 8), stoneMat);
+    thresholdSlab.position.set(0, 0.065, 0.15);
+    thresholdSlab.rotation.y = Math.PI / 8;
     thresholdSlab.receiveShadow = true;
-    this.addCartoonOutline(thresholdSlab, 0.02);
+    this.addCartoonOutline(thresholdSlab, 0.022);
     entranceGroup.add(thresholdSlab);
 
-    // Torii Gate Columns + Dark Kamebara Base Cuffs
-    const postGeo = new THREE.CylinderGeometry(0.24, 0.29, 5.4, 16);
-    const cuffGeo = new THREE.CylinderGeometry(0.31, 0.34, 0.56, 12);
-    [-2.4, 2.4].forEach((px) => {
-      const post = new THREE.Mesh(postGeo, vermilionMat);
-      post.position.set(px, 2.7, 0);
-      post.castShadow = true;
-      this.addCartoonOutline(post, 0.032);
-      entranceGroup.add(post);
+    const floorDialCanvas = document.createElement('canvas');
+    floorDialCanvas.width = 512;
+    floorDialCanvas.height = 512;
+    const fctx = floorDialCanvas.getContext('2d');
+    fctx.fillStyle = '#231f1b';
+    fctx.beginPath();
+    fctx.arc(256, 256, 250, 0, Math.PI * 2);
+    fctx.fill();
+    fctx.strokeStyle = '#d4af37';
+    fctx.lineWidth = 8;
+    fctx.stroke();
+    fctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+    fctx.lineWidth = 3;
+    fctx.beginPath();
+    fctx.arc(256, 256, 198, 0, Math.PI * 2);
+    fctx.stroke();
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      fctx.strokeStyle = i % 6 === 0 ? '#e63946' : '#d4af37';
+      fctx.lineWidth = i % 6 === 0 ? 5 : 2;
+      fctx.beginPath();
+      fctx.moveTo(256 + Math.cos(a) * 198, 256 + Math.sin(a) * 198);
+      fctx.lineTo(256 + Math.cos(a) * 238, 256 + Math.sin(a) * 238);
+      fctx.stroke();
+    }
+    fctx.fillStyle = '#fbf6ea';
+    fctx.font = 'bold 26px monospace';
+    fctx.textAlign = 'center';
+    fctx.textBaseline = 'middle';
+    fctx.fillText('2022', 110, 256);
+    fctx.fillText('2026', 402, 256);
+    fctx.fillStyle = '#d4af37';
+    fctx.font = 'bold 20px monospace';
+    fctx.fillText('CHRONOLOGY', 256, 128);
+    fctx.fillText('THRESHOLD', 256, 384);
 
-      const cuff = new THREE.Mesh(cuffGeo, monolithStoneMat);
-      cuff.position.set(px, 0.78, 0);
-      this.addCartoonOutline(cuff, 0.024);
-      entranceGroup.add(cuff);
-    });
-
-    // Torii Top Lintel Beams (Kasagi & Shimaki) + Flared Wingtips
-    const lintelGeo = new THREE.BoxGeometry(6.4, 0.42, 0.48);
-    const lintel = new THREE.Mesh(lintelGeo, vermilionMat);
-    lintel.position.set(0, 5.3, 0);
-    lintel.castShadow = true;
-    this.addCartoonOutline(lintel, 0.035);
-    entranceGroup.add(lintel);
-
-    // Japanese Curved Kawara Roof Ridge + Upturned Wingtips & Onigawara End Caps
-    const roofRidgeGeo = new THREE.BoxGeometry(6.8, 0.22, 0.72);
-    const roofRidge = new THREE.Mesh(roofRidgeGeo, roofSlateMat);
-    roofRidge.position.set(0, 5.56, 0);
-    this.addCartoonOutline(roofRidge, 0.035);
-    entranceGroup.add(roofRidge);
-
-    [-1, 1].forEach((side) => {
-      const wingLintel = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.36, 0.5), vermilionMat);
-      wingLintel.position.set(side * 3.5, 5.42, 0);
-      wingLintel.rotation.z = side * 0.28;
-      this.addCartoonOutline(wingLintel, 0.028);
-      entranceGroup.add(wingLintel);
-
-      const wingCap = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 0.74), roofSlateMat);
-      wingCap.position.set(side * 3.55, 5.66, 0);
-      wingCap.rotation.z = side * 0.28;
-      this.addCartoonOutline(wingCap, 0.028);
-      entranceGroup.add(wingCap);
-
-      const jointRing = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 12), brassMat);
-      jointRing.position.set(side * 2.4, 4.82, 0);
-      entranceGroup.add(jointRing);
-    });
-
-    const subLintelGeo = new THREE.BoxGeometry(5.6, 0.26, 0.36);
-    const subLintel = new THREE.Mesh(subLintelGeo, darkWoodMat);
-    subLintel.position.set(0, 4.8, 0);
-    this.addCartoonOutline(subLintel, 0.028);
-    entranceGroup.add(subLintel);
-
-    // Sculpted Bronze Temple Bell (Suzu) centered under Gaku
-    const suzuBell = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), brassMat);
-    suzuBell.position.set(0, 4.55, 0.24);
-    this.addCartoonOutline(suzuBell, 0.02);
-    entranceGroup.add(suzuBell);
-
-    // GAKU CALLIGRAPHY TABLET (額)
-    const gakuCanvas = document.createElement('canvas');
-    gakuCanvas.width = 256;
-    gakuCanvas.height = 128;
-    const gctx = gakuCanvas.getContext('2d');
-    gctx.fillStyle = '#1c1815';
-    gctx.fillRect(0, 0, 256, 128);
-    gctx.strokeStyle = '#d4af37';
-    gctx.lineWidth = 6;
-    gctx.strokeRect(6, 6, 244, 116);
-    gctx.fillStyle = '#f8f2e4';
-    gctx.font = 'bold 42px serif';
-    gctx.textAlign = 'center';
-    gctx.fillText('知行合一', 128, 78);
-
-    const gakuMesh = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 0.1), this.createToonMat({
-      map: new THREE.CanvasTexture(gakuCanvas)
-    }));
-    gakuMesh.position.set(0, 5.08, 0.26);
-    this.addCartoonOutline(gakuMesh, 0.022);
-    entranceGroup.add(gakuMesh);
-
-    // SHIMENAWA (注連縄) SACRED TWISTED RICE ROPE
-    const shimenawaCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-2.4, 4.6, 0.15),
-      new THREE.Vector3(0, 4.25, 0.2),
-      new THREE.Vector3(2.4, 4.6, 0.15)
+    const floorDial = new THREE.Mesh(
+      new THREE.CircleGeometry(2.1, 32),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(floorDialCanvas) })
     );
-    const shimenawaGeo = new THREE.TubeGeometry(shimenawaCurve, 30, 0.065, 8, false);
-    const shimenawaMesh = new THREE.Mesh(shimenawaGeo, shimenawaStrawMat);
-    entranceGroup.add(shimenawaMesh);
+    floorDial.rotation.x = -Math.PI / 2;
+    floorDial.position.set(0, 0.148, 0.1);
+    entranceGroup.add(floorDial);
 
-    // 4 SHIDE (紙垂) ZIGZAG PAPER STREAMERS
-    [-1.5, -0.5, 0.5, 1.5].forEach((ox, sIdx) => {
-      const u = (ox + 2.4) / 4.8;
-      const pt = shimenawaCurve.getPoint(u);
+    // 2. Sculpted Asymmetric Wing Buttresses Cradling the Chronosphere & Door Pockets (x = ±3.25)
+    [-1, 1].forEach(side => {
+      const bGroup = new THREE.Group();
+      bGroup.position.set(side * 3.15, 0, 0);
 
-      const shideGroup = new THREE.Group();
-      shideGroup.position.copy(pt);
+      // Tiered stone & walnut architectural wing fins stepping up diagonally
+      const baseBlock = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.45, 1.05), monolithStoneMat);
+      baseBlock.position.set(side * 0.1, 0.28, 0);
+      this.addCartoonOutline(baseBlock, 0.024);
+      bGroup.add(baseBlock);
 
-      const sCanvas = document.createElement('canvas');
-      sCanvas.width = 64;
-      sCanvas.height = 192;
-      const sctx = sCanvas.getContext('2d');
-      sctx.fillStyle = '#fdfbf7';
-      sctx.fillRect(0, 0, 64, 192);
-      sctx.fillStyle = '#e8d8c3';
-      sctx.fillRect(0, 40, 32, 20);
-      sctx.fillRect(32, 100, 32, 20);
+      const midWing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, 0.72), darkWoodMat);
+      midWing.position.set(0, 1.18, 0);
+      midWing.rotation.z = side * -0.14;
+      midWing.castShadow = true;
+      this.addCartoonOutline(midWing, 0.026);
+      bGroup.add(midWing);
 
-      const shideMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.6), new THREE.MeshStandardMaterial({
-        map: new THREE.CanvasTexture(sCanvas),
-        roughness: 0.95,
-        side: THREE.DoubleSide
-      }));
-      shideMesh.position.y = -0.3;
-      shideGroup.add(shideMesh);
-      entranceGroup.add(shideGroup);
+      const outerRib = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.55, 0.48), cedarMat);
+      outerRib.position.set(side * 0.42, 1.55, 0);
+      outerRib.rotation.z = side * -0.22;
+      this.addCartoonOutline(outerRib, 0.024);
+      bGroup.add(outerRib);
 
-      this.shideStreamers.push({ group: shideGroup, phase: sIdx * 0.9 });
+      const brassCrown = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.76), brassMat);
+      brassCrown.position.set(-side * 0.08, 1.98, 0);
+      brassCrown.rotation.z = side * -0.14;
+      this.addCartoonOutline(brassCrown, 0.018);
+      bGroup.add(brassCrown);
+
+      const shardFin = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.05, 4), brassMat);
+      shardFin.position.set(side * 0.56, 3.05, 0);
+      shardFin.rotation.z = side * -0.26;
+      this.addCartoonOutline(shardFin, 0.018);
+      bGroup.add(shardFin);
+
+      entranceGroup.add(bGroup);
     });
 
-    // Bronze Wind Chime (Fūrin 風鈴)
-    const furinGroup = new THREE.Group();
-    furinGroup.position.set(0, 4.65, 0.15);
+    // 3. Monumental 255-Degree Chronosphere Meridian Ring (Centered at y = 3.25, radius = 2.95)
+    // Open lower arc leaves entire x = -2.3..+2.3 floor threshold completely open
+    const arcThetaStart = -0.64;
+    const arcLen = Math.PI + 1.28;
+    const mainArc = new THREE.Mesh(
+      new THREE.TorusGeometry(2.95, 0.16, 12, 56, arcLen),
+      brassMat
+    );
+    mainArc.position.set(0, 3.25, 0.04);
+    mainArc.rotation.z = arcThetaStart;
+    mainArc.castShadow = true;
+    this.addCartoonOutline(mainArc, 0.032);
+    entranceGroup.add(mainArc);
 
-    const bellMesh = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0xa87d3b, metalness: 0.8, roughness: 0.3 }));
-    furinGroup.add(bellMesh);
+    const innerRimArc = new THREE.Mesh(
+      new THREE.TorusGeometry(2.68, 0.08, 10, 52, arcLen),
+      darkWoodMat
+    );
+    innerRimArc.position.set(0, 3.25, 0.04);
+    innerRimArc.rotation.z = arcThetaStart;
+    this.addCartoonOutline(innerRimArc, 0.022);
+    entranceGroup.add(innerRimArc);
 
-    // Tanzaku Fluttering Washi Paper Strip
-    const tanzakuCanvas = document.createElement('canvas');
-    tanzakuCanvas.width = 64;
-    tanzakuCanvas.height = 256;
-    const tctx = tanzakuCanvas.getContext('2d');
-    tctx.fillStyle = '#fbf6ea';
-    tctx.fillRect(0, 0, 64, 256);
-    tctx.font = 'bold 36px serif';
-    tctx.fillStyle = '#8c2a22';
-    tctx.fillText('風', 16, 70);
-    tctx.fillText('鈴', 16, 150);
+    // 11 Radial Bronze Epoch Ticks + 4 Cardinal Year Medallions ('22, '24, '25, '26) around the Chronosphere
+    for (let i = 0; i <= 10; i++) {
+      const theta = arcThetaStart + (i / 10) * arcLen;
+      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.18), copperMat);
+      tick.position.set(Math.cos(theta) * 3.12, 3.25 + Math.sin(theta) * 3.12, 0.05);
+      tick.rotation.z = theta - Math.PI / 2;
+      this.addCartoonOutline(tick, 0.014);
+      entranceGroup.add(tick);
+    }
 
-    const tanzakuMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tanzakuCanvas), side: THREE.DoubleSide });
-    const tanzaku = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.65), tanzakuMat);
-    tanzaku.position.set(0, -0.45, 0);
-    furinGroup.add(tanzaku);
-    this.windChimes.push({ group: furinGroup, tanzaku });
-    entranceGroup.add(furinGroup);
+    const ringYears = [
+      { label: '2022', theta: Math.PI * 0.78, accent: '#0f766e', project: 'timeline_2022' },
+      { label: '2024', theta: Math.PI * 0.61, accent: '#b45309', project: 'timeline_2024' },
+      { label: '2025', theta: Math.PI * 0.39, accent: '#0369a1', project: 'timeline_2025' },
+      { label: '2026', theta: Math.PI * 0.22, accent: '#b91c1c', project: 'timeline_2026' }
+    ];
+    ringYears.forEach(ry => {
+      const badgeCanvas = document.createElement('canvas');
+      badgeCanvas.width = 160;
+      badgeCanvas.height = 96;
+      const bctx = badgeCanvas.getContext('2d');
+      bctx.fillStyle = '#fbf6ea';
+      bctx.fillRect(0, 0, 160, 96);
+      bctx.strokeStyle = '#1f1b17';
+      bctx.lineWidth = 6;
+      bctx.strokeRect(4, 4, 152, 88);
+      bctx.fillStyle = ry.accent;
+      bctx.fillRect(8, 8, 144, 20);
+      bctx.fillStyle = '#1a1614';
+      bctx.font = 'bold 42px monospace';
+      bctx.textAlign = 'center';
+      bctx.textBaseline = 'middle';
+      bctx.fillText(ry.label, 80, 58);
 
-    // Stone Pedestals at Column Bases
-    const stoneGeo = new THREE.BoxGeometry(0.84, 0.52, 0.84);
-    const leftStone = new THREE.Mesh(stoneGeo, stoneMat);
-    leftStone.position.set(-2.4, 0.26, 0);
-    this.addCartoonOutline(leftStone, 0.028);
-    entranceGroup.add(leftStone);
+      const yPlaque = new THREE.Mesh(
+        new THREE.BoxGeometry(0.86, 0.50, 0.10),
+        this.createToonMat({ map: new THREE.CanvasTexture(badgeCanvas) })
+      );
+      yPlaque.position.set(Math.cos(ry.theta) * 3.42, 3.25 + Math.sin(ry.theta) * 3.42, 0.10);
+      yPlaque.rotation.z = ry.theta - Math.PI / 2;
+      this.addCartoonOutline(yPlaque, 0.018);
+      yPlaque.userData = { targetChapter: 'experience', targetProject: ry.project, label: `Timeline Epoch: ${ry.label}` };
+      entranceGroup.add(yPlaque);
+      this.clickableObjects.push(yPlaque);
+    });
 
-    const rightStone = new THREE.Mesh(stoneGeo, stoneMat);
-    rightStone.position.set(2.4, 0.26, 0);
-    this.addCartoonOutline(rightStone, 0.028);
-    entranceGroup.add(rightStone);
+    // 4. Kinetic Counter-Rotating Astrolabe Gimbal Centerpiece (above doorway at y = 4.95)
+    const kineticAnchor = new THREE.Group();
+    kineticAnchor.position.set(0, 4.95, 0.12);
 
-    // KASUGA STONE LANTERNS (春日灯籠) with Latticed Firebox & Halo
-    const buildKasugaLantern = (x, z) => {
-      const g = new THREE.Group();
-      g.position.set(x, 0, z);
+    const kRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.045, 8, 40), brassMat);
+    this.addCartoonOutline(kRing1, 0.015);
+    kineticAnchor.add(kRing1);
+    this.sanctuaryTimeRings.push({ mesh: kRing1, baseZ: 0, speed: 0.24 });
 
-      const base1 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.2, 0.88), stoneMat);
-      base1.position.y = 0.1;
-      this.addCartoonOutline(base1, 0.022);
-      g.add(base1);
-      const base2 = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.24, 6), stoneMat);
-      base2.position.y = 0.32;
-      g.add(base2);
+    const kRing2Group = new THREE.Group();
+    const kRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.036, 8, 36), vermilionMat);
+    kRing2Group.add(kRing2);
+    [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach(ang => {
+      const pip = new THREE.Mesh(new THREE.OctahedronGeometry(0.085), brassMat);
+      pip.position.set(Math.cos(ang) * 0.72, Math.sin(ang) * 0.72, 0);
+      kRing2Group.add(pip);
+    });
+    kineticAnchor.add(kRing2Group);
+    this.sanctuaryTimeRings.push({ mesh: kRing2Group, baseZ: 0.35, speed: -0.36 });
 
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.21, 1.32, 8), stoneMat);
-      pillar.position.y = 1.06;
-      this.addCartoonOutline(pillar, 0.025);
-      g.add(pillar);
+    // Central Sun Dial Core & Clock Hand Sweep
+    const dialSun = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.08, 16), brassMat);
+    dialSun.rotation.x = Math.PI / 2;
+    this.addCartoonOutline(dialSun, 0.014);
+    kineticAnchor.add(dialSun);
 
-      const chudai = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.26, 0.22, 6), stoneMat);
-      chudai.position.y = 1.82;
-      this.addCartoonOutline(chudai, 0.022);
-      g.add(chudai);
+    const clockHandsGroup = new THREE.Group();
+    const longHand = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.04), darkWoodMat);
+    longHand.position.y = 0.28;
+    clockHandsGroup.add(longHand);
+    const shortHand = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.04), vermilionMat);
+    shortHand.position.x = 0.18;
+    clockHandsGroup.add(shortHand);
+    kineticAnchor.add(clockHandsGroup);
+    this.sanctuaryTimeRings.push({ mesh: clockHandsGroup, baseZ: 0.2, speed: -0.18 });
+    entranceGroup.add(kineticAnchor);
 
-      // Warm washi core + carved wooden lattice corner bars & window mullions
-      const fireboxCore = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.52, 0.48), new THREE.MeshBasicMaterial({ color: 0xffc668 }));
-      fireboxCore.position.y = 2.18;
-      g.add(fireboxCore);
+    // 5. Apex Horizon Timeline Header Plaque ("CHRONOS GATE // 2022–2026")
+    const crestCanvas = document.createElement('canvas');
+    crestCanvas.width = 512;
+    crestCanvas.height = 128;
+    const cctx = crestCanvas.getContext('2d');
+    cctx.fillStyle = '#181412';
+    cctx.fillRect(0, 0, 512, 128);
+    cctx.strokeStyle = '#d4af37';
+    cctx.lineWidth = 8;
+    cctx.strokeRect(6, 6, 500, 116);
+    cctx.fillStyle = '#c8102e';
+    cctx.fillRect(18, 18, 12, 92);
+    cctx.fillStyle = '#fbf6ea';
+    cctx.font = 'bold 34px "Georgia", serif';
+    cctx.textAlign = 'center';
+    cctx.fillText('SANCTUARY TIMELINE', 268, 52);
+    cctx.fillStyle = '#d4af37';
+    cctx.font = 'bold 22px monospace';
+    cctx.fillText('2022  ---  2024  ---  2025  ---  2026', 268, 94);
 
-      [[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].forEach(([cx, cz]) => {
-        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.56, 0.07), darkWoodMat);
-        mullion.position.set(cx, 2.18, cz);
-        g.add(mullion);
+    const apexSign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.65, 0.64, 0.12),
+      this.createToonMat({ map: new THREE.CanvasTexture(crestCanvas) })
+    );
+    apexSign.position.set(0, 6.45, 0.16);
+    this.addCartoonOutline(apexSign, 0.02);
+    apexSign.userData = { targetChapter: 'experience', targetProject: 'timeline_next', label: 'SANCTUARY TIMELINE: Open Full Career Chronicle' };
+    entranceGroup.add(apexSign);
+    this.clickableObjects.push(apexSign);
+
+    const sundialGnomon = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.72, 4), brassMat);
+    sundialGnomon.position.set(0, 7.08, 0.16);
+    sundialGnomon.rotation.x = 0.25;
+    this.addCartoonOutline(sundialGnomon, 0.018);
+    entranceGroup.add(sundialGnomon);
+
+    // 6. Paired Obsidian & Brass Hourglass Time-Beacons Flanking Entrance (x = ±3.95, z = 1.35)
+    const buildHourglassBeacon = (hx, hz, lightIdx) => {
+      const hgGroup = new THREE.Group();
+      hgGroup.position.set(hx, 0, hz);
+
+      const hBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.50, 0.34, 8), monolithStoneMat);
+      hBase.position.y = 0.17;
+      this.addCartoonOutline(hBase, 0.022);
+      hgGroup.add(hBase);
+
+      const hPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.05, 8), darkWoodMat);
+      hPillar.position.y = 0.86;
+      this.addCartoonOutline(hPillar, 0.02);
+      hgGroup.add(hPillar);
+
+      const lowerPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.26, 0.10, 8), brassMat);
+      lowerPlate.position.y = 1.44;
+      this.addCartoonOutline(lowerPlate, 0.016);
+      hgGroup.add(lowerPlate);
+
+      const upperPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.10, 8), brassMat);
+      upperPlate.position.y = 2.48;
+      this.addCartoonOutline(upperPlate, 0.016);
+      hgGroup.add(upperPlate);
+
+      // 3 Vertical Brass Cage Struts
+      for (let s = 0; s < 3; s++) {
+        const ang = (s / 3) * Math.PI * 2;
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.02, 6), brassMat);
+        rod.position.set(Math.cos(ang) * 0.30, 1.96, Math.sin(ang) * 0.30);
+        hgGroup.add(rod);
+      }
+
+      // Pinched Double Glass Hourglass Bulbs & Glowing Amber Sand Core
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0xffefc2,
+        roughness: 0.15,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.55
       });
-      const latticeRing = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.05, 0.54), darkWoodMat);
-      latticeRing.position.y = 2.18;
-      g.add(latticeRing);
+      const sandMat = new THREE.MeshBasicMaterial({ color: 0xffc658 });
 
-      const halo = this.createGlowHalo(0xffaa33, 1.45, 0.48);
-      halo.position.set(0, 2.18, 0);
-      g.add(halo);
+      const bottomBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.24, 0.45, 12), glassMat);
+      bottomBulb.position.y = 1.72;
+      hgGroup.add(bottomBulb);
+      const topBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.03, 0.45, 12), glassMat);
+      topBulb.position.y = 2.20;
+      hgGroup.add(topBulb);
 
-      const candleLight = new THREE.PointLight(0xff9933, 1.4, 7, 1.5);
-      candleLight.position.set(0, 2.18, 0);
-      g.add(candleLight);
-      this.candleLights.push(candleLight);
+      const sandPile = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.28, 10), sandMat);
+      sandPile.position.y = 1.64;
+      hgGroup.add(sandPile);
+      const sandStream = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42, 6), sandMat);
+      sandStream.position.y = 1.92;
+      hgGroup.add(sandStream);
 
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.92, 0.46, 6), stoneMat);
-      roof.position.y = 2.68;
-      this.addCartoonOutline(roof, 0.028);
-      g.add(roof);
+      const crownOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), brassMat);
+      crownOrb.position.y = 2.68;
+      this.addCartoonOutline(crownOrb, 0.016);
+      hgGroup.add(crownOrb);
 
-      const hojuCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.08, 8), stoneMat);
-      hojuCollar.position.y = 2.92;
-      g.add(hojuCollar);
+      const beaconLight = new THREE.PointLight(0xffaa33, 1.35, 8.5, 1.5);
+      beaconLight.position.y = 1.96;
+      hgGroup.add(beaconLight);
+      if (lightIdx < 2) this.candleLights.push(beaconLight);
 
-      const hoju = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), brassMat);
-      hoju.position.y = 3.04;
-      this.addCartoonOutline(hoju, 0.02);
-      g.add(hoju);
-
-      return g;
+      const hgData = { targetChapter: 'experience', targetProject: 'timeline_next', label: 'Timekeeper Hourglass: Open Career Timeline' };
+      bottomBulb.userData = hgData;
+      hBase.userData = hgData;
+      this.clickableObjects.push(bottomBulb, hBase);
+      return hgGroup;
     };
-    entranceGroup.add(buildKasugaLantern(-3.6, 1.5));
-    entranceGroup.add(buildKasugaLantern(3.6, 1.5));
-    this.addCircleCollider(-2.4, 0, 0.44, 0, 5.5);
-    this.addCircleCollider(2.4, 0, 0.44, 0, 5.5);
-    this.addCircleCollider(-3.6, 1.5, 0.52, 0, 3.2);
-    this.addCircleCollider(3.6, 1.5, 0.52, 0, 3.2);
+    entranceGroup.add(buildHourglassBeacon(-3.95, 1.35, 0));
+    entranceGroup.add(buildHourglassBeacon(3.95, 1.35, 1));
 
-    // 3D Sliding Shoji Doors with Kumiko Lattice Grid
+    // Solid Gate Colliders (corridor x = -2.35..+2.35 stays wide open)
+    this.addBoxCollider(-3.25, 0, 0.85, 0.55, 0, 4.8);
+    this.addBoxCollider(3.25, 0, 0.85, 0.55, 0, 4.8);
+    this.addCircleCollider(-3.95, 1.35, 0.48, 0, 2.8);
+    this.addCircleCollider(3.95, 1.35, 0.48, 0, 2.8);
+
+    // 7. Recessed Sliding Chrono-Ledger Portal Doors (2022 <-> 2026)
     const doorWidth = 2.15;
-    const doorHeight = 4.3;
+    const doorHeight = 4.1;
 
-    const createShojiDoor = (isLeft) => {
+    const createChronoDoor = (isLeft) => {
       const doorGroup = new THREE.Group();
       const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(doorWidth, doorHeight, 0.09), darkWoodMat);
       outerFrame.castShadow = true;
-      this.addCartoonOutline(outerFrame, 0.024);
+      this.addCartoonOutline(outerFrame, 0.022);
       doorGroup.add(outerFrame);
 
-      // Translucent Washi Paper Core with Red Hanko Markings
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 1024;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#faf4ea';
       ctx.fillRect(0, 0, 512, 1024);
-      ctx.fillStyle = 'rgba(180, 160, 130, 0.25)';
-      for (let i = 0; i < 400; i++) {
+
+      // Subtle paper fiber
+      ctx.fillStyle = 'rgba(180, 160, 130, 0.22)';
+      for (let i = 0; i < 320; i++) {
         ctx.fillRect(Math.random() * 512, Math.random() * 1024, 2, 4);
       }
-      ctx.font = 'bold 160px serif';
-      ctx.fillStyle = '#1c1916';
-      ctx.textAlign = 'center';
-      ctx.fillText(isLeft ? '知' : '門', 256, 480);
 
-      ctx.strokeStyle = '#961a14';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(176, 540, 160, 160);
-      ctx.font = 'bold 70px serif';
-      ctx.fillStyle = '#961a14';
-      ctx.fillText(isLeft ? '印' : '開', 256, 650);
+      // Chrono Ruler Border & Half-Astrolabe Arc Meeting at Center Seam
+      ctx.strokeStyle = '#9b7730';
+      ctx.lineWidth = 6;
+      const cx = isLeft ? 512 : 0;
+      ctx.beginPath();
+      ctx.arc(cx, 440, 210, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, 440, 155, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Epoch vertical timeline ticks along panel
+      ctx.strokeStyle = '#1f1b17';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(256, 110);
+      ctx.lineTo(256, 890);
+      ctx.stroke();
+
+      const steps = isLeft
+        ? [{ y: 200, yr: '2022', txt: 'VIT PUNE' }, { y: 440, yr: '2024', txt: 'SIH FINAL' }, { y: 740, yr: '2025', txt: 'AI LEAD' }]
+        : [{ y: 200, yr: '2026', txt: 'ATLAS AI' }, { y: 440, yr: 'NOW', txt: 'SYSTEMS' }, { y: 740, yr: 'OPEN', txt: 'SANCTUARY' }];
+      steps.forEach(st => {
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath();
+        ctx.arc(256, st.y, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#181412';
+        ctx.font = 'bold 34px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.yr, 256, st.y - 36);
+        ctx.fillStyle = '#6b6157';
+        ctx.font = 'bold 20px monospace';
+        ctx.fillText(st.txt, 256, st.y + 44);
+      });
+
+      // Vermilion Stamp Seal at Bottom
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(136, 865, 240, 66);
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(isLeft ? 'TIMELINE' : 'CHRONICLE', 256, 907);
 
       const paperTex = new THREE.CanvasTexture(canvas);
-      const paperMesh = new THREE.Mesh(new THREE.PlaneGeometry(doorWidth - 0.12, doorHeight - 0.12), new THREE.MeshStandardMaterial({
-        map: paperTex,
-        roughness: 0.9,
-        transparent: true,
-        opacity: 0.92,
-        side: THREE.DoubleSide
-      }));
-      paperMesh.position.z = 0.01;
+      const paperMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(doorWidth - 0.14, doorHeight - 0.14),
+        new THREE.MeshStandardMaterial({
+          map: paperTex,
+          roughness: 0.88,
+          transparent: true,
+          opacity: 0.94,
+          side: THREE.DoubleSide
+        })
+      );
+      paperMesh.position.z = 0.012;
       doorGroup.add(paperMesh);
 
-      // Fine Kumiko Geometric Lattice Grid
-      for (let y = -doorHeight / 2 + 0.35; y < doorHeight / 2; y += 0.38) {
-        const hBar = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.14, 0.03, 0.04), darkWoodMat);
-        hBar.position.set(0, y, 0.03);
-        doorGroup.add(hBar);
-      }
-      for (let x = -doorWidth / 2 + 0.3; x < doorWidth / 2; x += 0.35) {
-        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.03, doorHeight - 0.14, 0.04), darkWoodMat);
-        vBar.position.set(x, 0, 0.03);
-        doorGroup.add(vBar);
-      }
+      // Sleek Brass Mullion Bars
+      [-doorHeight * 0.28, doorHeight * 0.28].forEach(y => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(doorWidth - 0.14, 0.035, 0.045), brassMat);
+        bar.position.set(0, y, 0.03);
+        doorGroup.add(bar);
+      });
 
-      // Wooden Handle
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.06), vermilionMat);
-      handle.position.set(isLeft ? doorWidth / 2 - 0.28 : -doorWidth / 2 + 0.28, 0, 0.05);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.68, 0.06), vermilionMat);
+      handle.position.set(isLeft ? doorWidth / 2 - 0.24 : -doorWidth / 2 + 0.24, 0, 0.055);
       doorGroup.add(handle);
 
       return doorGroup;
     };
 
-    this.leftDoor = createShojiDoor(true);
-    this.leftDoor.position.set(-1.08, 2.2, 0);
-    this.leftDoor.userData = { isDoor: true, label: 'Slide Open Shoji Doors' };
+    this.leftDoor = createChronoDoor(true);
+    this.leftDoor.position.set(-1.08, 2.18, -0.04);
+    this.leftDoor.userData = { isDoor: true, label: 'Enter Chronos Sanctuary Gate' };
     entranceGroup.add(this.leftDoor);
 
-    this.rightDoor = createShojiDoor(false);
-    this.rightDoor.position.set(1.08, 2.2, -0.05);
-    this.rightDoor.userData = { isDoor: true, label: 'Slide Open Shoji Doors' };
+    this.rightDoor = createChronoDoor(false);
+    this.rightDoor.position.set(1.08, 2.18, -0.09);
+    this.rightDoor.userData = { isDoor: true, label: 'Enter Chronos Sanctuary Gate' };
     entranceGroup.add(this.rightDoor);
 
     this.clickableObjects.push(this.leftDoor, this.rightDoor);
@@ -4794,184 +5186,241 @@ class SpatialWorld3D {
   }
 
   /* ============================================
-     SENBON TORII CORRIDOR (千本鳥居 - Kyoto Shrine Passage)
+     CHRONOLOGICAL TIMELINE PROMENADE SPINE (2022 -> NOW)
+     Inlaid brass walkway timeline ruler, branch nodes & ascending milestone pylons
      ============================================ */
-  buildSenbonToriiCorridor() {
-    const toriiGroup = new THREE.Group();
-    const vermilionMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('vermilion') });
+  buildTimelinePathCorridor() {
+    const timelineGroup = new THREE.Group();
     const darkWoodMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('dark') });
+    const cedarMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('cedar') });
     const stoneBaseMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('mossy') });
-    const roofSlateMat = this.createToonMat({ color: 0xffffff, map: this.getJapaneseRoofTileTexture().map });
+    const monolithMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('monolith') });
+    const brassMat = this.createToonMat({ color: 0xd4af37 });
+    const copperMat = this.createToonMat({ color: 0xb87333 });
 
-    const kanjiPlaques = ['知', '創', '道', '深', '技', '心', '真', '幽'];
-    const zPositions = [15.5, 13.5, 11.5, 9.5, 7.5, 5.5, 3.8, 2.2];
-    const gateCount = zPositions.length;
+    // 1. Flush Central Inlaid Brass Timeline Spine Track on Cedar Promenade (z = 15.6 -> 1.6)
+    const spineBed = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.014, 14.2), monolithMat);
+    spineBed.position.set(0, 0.142, 8.6);
+    timelineGroup.add(spineBed);
 
-    const plinthGeo = new THREE.BoxGeometry(0.56, 0.28, 0.56);
-    const colGeo = new THREE.CylinderGeometry(0.18, 0.23, 4.2, 12);
-    const cuffGeo = new THREE.CylinderGeometry(0.24, 0.26, 0.42, 12);
-    const nukiGeo = new THREE.BoxGeometry(4.9, 0.17, 0.24);
-    const kasagiGeo = new THREE.BoxGeometry(5.5, 0.32, 0.38);
-    const roofCapGeo = new THREE.BoxGeometry(5.7, 0.14, 0.48);
-    const wingGeo = new THREE.BoxGeometry(0.75, 0.16, 0.48);
-    const tabletGeo = new THREE.BoxGeometry(0.52, 0.52, 0.09);
-
-    const plinthInst = new THREE.InstancedMesh(plinthGeo, stoneBaseMat, gateCount * 2);
-    const colInst = new THREE.InstancedMesh(colGeo, vermilionMat, gateCount * 2);
-    const cuffInst = new THREE.InstancedMesh(cuffGeo, darkWoodMat, gateCount * 2);
-    const nukiInst = new THREE.InstancedMesh(nukiGeo, vermilionMat, gateCount);
-    const kasagiInst = new THREE.InstancedMesh(kasagiGeo, vermilionMat, gateCount);
-    const roofCapInst = new THREE.InstancedMesh(roofCapGeo, roofSlateMat, gateCount);
-    const wingInst = new THREE.InstancedMesh(wingGeo, roofSlateMat, gateCount * 2);
-
-    // Side Stone Curbing & Tamagaki Low Shrine Posts framing corridor
-    const railPostGeo = new THREE.BoxGeometry(0.14, 0.9, 0.14);
-    const railPostInst = new THREE.InstancedMesh(railPostGeo, vermilionMat, gateCount * 2);
-    const curbRailGeo = new THREE.BoxGeometry(0.22, 0.16, 15.2);
-    const curbRailInst = new THREE.InstancedMesh(curbRailGeo, stoneBaseMat, 2);
-
-    plinthInst.receiveShadow = true;
-    colInst.castShadow = true;
-    nukiInst.castShadow = true;
-    kasagiInst.castShadow = true;
-    [plinthInst, colInst, cuffInst, nukiInst, kasagiInst, roofCapInst, wingInst, railPostInst, curbRailInst].forEach(inst => {
-      inst.frustumCulled = false;
-      toriiGroup.add(inst);
-    });
-    this.addInstancedOutline(colInst, toriiGroup, 0.028);
-    this.addInstancedOutline(cuffInst, toriiGroup, 0.024);
-    this.addInstancedOutline(nukiInst, toriiGroup, 0.028);
-    this.addInstancedOutline(kasagiInst, toriiGroup, 0.032);
-    this.addInstancedOutline(wingInst, toriiGroup, 0.024);
-    this.addInstancedOutline(railPostInst, toriiGroup, 0.02);
-
-    const dummy = new THREE.Object3D();
-    [-2.55, 2.55].forEach((cx, ci) => {
-      dummy.position.set(cx, 0.08, 8.8);
-      dummy.rotation.set(0, 0, 0);
-      dummy.updateMatrix();
-      curbRailInst.setMatrixAt(ci, dummy.matrix);
+    [-0.14, 0.14].forEach(rx => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.018, 14.2), brassMat);
+      rail.position.set(rx, 0.144, 8.6);
+      timelineGroup.add(rail);
     });
 
-    zPositions.forEach((zPos, idx) => {
-      [-2.1, 2.1].forEach((px, side) => {
-        const i = idx * 2 + side;
-        dummy.rotation.set(0, 0, 0);
-        dummy.position.set(px, 0.14, zPos);
-        dummy.updateMatrix();
-        plinthInst.setMatrixAt(i, dummy.matrix);
+    // Ruler cross-tick bars along timeline spine (InstancedMesh)
+    const tickZs = [];
+    for (let z = 15.4; z >= 1.8; z -= 0.56) tickZs.push(z);
+    const tickGeo = new THREE.BoxGeometry(0.56, 0.014, 0.04);
+    const tickInst = new THREE.InstancedMesh(tickGeo, brassMat, tickZs.length);
+    const tDummy = new THREE.Object3D();
+    tickZs.forEach((z, idx) => {
+      tDummy.position.set(0, 0.143, z);
+      tDummy.updateMatrix();
+      tickInst.setMatrixAt(idx, tDummy.matrix);
+    });
+    tickInst.instanceMatrix.needsUpdate = true;
+    timelineGroup.add(tickInst);
 
-        dummy.position.set(px, 2.2, zPos);
-        dummy.updateMatrix();
-        colInst.setMatrixAt(i, dummy.matrix);
+    // 2. Five Alternating Ascending Epoch Pylons (2022 -> 2024 -> 2025 -> 2026 -> NOW)
+    const milestones = [
+      {
+        id: 'timeline_2022', year: '2022', era: 'FOUNDATION',
+        title: 'VIT PUNE · CSE (AI/ML)', detail: '9.13 CGPA • Core Systems',
+        accent: '#0f766e', side: -1, z: 13.8, h: 1.55
+      },
+      {
+        id: 'timeline_2024', year: '2024', era: 'NATIONAL STAGE',
+        title: 'SIH NATIONAL FINALIST', detail: 'Edge AI & Full-Stack Prototypes',
+        accent: '#b45309', side: 1, z: 11.1, h: 1.90
+      },
+      {
+        id: 'timeline_2025', year: '2025', era: 'INDUSTRY LEAD',
+        title: 'PASSION INFO TECH', detail: 'AI Team Lead • Multi-Text RAG',
+        accent: '#0369a1', side: -1, z: 8.4, h: 2.25
+      },
+      {
+        id: 'timeline_2026', year: '2026', era: 'PRODUCTION AI',
+        title: 'ATLAS CORPCO · PUNE', detail: 'Alloy Analytics & CAD Vision',
+        accent: '#b91c1c', side: 1, z: 5.7, h: 2.60
+      },
+      {
+        id: 'timeline_next', year: 'NOW', era: 'ARCHITECT',
+        title: 'NIHAR STUDIO · 3D LAB', detail: 'Agent Swarms & Spatial Web',
+        accent: '#961a14', side: -1, z: 3.0, h: 2.95
+      }
+    ];
 
-        dummy.position.set(px, 0.42, zPos);
-        dummy.updateMatrix();
-        cuffInst.setMatrixAt(i, dummy.matrix);
+    const createMilestoneCardTexture = (m) => {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 264;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fbf6eb';
+      ctx.fillRect(0, 0, 512, 264);
+      ctx.strokeStyle = '#1f1b17';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, 500, 252);
+      ctx.fillStyle = m.accent;
+      ctx.fillRect(10, 10, 492, 54);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${m.year} // ${m.era}`, 26, 37);
+      ctx.fillStyle = '#181412';
+      ctx.font = 'bold 31px "Georgia", serif';
+      ctx.fillText(m.title, 26, 120);
+      ctx.fillStyle = '#5f554b';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(m.detail, 26, 170);
+      ctx.fillStyle = '#181412';
+      ctx.fillRect(26, 204, 210, 38);
+      ctx.fillStyle = '#fbf6eb';
+      ctx.font = 'bold 17px monospace';
+      ctx.fillText('INSPECT ERA ->', 42, 224);
+      return new THREE.CanvasTexture(c);
+    };
 
-        // Low outer Tamagaki shrine rail posts
-        const outerX = side === 0 ? -2.95 : 2.95;
-        dummy.position.set(outerX, 0.45, zPos);
-        dummy.updateMatrix();
-        railPostInst.setMatrixAt(i, dummy.matrix);
-
-        // Upturned kasagi eave wingtips
-        const sign = side === 0 ? -1 : 1;
-        dummy.position.set(sign * 3.05, 4.46, zPos);
-        dummy.rotation.set(0, 0, sign * 0.28);
-        dummy.updateMatrix();
-        wingInst.setMatrixAt(i, dummy.matrix);
-      });
-
-      dummy.rotation.set(0, 0, 0);
-      dummy.position.set(0, 3.4, zPos);
-      dummy.updateMatrix();
-      nukiInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(0, 4.2, zPos);
-      dummy.updateMatrix();
-      kasagiInst.setMatrixAt(idx, dummy.matrix);
-
-      dummy.position.set(0, 4.42, zPos);
-      dummy.updateMatrix();
-      roofCapInst.setMatrixAt(idx, dummy.matrix);
-
-      // Central tablet (Gaku) with bold comic gold frame
-      const canvas = document.createElement('canvas');
-      canvas.width = 128;
-      canvas.height = 128;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#1c1815';
-      ctx.fillRect(0, 0, 128, 128);
+    const createYearBadgeTexture = (year, accent) => {
+      const c = document.createElement('canvas');
+      c.width = 192;
+      c.height = 192;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1a1614';
+      ctx.beginPath();
+      ctx.arc(96, 96, 92, 0, Math.PI * 2);
+      ctx.fill();
       ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(4, 4, 120, 120);
-      ctx.fillStyle = '#f8f3e6';
-      ctx.font = 'bold 74px serif';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(96, 96, 74, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 52px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(kanjiPlaques[idx % kanjiPlaques.length], 64, 66);
+      ctx.fillText(year, 96, 98);
+      return new THREE.CanvasTexture(c);
+    };
 
-      const tabletMat = this.createToonMat({
-        map: new THREE.CanvasTexture(canvas)
-      });
-      const tablet = new THREE.Mesh(tabletGeo, tabletMat);
-      tablet.position.set(0, 3.8, zPos + 0.14);
-      this.addCartoonOutline(tablet, 0.018);
-      toriiGroup.add(tablet);
+    milestones.forEach((m, idx) => {
+      const px = m.side * 2.58;
+
+      // Ground node on spine + horizontal brass branch track linking to pylon base
+      const spineNode = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.34, 0.022, 16), brassMat);
+      spineNode.position.set(0, 0.148, m.z);
+      timelineGroup.add(spineNode);
+
+      const spineCore = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.14, 0.026, 12),
+        new THREE.MeshBasicMaterial({ color: m.accent })
+      );
+      spineCore.position.set(0, 0.15, m.z);
+      timelineGroup.add(spineCore);
+
+      const branch = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.016, 0.075), brassMat);
+      branch.position.set(px * 0.5, 0.144, m.z);
+      timelineGroup.add(branch);
+
+      // Pylon Assembly
+      const pGroup = new THREE.Group();
+      pGroup.position.set(px, 0, m.z);
+
+      const pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.50, 0.22, 8), stoneBaseMat);
+      pBase.position.y = 0.11;
+      pBase.receiveShadow = true;
+      this.addCartoonOutline(pBase, 0.02);
+      pGroup.add(pBase);
+
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.42, m.h, 0.42), darkWoodMat);
+      shaft.position.y = 0.22 + m.h * 0.5;
+      shaft.castShadow = true;
+      this.addCartoonOutline(shaft, 0.024);
+      pGroup.add(shaft);
+
+      // Glowing brass timeline strip facing walkway
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.06, m.h - 0.16, 0.06), brassMat);
+      seam.position.set(-m.side * 0.21, 0.22 + m.h * 0.5, 0.20);
+      pGroup.add(seam);
+
+      const capRim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.12, 8), copperMat);
+      capRim.position.y = 0.22 + m.h + 0.06;
+      this.addCartoonOutline(capRim, 0.016);
+      pGroup.add(capRim);
+
+      // Tilted Editorial Time-Card angled smoothly toward South approach visitor
+      const cardMount = new THREE.Group();
+      cardMount.position.set(-m.side * 0.24, Math.min(1.65, 0.85 + m.h * 0.36), 0.28);
+      cardMount.rotation.y = m.side * -0.52;
+
+      const cardBack = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.66, 0.06), darkWoodMat);
+      this.addCartoonOutline(cardBack, 0.014);
+      cardMount.add(cardBack);
+
+      const cardFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.18, 0.59),
+        new THREE.MeshBasicMaterial({ map: createMilestoneCardTexture(m) })
+      );
+      cardFace.position.z = 0.036;
+      cardMount.add(cardFace);
+      pGroup.add(cardMount);
+
+      // Hovering Kinetic Year Finial Crest above pylon cap
+      const orbGroup = new THREE.Group();
+      const baseOrbY = 0.22 + m.h + 0.44;
+      orbGroup.position.set(0, baseOrbY, 0);
+
+      const orbRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.032, 6, 20), brassMat);
+      orbGroup.add(orbRing);
+
+      const yearDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.28, 0.06, 18),
+        this.createToonMat({ map: createYearBadgeTexture(m.year, m.accent) })
+      );
+      yearDisc.rotation.x = Math.PI / 2;
+      orbGroup.add(yearDisc);
+      pGroup.add(orbGroup);
+      this.timelineOrbNodes.push({ group: orbGroup, ring: orbRing, baseY: baseOrbY, phase: idx * 1.1 });
+
+      const mData = {
+        targetChapter: 'experience',
+        targetProject: m.id,
+        label: `${m.year} // ${m.title}`
+      };
+      pBase.userData = mData;
+      shaft.userData = mData;
+      cardBack.userData = mData;
+      cardFace.userData = mData;
+      yearDisc.userData = mData;
+      this.clickableObjects.push(shaft, cardBack, cardFace, yearDisc);
+
+      timelineGroup.add(pGroup);
+      this.addCircleCollider(px, m.z, 0.50, 0, m.h + 1.0);
     });
 
-    // Horizontal Tamagaki shrine beams along the outer rail posts (left & right)
-    [-2.95, 2.95].forEach((rx) => {
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 14.2), darkWoodMat);
-      topBar.position.set(rx, 0.72, 8.85);
-      this.addCartoonOutline(topBar, 0.018);
-      toriiGroup.add(topBar);
+    // 3. Ascending Sloped Trajectory Guide Rails connecting milestones up toward Chronosphere Buttresses
+    const leftSlope = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.58, 0.92, 13.8),
+      new THREE.Vector3(-2.58, 1.38, 8.4),
+      new THREE.Vector3(-2.58, 1.82, 3.0),
+      new THREE.Vector3(-2.95, 2.02, 0.35)
+    ]);
+    const rightSlope = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(2.58, 1.15, 11.1),
+      new THREE.Vector3(2.58, 1.58, 5.7),
+      new THREE.Vector3(2.95, 2.02, 0.35)
+    ]);
+    [leftSlope, rightSlope].forEach(curve => {
+      const beam = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.045, 6, false), brassMat);
+      this.addCartoonOutline(beam, 0.012);
+      timelineGroup.add(beam);
     });
 
-    // 4 Carved Stone Avenue Lantern Bollards framing the entrance corridor (zero extra PointLights)
-    [
-      [-3.35, 14.5], [3.35, 14.5],
-      [-3.35, 6.5], [3.35, 6.5]
-    ].forEach(([lx, lz]) => {
-      const bGroup = new THREE.Group();
-      bGroup.position.set(lx, 0, lz);
-      const bBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.9, 6), stoneBaseMat);
-      bBase.position.y = 0.45;
-      this.addCartoonOutline(bBase, 0.022);
-      bGroup.add(bBase);
-
-      const bBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.32), new THREE.MeshBasicMaterial({ color: 0xffd275 }));
-      bBox.position.y = 1.07;
-      this.addCartoonOutline(bBox, 0.018);
-      bGroup.add(bBox);
-
-      const bCap = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.22, 6), roofSlateMat);
-      bCap.position.y = 1.35;
-      this.addCartoonOutline(bCap, 0.02);
-      bGroup.add(bCap);
-
-      const bHalo = this.createGlowHalo(0xffa834, 1.0, 0.42);
-      bHalo.position.set(0, 1.07, 0);
-      bGroup.add(bHalo);
-      toriiGroup.add(bGroup);
-    });
-
-    [plinthInst, colInst, cuffInst, nukiInst, kasagiInst, roofCapInst, wingInst, railPostInst, curbRailInst].forEach(inst => {
-      inst.instanceMatrix.needsUpdate = true;
-    });
-
-    zPositions.forEach(zp => {
-      this.addCircleCollider(-2.1, zp, 0.34, 0, 4.5);
-      this.addCircleCollider(2.1, zp, 0.34, 0, 4.5);
-    });
-    this.addBoxCollider(-2.95, 8.85, 0.18, 7.2, 0, 1.1);
-    this.addBoxCollider(2.95, 8.85, 0.18, 7.2, 0, 1.1);
-    [[-3.35, 14.5], [3.35, 14.5], [-3.35, 6.5], [3.35, 6.5]].forEach(([bx, bz]) => {
-      this.addCircleCollider(bx, bz, 0.38, 0, 1.8);
-    });
-
-    this.scene.add(toriiGroup);
+    this.scene.add(timelineGroup);
   }
 
   /* ============================================
@@ -5347,7 +5796,7 @@ class SpatialWorld3D {
       roughness: 0.88
     }));
     scrollMesh.position.set(0, 1.5, 0.1);
-    scrollMesh.userData = { targetChapter: 'about', subSection: 'journal-sec-1', label: 'Who I Am // 概要 (Profile & Philosophy)' };
+    scrollMesh.userData = { targetChapter: 'about', subSection: 'journal-sec-1', label: 'Who I Am (Profile & Philosophy)' };
     atelierGroup.add(scrollMesh);
     this.clickableObjects.push(scrollMesh);
 
@@ -5439,7 +5888,7 @@ class SpatialWorld3D {
     skillsRackGroup.userData = {
       targetChapter: 'about',
       subSection: 'journal-sec-3',
-      label: 'Skills Arsenal // 技能 (Languages, AI & Systems)'
+      label: 'Skills Arsenal (Languages, AI & Systems)'
     };
     atelierGroup.add(skillsRackGroup);
     this.clickableObjects.push(rackSignMesh, rackBase);
@@ -5522,7 +5971,7 @@ class SpatialWorld3D {
     eduAlcoveGroup.userData = {
       targetChapter: 'about',
       subSection: 'journal-sec-2',
-      label: 'Academic Credentials // 学歴 (VIT Pune 9.13 CGPA)'
+      label: 'Academic Credentials (VIT Pune 9.13 CGPA)'
     };
     atelierGroup.add(eduAlcoveGroup);
     this.clickableObjects.push(eduTablet, dais);
@@ -5590,7 +6039,7 @@ class SpatialWorld3D {
     manifestoPedestal.userData = {
       targetChapter: 'about',
       subSection: 'journal-sec-4',
-      label: 'Leadership & Manifesto // 理念 (AI Lead & SIH Finalist)'
+      label: 'Leadership & Manifesto (AI Lead & SIH Finalist)'
     };
     atelierGroup.add(manifestoPedestal);
     this.clickableObjects.push(manSignMesh, hankoMesh);
@@ -5623,7 +6072,7 @@ class SpatialWorld3D {
       this.addCartoonOutline(foliage, 0.02);
       bonsaiGroup.add(foliage);
     });
-    bonsaiGroup.userData = { targetChapter: 'about', subSection: 'journal-sec-1', label: 'Inspect Bonsai & Philosophy // 禅' };
+    bonsaiGroup.userData = { targetChapter: 'about', subSection: 'journal-sec-1', label: 'Inspect Bonsai & Philosophy' };
     atelierGroup.add(bonsaiGroup);
     this.clickableObjects.push(bonsaiGroup);
 
@@ -6091,14 +6540,13 @@ class SpatialWorld3D {
   }
 
   /* ============================================
-     ZONE: SPOTIFY HIGH-FIDELITY SOUND PAVILION (音響閣・音楽神社)
-     Aesthetic: Audiophile Hi-Fi, Vacuum Tube Glow, Vinyl Grooves, Sukiya Timber
+     ZONE: SPOTIFY HIGH-FIDELITY LISTENING LOUNGE (Sound Pavilion)
+     Aesthetic: Mid-Century Walnut Credenza, Smoked-Glass Preamp, Analog Vinyl & Warm Timber
      ============================================ */
   buildSpotifySoundPavilion() {
     const spotifyGroup = new THREE.Group();
     spotifyGroup.position.set(-42, 0, -29);
 
-    const hinokiPBR = this.getHinokiWoodTexture();
     const walnutPBR = this.getWalnutWoodTexture();
     const speakerGrillTex = this.getSpeakerGrillTexture();
     const brushedBrassTex = this.getBrushedMetalTexture('brass');
@@ -6110,44 +6558,40 @@ class SpatialWorld3D {
     const darkCedarMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('dark') });
     const roofSlateMat = this.createToonMat({ color: 0xffffff, map: roofTilesTex.map });
     const stoneMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('mossy') });
-    const brassMat = this.createToonMat({ color: 0xe6bb5e, map: brushedBrassTex });
+    const brassMat = this.createToonMat({ color: 0xd4af37, map: brushedBrassTex });
+    const copperMat = this.createToonMat({ color: 0xb87333 });
     const goldMat = this.createToonMat({ color: 0xd4af37 });
-    const blackLacquerMat = this.createToonMat({ color: 0x16161b });
+    const obsidianMat = this.createToonMat({ color: 0x18191d });
+    const charcoalClothMat = this.createToonMat({ color: 0x262320 });
     const walnutMat = this.createToonMat({ color: 0xffffff, map: walnutPBR.map });
     const speakerGrillMat = this.createToonMat({ color: 0xffffff, map: speakerGrillTex });
-    const speakerConeMat = this.createToonMat({ color: 0x1e2028, map: brushedSteelTex });
-    const spotifyGreenMat = new THREE.MeshStandardMaterial({
+    const speakerConeMat = this.createToonMat({ color: 0x22252d, map: brushedSteelTex });
+    const spotifyAccentMat = new THREE.MeshStandardMaterial({
       color: 0x1db954,
-      emissive: 0x1db954,
-      emissiveIntensity: 1.25,
-      roughness: 0.22
+      emissive: 0x168f40,
+      emissiveIntensity: 0.75,
+      roughness: 0.28
     });
 
-    // 1. Sukiya Architectural Timber Platform, Stone Step & Batched Acoustic Deck Planks
+    // 1. Sukiya Architectural Timber Platform, Stone Step & Woven Charcoal Area Rug
     const stageStoneBase = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 6.2), stoneMat);
     stageStoneBase.position.y = 0.07;
     stageStoneBase.receiveShadow = true;
-    this.addCartoonOutline(stageStoneBase, 0.025);
+    this.addCartoonOutline(stageStoneBase, 0.024);
     spotifyGroup.add(stageStoneBase);
 
     const stage = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.16, 5.6), darkCedarMat);
     stage.position.y = 0.16;
     stage.receiveShadow = true;
-    this.addCartoonOutline(stage, 0.022);
+    this.addCartoonOutline(stage, 0.02);
     spotifyGroup.add(stage);
 
-    const sStep = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.7), stoneMat);
+    const sStep = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.10, 0.75), stoneMat);
     sStep.position.set(0, 0.05, 3.25);
     this.addCartoonOutline(sStep, 0.018);
     spotifyGroup.add(sStep);
 
-    // Emerald Audiophile Listening Rug under Credenza
-    const acousticRug = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.03, 3.2), this.createToonMat({ color: 0x143d29 }));
-    acousticRug.position.set(0, 0.255, 0.1);
-    this.addCartoonOutline(acousticRug, 0.016);
-    spotifyGroup.add(acousticRug);
-
-    // Hinoki acoustic deck planks (1 batched InstancedMesh)
+    // Batched Hinoki acoustic deck planks
     const sPlankCount = 15;
     const sPlankInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.4, 0.025, 5.42), hinokiMat, sPlankCount);
     const sDummy = new THREE.Object3D();
@@ -6161,7 +6605,16 @@ class SpatialWorld3D {
     sPlankInst.receiveShadow = true;
     spotifyGroup.add(sPlankInst);
 
-    // 4 Corner Cedar Pillars + Kumiko Wooden Acoustic Diffuser Back Wall
+    // Warm woven charcoal & linen area rug (replaces harsh green pad)
+    const rugBorder = new THREE.Mesh(new THREE.BoxGeometry(5.15, 0.026, 3.45), this.createToonMat({ color: 0xe9e1cf }));
+    rugBorder.position.set(0, 0.254, 0.2);
+    this.addCartoonOutline(rugBorder, 0.014);
+    spotifyGroup.add(rugBorder);
+    const acousticRug = new THREE.Mesh(new THREE.BoxGeometry(4.75, 0.03, 3.05), charcoalClothMat);
+    acousticRug.position.set(0, 0.258, 0.2);
+    spotifyGroup.add(acousticRug);
+
+    // 4 Corner Cedar Pillars + Upper Beams + Sukiya Hipped Roof
     const pillarPositions = [[-3.0, -2.5], [3.0, -2.5], [-3.0, 2.5], [3.0, 2.5]];
     pillarPositions.forEach(([px, pz]) => {
       const pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.24, 8), stoneMat);
@@ -6172,74 +6625,137 @@ class SpatialWorld3D {
       const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 4.35, 8), darkCedarMat);
       pillar.position.set(px, 2.35, pz);
       pillar.castShadow = true;
-      this.addCartoonOutline(pillar, 0.025);
+      this.addCartoonOutline(pillar, 0.024);
       spotifyGroup.add(pillar);
     });
 
-    // Kumiko Geometric Acoustic Diffuser Back Wall (frames the Equalizer & Vinyl Crest)
-    const diffuserBack = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.6, 0.12), blackLacquerMat);
+    // Flared Acoustic Diffuser Back Wall with Open Center Showcase Alcove
+    const diffuserBack = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.6, 0.12), obsidianMat);
     diffuserBack.position.set(0, 2.15, -2.48);
-    this.addCartoonOutline(diffuserBack, 0.024);
+    this.addCartoonOutline(diffuserBack, 0.022);
     spotifyGroup.add(diffuserBack);
 
-    const slatInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 3.3, 0.1), hinokiMat, 13);
-    for (let i = 0; i < 13; i++) {
-      sDummy.position.set(-2.4 + i * 0.4, 2.15, -2.38);
+    const ribXs = [-2.55, -2.18, -1.81, -1.44, 1.44, 1.81, 2.18, 2.55];
+    const slatInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 3.3, 0.12), walnutMat, ribXs.length);
+    ribXs.forEach((rx, idx) => {
+      sDummy.position.set(rx, 2.15, -2.38);
       sDummy.updateMatrix();
-      slatInst.setMatrixAt(i, sDummy.matrix);
-    }
+      slatInst.setMatrixAt(idx, sDummy.matrix);
+    });
     slatInst.instanceMatrix.needsUpdate = true;
     spotifyGroup.add(slatInst);
 
-    const eqBackStrip = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.08, 0.06), spotifyGreenMat);
-    eqBackStrip.position.set(0, 3.82, -2.36);
-    spotifyGroup.add(eqBackStrip);
+    // Center "NOW SPINNING" Wall Artwork & Telemetry Frame (synced live with Spotify API)
+    const npCanvas = document.createElement('canvas');
+    npCanvas.width = 512;
+    npCanvas.height = 300;
+    const nctx = npCanvas.getContext('2d');
+    const npTex = new THREE.CanvasTexture(npCanvas);
+    npTex.minFilter = THREE.LinearFilter;
 
-    // Upper Tie Beams & Brackets
-    const bBeam = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.2, 0.2), darkCedarMat);
-    bBeam.position.set(0, 4.3, -2.5);
-    this.addCartoonOutline(bBeam, 0.022);
-    spotifyGroup.add(bBeam);
-    const fBeam = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.2, 0.2), darkCedarMat);
-    fBeam.position.set(0, 4.3, 2.5);
-    this.addCartoonOutline(fBeam, 0.022);
-    spotifyGroup.add(fBeam);
-    const lBeam = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 5.2), darkCedarMat);
-    lBeam.position.set(-3.0, 4.3, 0);
-    this.addCartoonOutline(lBeam, 0.022);
-    spotifyGroup.add(lBeam);
-    const rBeam = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 5.2), darkCedarMat);
-    rBeam.position.set(3.0, 4.3, 0);
-    this.addCartoonOutline(rBeam, 0.022);
-    spotifyGroup.add(rBeam);
+    const npFrame = new THREE.Mesh(new THREE.BoxGeometry(2.38, 1.42, 0.09), darkCedarMat);
+    npFrame.position.set(0, 3.05, -2.38);
+    this.addCartoonOutline(npFrame, 0.018);
+    spotifyGroup.add(npFrame);
 
-    // Pavilion Crest Header Sign (`音響閣 // HI-FI SANCTUARY`)
+    const npArt = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.24, 1.30),
+      new THREE.MeshBasicMaterial({ map: npTex })
+    );
+    npArt.position.set(0, 3.05, -2.33);
+    npArt.userData = { targetChapter: 'spotify', targetProject: 'spotify_turntable', label: 'Inspect Spotify Listening Lounge' };
+    spotifyGroup.add(npArt);
+    this.clickableObjects.push(npArt);
+
+    this.spotifyDisplayBoard = {
+      canvas: npCanvas,
+      ctx: nctx,
+      texture: npTex,
+      mesh: npArt,
+      lastKey: null,
+      coverUrl: null,
+      coverImg: null,
+      coverFailed: false,
+      liveInfo: null
+    };
+
+    // Recessed Acoustic Spectrum Meter Console Tray (sits cleanly beneath display frame, compact scaled EQ bars)
+    const eqTray = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.10, 0.34), darkCedarMat);
+    eqTray.position.set(0, 1.56, -2.26);
+    this.addCartoonOutline(eqTray, 0.014);
+    spotifyGroup.add(eqTray);
+
+    const eqGroup = new THREE.Group();
+    eqGroup.position.set(0, 1.62, -2.26);
+    eqGroup.scale.set(0.56, 0.40, 0.56);
+    const eqCount = 14;
+    for (let i = 0; i < eqCount; i++) {
+      const x = -1.95 + i * 0.3;
+      const barGeo = new THREE.CylinderGeometry(0.042, 0.045, 1.0, 8);
+      const isHighlight = i % 3 === 0;
+      const barMesh = new THREE.Mesh(barGeo, isHighlight ? spotifyAccentMat : brassMat);
+      barMesh.position.set(x, 0.5, 0);
+      eqGroup.add(barMesh);
+
+      const topGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(0.095, 0.04, 0.095),
+        new THREE.MeshBasicMaterial({ color: isHighlight ? 0x1ed760 : 0xf4df9c })
+      );
+      topGlow.position.set(x, 1.0, 0);
+      eqGroup.add(topGlow);
+
+      this.spotifyEqualizerBars.push({
+        mesh: barMesh,
+        cap: topGlow,
+        x,
+        baseScale: 0.25 + (i % 4) * 0.14,
+        phase: i * 0.55,
+        freqMult: 3.4 + (i % 5) * 1.15
+      });
+    }
+    spotifyGroup.add(eqGroup);
+
+    // Upper Beams & Roof
+    [
+      [0, 4.3, -2.5, 6.6, 0.2, 0.2],
+      [0, 4.3, 2.5, 6.6, 0.2, 0.2],
+      [-3.0, 4.3, 0, 0.2, 0.2, 5.2],
+      [3.0, 4.3, 0, 0.2, 0.2, 5.2]
+    ].forEach(([bx, by, bz, bw, bh, bd]) => {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), darkCedarMat);
+      beam.position.set(bx, by, bz);
+      this.addCartoonOutline(beam, 0.02);
+      spotifyGroup.add(beam);
+    });
+
+    // Clean English Lounge Crest Sign (`SPOTIFY LOUNGE // HI-FI STUDIO`)
     const spHeadCanvas = document.createElement('canvas');
     spHeadCanvas.width = 512;
     spHeadCanvas.height = 96;
     const spctx = spHeadCanvas.getContext('2d');
-    spctx.fillStyle = '#101412';
+    spctx.fillStyle = '#151412';
     spctx.fillRect(0, 0, 512, 96);
-    spctx.strokeStyle = '#1db954';
+    spctx.strokeStyle = '#d4af37';
     spctx.lineWidth = 6;
     spctx.strokeRect(5, 5, 502, 86);
+    spctx.fillStyle = '#1db954';
+    spctx.fillRect(14, 14, 10, 68);
     spctx.fillStyle = '#faf4e6';
-    spctx.font = 'bold 34px serif';
+    spctx.font = 'bold 28px monospace';
     spctx.textAlign = 'center';
     spctx.textBaseline = 'middle';
-    spctx.fillText('音響閣 // HI-FI SANCTUARY', 256, 48);
+    spctx.fillText('SPOTIFY LOUNGE // HI-FI', 262, 49);
     const spSign = new THREE.Mesh(
-      new THREE.BoxGeometry(2.9, 0.48, 0.09),
+      new THREE.BoxGeometry(3.0, 0.46, 0.09),
       this.createToonMat({ map: new THREE.CanvasTexture(spHeadCanvas) })
     );
     spSign.position.set(0, 4.32, 2.58);
     this.addCartoonOutline(spSign, 0.018);
     spotifyGroup.add(spSign);
 
-    // Flared Lower Eaves Fascia + Curved Hipped Sukiya Roof + Emerald Ridge Inlay
     const spEaves = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.14, 6.2), darkCedarMat);
     spEaves.position.set(0, 4.46, 0);
-    this.addCartoonOutline(spEaves, 0.025);
+    this.addCartoonOutline(spEaves, 0.024);
     spotifyGroup.add(spEaves);
 
     const roof = new THREE.Mesh(new THREE.ConeGeometry(5.4, 1.7, 4), roofSlateMat);
@@ -6247,126 +6763,168 @@ class SpatialWorld3D {
     roof.rotation.y = Math.PI / 4;
     roof.scale.set(1.25, 0.85, 1.05);
     roof.castShadow = true;
-    this.addCartoonOutline(roof, 0.036);
+    this.addCartoonOutline(roof, 0.034);
     spotifyGroup.add(roof);
 
-    // Weathered Ridge Cap with Spotify Emerald Inlay & Brass Hoju
     const ridgeCap = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.18, 0.36), darkCedarMat);
     ridgeCap.position.set(0, 5.92, 0);
-    this.addCartoonOutline(ridgeCap, 0.022);
+    this.addCartoonOutline(ridgeCap, 0.02);
     spotifyGroup.add(ridgeCap);
-    const ridgeEmerald = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.06, 0.4), spotifyGreenMat);
-    ridgeEmerald.position.set(0, 5.92, 0);
-    spotifyGroup.add(ridgeEmerald);
+    const ridgeBrass = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.06, 0.4), brassMat);
+    ridgeBrass.position.set(0, 5.92, 0);
+    spotifyGroup.add(ridgeBrass);
     const spHoju = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), goldMat);
     spHoju.position.set(0, 6.14, 0);
-    this.addCartoonOutline(spHoju, 0.02);
+    this.addCartoonOutline(spHoju, 0.018);
     spotifyGroup.add(spHoju);
 
-    // Dual Hanging Spotify Chōchin Lanterns (`音` SOUND and `律` RHYTHM)
-    const createSpotifyLantern = (lx, lz, kanji, title) => {
+    // Warm Amber Brass Studio Pendant Lanterns (replaces harsh bright green sconces & kanji)
+    const createLoungeLantern = (lx, lz, tag) => {
       const lGroup = new THREE.Group();
-      lGroup.position.set(lx, 3.4, lz);
+      lGroup.position.set(lx, 3.45, lz);
+
+      const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.85, 6), brassMat);
+      cord.position.y = 0.52;
+      lGroup.add(cord);
 
       const lCanvas = document.createElement('canvas');
       lCanvas.width = 128;
-      lCanvas.height = 256;
+      lCanvas.height = 192;
       const lctx = lCanvas.getContext('2d');
-      lctx.fillStyle = '#faf4ea';
-      lctx.fillRect(0, 0, 128, 256);
-      lctx.strokeStyle = '#1db954';
+      lctx.fillStyle = '#faf3e3';
+      lctx.fillRect(0, 0, 128, 192);
+      lctx.strokeStyle = '#d4af37';
       lctx.lineWidth = 6;
-      lctx.strokeRect(6, 6, 116, 244);
-      lctx.fillStyle = '#1db954';
-      lctx.font = 'bold 84px serif';
+      lctx.strokeRect(5, 5, 118, 182);
+      lctx.fillStyle = '#1c1916';
+      lctx.font = 'bold 22px monospace';
       lctx.textAlign = 'center';
       lctx.textBaseline = 'middle';
-      lctx.fillText(kanji, 64, 110);
-      lctx.fillStyle = '#1c1916';
-      lctx.font = 'bold 20px monospace';
-      lctx.fillText(title, 64, 185);
+      lctx.fillText(tag, 64, 96);
 
-      const lMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.24, 0.28, 0.75, 12),
+      const shade = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.20, 0.25, 0.56, 12),
         new THREE.MeshStandardMaterial({
           map: new THREE.CanvasTexture(lCanvas),
-          roughness: 0.8,
-          emissive: 0x1db954,
-          emissiveIntensity: 0.45
+          roughness: 0.78,
+          emissive: 0xffb84d,
+          emissiveIntensity: 0.38
         })
       );
-      lGroup.add(lMesh);
+      lGroup.add(shade);
 
-      // Bronze caps
-      [-0.4, 0.4].forEach(cy => {
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 12), darkCedarMat);
+      [-0.29, 0.29].forEach(cy => {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 12), brassMat);
         cap.position.y = cy;
         lGroup.add(cap);
       });
 
-      // Spotify Green Point Light
-      const spotLight = new THREE.PointLight(0x1db954, 1.8, 8, 1.4);
-      spotLight.position.set(0, 0, 0);
-      lGroup.add(spotLight);
-      this.candleLights.push(spotLight);
-
+      const warmLight = new THREE.PointLight(0xffbe6b, 1.3, 8.5, 1.4);
+      lGroup.add(warmLight);
+      this.candleLights.push(warmLight);
       return lGroup;
     };
-    spotifyGroup.add(createSpotifyLantern(-2.6, 2.5, '音', 'SOUND'));
-    spotifyGroup.add(createSpotifyLantern(2.6, 2.5, '律', 'BEAT'));
+    spotifyGroup.add(createLoungeLantern(-2.55, 2.48, 'SOUND'));
+    spotifyGroup.add(createLoungeLantern(2.55, 2.48, 'VINYL'));
 
-    // 2. Heavy Walnut Audio Credenza Console Table with Cathedral Grain + Cartoon Outlines
-    const credenza = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 2.2), walnutMat);
-    credenza.position.set(0, 1.35, 0);
-    credenza.castShadow = true;
-    credenza.receiveShadow = true;
-    this.addCartoonOutline(credenza, 0.022);
-    spotifyGroup.add(credenza);
+    // 2. Mid-Century Walnut Console Credenza with Integrated Open Record Storage Bays
+    const credenzaTop = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 1.55), walnutMat);
+    credenzaTop.position.set(0, 1.24, -0.35);
+    credenzaTop.castShadow = true;
+    credenzaTop.receiveShadow = true;
+    this.addCartoonOutline(credenzaTop, 0.02);
+    spotifyGroup.add(credenzaTop);
 
-    const cLegGeo = new THREE.BoxGeometry(0.18, 1.32, 0.18);
-    [[-2.0, -0.9], [2.0, -0.9], [-2.0, 0.9], [2.0, 0.9]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(cLegGeo, walnutMat);
-      leg.position.set(lx, 0.72, lz);
-      this.addCartoonOutline(leg, 0.016);
+    const credenzaShelf = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.08, 1.42), walnutMat);
+    credenzaShelf.position.set(0, 0.52, -0.35);
+    this.addCartoonOutline(credenzaShelf, 0.016);
+    spotifyGroup.add(credenzaShelf);
+
+    [-2.02, -0.68, 0.68, 2.02].forEach(dx => {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.68, 1.38), darkCedarMat);
+      panel.position.set(dx, 0.88, -0.35);
+      this.addCartoonOutline(panel, 0.014);
+      spotifyGroup.add(panel);
+
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.04, 0.26, 8), brassMat);
+      leg.position.set(dx, 0.38, 0.22);
       spotifyGroup.add(leg);
+      const bLeg = leg.clone();
+      bLeg.position.set(dx, 0.38, -0.92);
+      spotifyGroup.add(bLeg);
     });
 
-    // Plush Emerald Listening Floor Pouf Cushion at Front-Right
-    const pouf = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.22, 14), this.createToonMat({ color: 0x155e3c }));
-    pouf.position.set(2.05, 0.35, 1.85);
-    this.addCartoonOutline(pouf, 0.02);
-    spotifyGroup.add(pouf);
+    // Integrated Vinyl Record Collection tucked into Left Credenza Shelf Bay (`x = -1.75..-0.95`)
+    const createAlbumJacket = (title, subtitle, ox, oz, rotY, bgColor, accentColor) => {
+      const aCanvas = document.createElement('canvas');
+      aCanvas.width = 256;
+      aCanvas.height = 256;
+      const actx = aCanvas.getContext('2d');
+      actx.fillStyle = bgColor;
+      actx.fillRect(0, 0, 256, 256);
+      actx.strokeStyle = accentColor;
+      actx.lineWidth = 6;
+      actx.strokeRect(12, 12, 232, 232);
+      actx.fillStyle = accentColor;
+      actx.beginPath();
+      actx.arc(128, 110, 46, 0, Math.PI * 2);
+      actx.fill();
+      actx.fillStyle = '#ffffff';
+      actx.font = 'bold 22px serif';
+      actx.textAlign = 'center';
+      actx.fillText(title, 128, 192);
+      actx.font = '13px monospace';
+      actx.fillStyle = 'rgba(255,255,255,0.85)';
+      actx.fillText(subtitle, 128, 220);
 
-    // 3. HIGH-END AUDIOPHILE VINYL TURNTABLE (レコードプレーヤー)
+      const jacketMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.56, 0.025),
+        new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(aCanvas), roughness: 0.82 })
+      );
+      jacketMesh.position.set(ox, 0.84, oz);
+      jacketMesh.rotation.y = rotY;
+      jacketMesh.userData = { targetChapter: 'spotify', label: `Inspect Vinyl Record: ${title}` };
+      this.clickableObjects.push(jacketMesh);
+      return jacketMesh;
+    };
+    spotifyGroup.add(createAlbumJacket('LO-FI RAIN', 'CHILL CODING SESSIONS', -1.62, -0.04, -0.14, '#1e293b', '#38bdf8'));
+    spotifyGroup.add(createAlbumJacket('NIGHT CITY', 'SYNTHWAVE ARCHIVE', -1.36, 0.02, 0.04, '#3b0764', '#f43f5e'));
+    spotifyGroup.add(createAlbumJacket('CITY POP', 'MIDNIGHT ANALOG', -1.10, -0.02, 0.20, '#064e3b', '#10b981'));
+
+    // Colorful vinyl spine rows stored cleanly in Center Credenza Cubby
+    const spineColors = [0xc8102e, 0xd4af37, 0x1db954, 0x3b82f6, 0xe8d8c3, 0x961a14, 0xf59e0b, 0x0f766e, 0x7c3aed];
+    spineColors.forEach((sc, si) => {
+      const rec = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.56, 0.56), this.createToonMat({ color: sc }));
+      rec.position.set(-0.35 + si * 0.085, 0.84, -0.22);
+      spotifyGroup.add(rec);
+    });
+
+    // 3. AUDIOPHILE ANALOG VINYL TURNTABLE (Deck Left)
     const turntableGroup = new THREE.Group();
-    turntableGroup.position.set(-0.85, 1.44, 0);
+    turntableGroup.position.set(-1.05, 1.32, -0.35);
 
-    // Gloss piano-black lacquered chassis with bevel
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.12, 1.35), blackLacquerMat);
-    plinth.position.y = 0.06;
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.11, 1.24), obsidianMat);
+    plinth.position.y = 0.055;
     plinth.castShadow = true;
-    this.addCartoonOutline(plinth, 0.018);
+    this.addCartoonOutline(plinth, 0.016);
     turntableGroup.add(plinth);
 
-    // 4 Brass Vibration-Damping Feet
-    [[-0.72, -0.55], [0.72, -0.55], [-0.72, 0.55], [0.72, 0.55]].forEach(([fx, fz]) => {
-      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 12), brassMat);
+    [[-0.66, -0.50], [0.66, -0.50], [-0.66, 0.50], [0.66, 0.50]].forEach(([fx, fz]) => {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 0.05, 12), brassMat);
       foot.position.set(fx, 0, fz);
       turntableGroup.add(foot);
     });
 
-    // Heavy Spun-Brass Platter
-    const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.04, 32), brassMat);
-    platter.position.set(-0.18, 0.14, 0);
+    const platter = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.04, 32), brassMat);
+    platter.position.set(-0.18, 0.13, 0);
     turntableGroup.add(platter);
 
-    // Ultra-High Fidelity Anisotropic Vinyl Record (1024x1024 Micro-Grooves & Gold Trim)
     const vinylBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.52, 0.52, 0.015, 48),
-      new THREE.MeshStandardMaterial({ color: 0x080808, roughness: 0.22, metalness: 0.4 })
+      new THREE.CylinderGeometry(0.47, 0.47, 0.015, 48),
+      new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.22, metalness: 0.38 })
     );
     const vinylTop = new THREE.Mesh(
-      new THREE.CircleGeometry(0.518, 48),
+      new THREE.CircleGeometry(0.468, 48),
       new THREE.MeshStandardMaterial({
         map: vinylPBR.map,
         bumpMap: vinylPBR.bumpMap,
@@ -6379,364 +6937,234 @@ class SpatialWorld3D {
     vinylTop.rotation.x = -Math.PI / 2;
     vinylTop.position.y = 0.008;
     vinylBase.add(vinylTop);
-    vinylBase.position.set(-0.18, 0.165, 0);
+    vinylBase.position.set(-0.18, 0.156, 0);
     turntableGroup.add(vinylBase);
     this.spinningVinyl = vinylBase;
 
-    // Brass Center Spindle Pin
-    const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.06, 12), brassMat);
-    spindle.position.set(-0.18, 0.18, 0);
+    const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.055, 12), brassMat);
+    spindle.position.set(-0.18, 0.17, 0);
     turntableGroup.add(spindle);
 
-    // Articulated S-shaped Tonearm & Headshell Cartridge
-    const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 0.14, 16), brassMat);
-    armBase.position.set(0.52, 0.16, -0.42);
+    const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.13, 16), brassMat);
+    armBase.position.set(0.48, 0.15, -0.38);
     turntableGroup.add(armBase);
 
     const tonearmCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.52, 0.22, -0.42),
-      new THREE.Vector3(0.48, 0.22, -0.15),
-      new THREE.Vector3(0.32, 0.20, 0.05),
-      new THREE.Vector3(0.12, 0.18, 0.16)
+      new THREE.Vector3(0.48, 0.21, -0.38),
+      new THREE.Vector3(0.44, 0.21, -0.14),
+      new THREE.Vector3(0.28, 0.19, 0.05),
+      new THREE.Vector3(0.10, 0.17, 0.15)
     ]);
-    const tonearmMesh = new THREE.Mesh(new THREE.TubeGeometry(tonearmCurve, 18, 0.012, 8, false), brassMat);
-    turntableGroup.add(tonearmMesh);
+    turntableGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tonearmCurve, 18, 0.012, 8, false), brassMat));
 
-    // Cartridge & Stylus resting on vinyl outer groove
     const cartridge = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.08), goldMat);
-    cartridge.position.set(0.12, 0.175, 0.16);
+    cartridge.position.set(0.10, 0.165, 0.15);
     cartridge.rotation.y = 0.6;
     turntableGroup.add(cartridge);
 
-    // Counterweight at rear of tonearm
-    const counterweight = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12), blackLacquerMat);
-    counterweight.rotation.x = Math.PI / 2;
-    counterweight.position.set(0.56, 0.22, -0.52);
-    turntableGroup.add(counterweight);
-
-    // Power switch & 33/45 RPM speed toggle buttons
-    const speedBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 10), brassMat);
-    speedBtn.position.set(-0.65, 0.13, 0.52);
-    turntableGroup.add(speedBtn);
+    // Smoked glass open dust cover hinged cleanly at rear (front tilted upward above tonearm)
+    const dustCover = new THREE.Mesh(
+      new THREE.BoxGeometry(1.46, 0.02, 1.15),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.22, roughness: 0.08 })
+    );
+    dustCover.position.set(0, 0.40, -0.10);
+    dustCover.rotation.x = -0.52;
+    turntableGroup.add(dustCover);
 
     turntableGroup.userData = {
       targetChapter: 'spotify',
       targetProject: 'spotify_turntable',
       isTurntable: true,
-      label: 'Play Hi-Fi Vinyl // Spotify Pavilion (♫)'
+      label: 'Play Hi-Fi Vinyl (Spotify Listening Lounge)'
     };
     spotifyGroup.add(turntableGroup);
     this.clickableObjects.push(vinylBase, plinth);
 
-    // 4. GLOWING VACUUM TUBE AMPLIFIER (真空管アンプ)
+    // 4. MCINTOSH-INSPIRED OBSIDIAN & CHAMPAGNE TUBE PREAMP (Deck Right - replaces yellow box)
     const ampGroup = new THREE.Group();
-    ampGroup.position.set(1.15, 1.44, 0);
+    ampGroup.position.set(0.88, 1.32, -0.35);
 
-    const ampBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.26, 1.05), new THREE.MeshStandardMaterial({
-      color: 0x221e1a,
-      metalness: 0.8,
-      roughness: 0.25
-    }));
+    const ampBody = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.26, 1.02), obsidianMat);
     ampBody.position.y = 0.13;
     ampBody.castShadow = true;
+    this.addCartoonOutline(ampBody, 0.016);
     ampGroup.add(ampBody);
 
-    // Polished Brushed Faceplate
-    const faceplate = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.22), brassMat);
-    faceplate.position.set(0, 0.13, 0.53);
-    ampGroup.add(faceplate);
+    // Matte Dark Gunmetal Faceplate + Thin Brass Perimeter Frame
+    const bezelTop = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.025, 0.025), brassMat);
+    bezelTop.position.set(0, 0.24, 0.515);
+    ampGroup.add(bezelTop);
+    const bezelBot = bezelTop.clone();
+    bezelBot.position.y = 0.02;
+    ampGroup.add(bezelBot);
 
-    // Dual Analog Backlit VU Meters
     [-0.32, 0.32].forEach(vx => {
-      const vu = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.24, 0.14),
-        new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
-      );
-      vu.position.set(vx, 0.14, 0.535);
+      const vu = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.13), new THREE.MeshBasicMaterial({ color: 0xf4e4bc }));
+      vu.position.set(vx, 0.145, 0.516);
       ampGroup.add(vu);
 
-      const vuNeedle = new THREE.Mesh(new THREE.PlaneGeometry(0.015, 0.11), new THREE.MeshBasicMaterial({ color: 0x961a14 }));
-      vuNeedle.position.set(vx, 0.14, 0.538);
-      vuNeedle.rotation.z = -0.35 + (vx > 0 ? 0.7 : 0);
+      const vuNeedle = new THREE.Mesh(new THREE.PlaneGeometry(0.014, 0.10), new THREE.MeshBasicMaterial({ color: 0xb91c1c }));
+      vuNeedle.position.set(vx, 0.145, 0.519);
+      vuNeedle.rotation.z = vx < 0 ? -0.3 : 0.32;
       ampGroup.add(vuNeedle);
     });
 
-    // Heavy Knurled Volume & Tone Knobs
     [-0.45, 0, 0.45].forEach(kx => {
-      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 16), brassMat);
+      const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 16), brassMat);
       knob.rotation.x = Math.PI / 2;
-      knob.position.set(kx, 0.06, 0.54);
+      knob.position.set(kx, 0.06, 0.52);
       ampGroup.add(knob);
     });
 
-    // 4 Glowing Thermionic Vacuum Tubes (Thermatron Valves)
     [-0.42, -0.14, 0.14, 0.42].forEach((tx, ti) => {
-      const tubeSocket = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.05, 12), brassMat);
-      tubeSocket.position.set(tx, 0.28, -0.12);
+      const tubeSocket = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.045, 12), brassMat);
+      tubeSocket.position.set(tx, 0.28, -0.08);
       ampGroup.add(tubeSocket);
 
-      // Glass Envelope
       const glass = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.065, 0.28, 12),
-        new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          roughness: 0.1,
-          metalness: 0.1,
-          transparent: true,
-          opacity: 0.42
-        })
+        new THREE.CylinderGeometry(0.052, 0.062, 0.26, 12),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, transparent: true, opacity: 0.36 })
       );
-      glass.position.set(tx, 0.42, -0.12);
+      glass.position.set(tx, 0.42, -0.08);
       ampGroup.add(glass);
 
-      // Glowing Tungsten Filament Coil & Plate
-      const filamentMat = new THREE.MeshStandardMaterial({
-        color: 0xff5500,
-        emissive: 0xff6600,
-        emissiveIntensity: 1.8,
-        roughness: 0.2
-      });
-      const filament = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 8), filamentMat);
-      filament.position.set(tx, 0.42, -0.12);
+      const filament = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.016, 0.15, 8),
+        new THREE.MeshStandardMaterial({ color: 0xff6600, emissive: 0xff6b00, emissiveIntensity: 1.5, roughness: 0.25 })
+      );
+      filament.position.set(tx, 0.42, -0.08);
       ampGroup.add(filament);
-
-      const tubeHalo = this.createGlowHalo(0xff7711, 0.48, 0.55);
-      tubeHalo.position.set(tx, 0.42, -0.12);
-      ampGroup.add(tubeHalo);
       this.tubeFilaments.push({ mesh: filament, light: null, phase: ti * 1.5 });
     });
 
-    // Transformer Housing Cans at back of amplifier
-    [-0.35, 0.35].forEach(tx => {
-      const trans = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.35, 0.35), darkCedarMat);
-      trans.position.set(tx, 0.42, -0.32);
+    [-0.36, 0.36].forEach(tx => {
+      const trans = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.32, 0.34), obsidianMat);
+      trans.position.set(tx, 0.41, -0.32);
+      this.addCartoonOutline(trans, 0.014);
       ampGroup.add(trans);
     });
-
     spotifyGroup.add(ampGroup);
 
-    // 5. PAIR OF WALNUT AUDIOPHILE STUDIO MONITORS (スピーカー)
-    [-2.6, 2.6].forEach((sx, si) => {
+    // 5. FLOOR-STANDING WALNUT STUDIO TOWER MONITORS (angled subtly inward toward listener)
+    [-2.75, 2.75].forEach((sx, si) => {
       const speakerGroup = new THREE.Group();
-      speakerGroup.position.set(sx, 1.44, 0);
+      speakerGroup.position.set(sx, 0.25, -0.20);
+      speakerGroup.rotation.y = si === 0 ? 0.22 : -0.22;
 
-      const isoPad = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.68), brassMat);
-      isoPad.position.y = 0.03;
-      speakerGroup.add(isoPad);
+      const plinthPad = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.07, 0.72), obsidianMat);
+      plinthPad.position.y = 0.035;
+      this.addCartoonOutline(plinthPad, 0.015);
+      speakerGroup.add(plinthPad);
 
-      const cabinet = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.15, 0.65), walnutMat);
-      cabinet.position.y = 0.62;
+      const cabinet = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.92, 0.62), walnutMat);
+      cabinet.position.y = 1.03;
       cabinet.castShadow = true;
-      this.addCartoonOutline(cabinet, 0.02);
+      this.addCartoonOutline(cabinet, 0.022);
       speakerGroup.add(cabinet);
 
-      // Acoustic Fabric Front Baffle
-      const baffle = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 1.08), speakerGrillMat);
-      baffle.position.set(0, 0.62, 0.326);
+      const baffle = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.78), speakerGrillMat);
+      baffle.position.set(0, 1.03, 0.314);
       speakerGroup.add(baffle);
 
-      // Silk Dome Tweeter
-      const tweeter = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), brassMat);
+      const tweeter = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), brassMat);
       tweeter.scale.set(1, 1, 0.5);
-      tweeter.position.set(0, 0.96, 0.33);
+      tweeter.position.set(0, 1.62, 0.32);
       speakerGroup.add(tweeter);
 
-      // Bass Woofer Cone with Copper Dustcap (Pumps with music beat)
-      const wooferFrame = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.02, 6, 18), darkCedarMat);
-      wooferFrame.position.set(0, 0.50, 0.33);
+      const wooferFrame = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.022, 6, 18), brassMat);
+      wooferFrame.position.set(0, 1.06, 0.32);
       speakerGroup.add(wooferFrame);
 
-      const wooferCone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.08, 16), speakerConeMat);
+      const wooferCone = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.08, 16), speakerConeMat);
       wooferCone.rotation.x = Math.PI / 2;
-      wooferCone.position.set(0, 0.50, 0.31);
+      wooferCone.position.set(0, 1.06, 0.30);
       speakerGroup.add(wooferCone);
 
-      const dustCap = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), brassMat);
-      dustCap.position.set(0, 0.50, 0.34);
+      const dustCap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), copperMat);
+      dustCap.position.set(0, 1.06, 0.33);
       speakerGroup.add(dustCap);
 
       this.pulsingWoofers.push({ cone: wooferCone, cap: dustCap, side: si });
 
-      // Bass Reflex Port
-      const port = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 12), blackLacquerMat);
-      port.rotation.x = Math.PI / 2;
-      port.position.set(0, 0.22, 0.33);
-      speakerGroup.add(port);
+      const subWooferFrame = wooferFrame.clone();
+      subWooferFrame.position.set(0, 0.52, 0.32);
+      speakerGroup.add(subWooferFrame);
+      const subPort = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 12), obsidianMat);
+      subPort.rotation.x = Math.PI / 2;
+      subPort.position.set(0, 0.28, 0.32);
+      speakerGroup.add(subPort);
 
       spotifyGroup.add(speakerGroup);
     });
 
-    // 6. ANIMATED 3D SPOTIFY EQUALIZER BARS (14 Columns in Sound Arc)
-    const eqGroup = new THREE.Group();
-    eqGroup.position.set(0, 1.44, -1.35);
+    // Clear legacy floating holographic wireframe ring
+    this.holographicVinyl = null;
 
-    const eqCount = 14;
-    for (let i = 0; i < eqCount; i++) {
-      const x = -1.95 + (i * 0.3);
-      const barGeo = new THREE.CylinderGeometry(0.04, 0.045, 1.0, 8);
-      const barMesh = new THREE.Mesh(barGeo, spotifyGreenMat);
-      barMesh.position.set(x, 0.5, 0);
-      barMesh.castShadow = true;
-      eqGroup.add(barMesh);
-
-      const topGlow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: 0x1ed760 }));
-      topGlow.position.set(x, 1.0, 0);
-      eqGroup.add(topGlow);
-
-      this.spotifyEqualizerBars.push({
-        mesh: barMesh,
-        cap: topGlow,
-        x,
-        baseScale: 0.3 + (i % 4) * 0.18,
-        phase: i * 0.55,
-        freqMult: 3.5 + (i % 5) * 1.2
-      });
-    }
-    spotifyGroup.add(eqGroup);
-
-    // 7. FLOATING HOLOGRAPHIC SPOTIFY CREST DISC (空中浮遊ホログラム)
-    const holoCanvas = document.createElement('canvas');
-    holoCanvas.width = 256;
-    holoCanvas.height = 256;
-    const hctx = holoCanvas.getContext('2d');
-    hctx.clearRect(0, 0, 256, 256);
-
-    // Emerald circle with translucent glow
-    hctx.fillStyle = 'rgba(29, 185, 84, 0.88)';
-    hctx.beginPath();
-    hctx.arc(128, 128, 118, 0, Math.PI * 2);
-    hctx.fill();
-
-    // 3 Curved Soundwave Arcs (Official Spotify Iconography)
-    hctx.strokeStyle = '#000000';
-    hctx.lineCap = 'round';
-
-    hctx.lineWidth = 18;
-    hctx.beginPath();
-    hctx.arc(128, 175, 100, Math.PI * 1.22, Math.PI * 1.78);
-    hctx.stroke();
-
-    hctx.lineWidth = 15;
-    hctx.beginPath();
-    hctx.arc(128, 170, 75, Math.PI * 1.23, Math.PI * 1.77);
-    hctx.stroke();
-
-    hctx.lineWidth = 12;
-    hctx.beginPath();
-    hctx.arc(128, 165, 50, Math.PI * 1.25, Math.PI * 1.75);
-    hctx.stroke();
-
-    const holoTex = new THREE.CanvasTexture(holoCanvas);
-    const holoDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.75, 32),
-      new THREE.MeshStandardMaterial({
-        map: holoTex,
-        transparent: true,
-        opacity: 0.92,
-        side: THREE.DoubleSide,
-        emissive: 0x1db954,
-        emissiveIntensity: 0.8
-      })
-    );
-    holoDisc.position.set(0, 3.8, 0);
-    spotifyGroup.add(holoDisc);
-    this.holographicVinyl = holoDisc;
-
-    // Glowing Orbiting Golden Ring around Hologram
-    const holoRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.85, 0.92, 32),
-      new THREE.MeshBasicMaterial({ color: 0x1ed760, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
-    );
-    holoRing.position.set(0, 3.8, 0);
-    spotifyGroup.add(holoRing);
-
-    // 8. WOODEN VINYL STORAGE CRATE & DISPLAY SLEEVES
-    const crateGroup = new THREE.Group();
-    crateGroup.position.set(-2.4, 0.22, 1.8);
-    crateGroup.rotation.y = 0.35;
-
-    const crateBox = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 0.85), darkCedarMat);
-    crateBox.position.y = 0.225;
-    crateGroup.add(crateBox);
-
-    // 3 Curated Album Art Jackets with Procedural Sumi-e Textures
-    const createAlbumJacket = (title, subtitle, ox, oz, rotY, bgColor, accentColor) => {
-      const aCanvas = document.createElement('canvas');
-      aCanvas.width = 256;
-      aCanvas.height = 256;
-      const actx = aCanvas.getContext('2d');
-      actx.fillStyle = bgColor;
-      actx.fillRect(0, 0, 256, 256);
-
-      // Artwork elements
-      actx.strokeStyle = accentColor;
-      actx.lineWidth = 4;
-      actx.strokeRect(12, 12, 232, 232);
-
-      actx.fillStyle = accentColor;
-      actx.beginPath();
-      actx.arc(128, 110, 48, 0, Math.PI * 2);
-      actx.fill();
-
-      actx.fillStyle = '#ffffff';
-      actx.font = 'bold 20px serif';
-      actx.textAlign = 'center';
-      actx.fillText(title, 128, 195);
-      actx.font = '12px monospace';
-      actx.fillStyle = 'rgba(255,255,255,0.85)';
-      actx.fillText(subtitle, 128, 220);
-
-      const jacketMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.68, 0.68, 0.02),
-        new THREE.MeshStandardMaterial({
-          map: new THREE.CanvasTexture(aCanvas),
-          roughness: 0.85
-        })
-      );
-      jacketMesh.position.set(ox, 0.48, oz);
-      jacketMesh.rotation.y = rotY;
-      jacketMesh.castShadow = true;
-      jacketMesh.userData = { targetChapter: 'spotify', label: `Inspect Album: ${title}` };
-      this.clickableObjects.push(jacketMesh);
-      return jacketMesh;
-    };
-
-    crateGroup.add(createAlbumJacket('LO-FI RAIN', 'CHILL CODING // 穏やかな雨', -0.22, 0.05, -0.15, '#1e293b', '#38bdf8'));
-    crateGroup.add(createAlbumJacket('CYBERPUNK', 'NIGHT CITY OST // 電脳都市', 0.05, 0.12, 0.05, '#3b0764', '#f43f5e'));
-    crateGroup.add(createAlbumJacket('CITY POP', 'MIDNIGHT TOKYO // 都会の夜', 0.28, 0.18, 0.25, '#064e3b', '#10b981'));
-
-    spotifyGroup.add(crateGroup);
-
-    // 9. AUTHENTIC JAPANESE RIN BRONZE SINGING BOWL (鈴)
+    // 6. BRONZE SINGING BOWL ON DARK SILK CUSHION (Right End of Credenza)
     const rinGroup = new THREE.Group();
-    rinGroup.position.set(1.9, 1.44, 0.7);
-
-    const silkCushion = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0x5b21b6, roughness: 0.8 }));
-    silkCushion.position.y = 0.04;
+    rinGroup.position.set(1.88, 1.32, 0.02);
+    const silkCushion = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.21, 0.075, 12), this.createToonMat({ color: 0x1e293b }));
+    silkCushion.position.y = 0.038;
     rinGroup.add(silkCushion);
 
-    const singingBowl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), brassMat);
-    singingBowl.position.y = 0.08;
+    const singingBowl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), brassMat);
+    singingBowl.position.y = 0.075;
     singingBowl.rotation.x = Math.PI;
     rinGroup.add(singingBowl);
 
-    const mallet = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.28, 8), darkCedarMat);
+    const mallet = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.26, 8), darkCedarMat);
     mallet.rotation.z = Math.PI / 3;
-    mallet.position.set(0.12, 0.12, 0);
+    mallet.position.set(0.11, 0.11, 0);
     rinGroup.add(mallet);
 
-    rinGroup.userData = { isSingingBowl: true, label: 'Strike Zen Singing Bowl // 鈴 (528 Hz)' };
+    rinGroup.userData = { isSingingBowl: true, label: 'Strike Singing Bowl (528 Hz)' };
     spotifyGroup.add(rinGroup);
     this.clickableObjects.push(singingBowl);
 
-    // 10. FLOATING 3D MUSICAL NOTE PARTICLES (`♪`, `♫`, `♩`)
-    const noteChars = ['♪', '♫', '♩', '♬', '♪', '♫'];
+    // 7. COZY MID-CENTURY BOUCLE & OAK LISTENING CHAIR + SIDE TABLE (Front Right on Rug)
+    const loungeGroup = new THREE.Group();
+    loungeGroup.position.set(1.95, 0.26, 1.75);
+    loungeGroup.rotation.y = -0.42;
+
+    const creamFabricMat = this.createToonMat({ color: 0xf4ede0 });
+    const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.18, 0.82), creamFabricMat);
+    seatCushion.position.y = 0.36;
+    this.addCartoonOutline(seatCushion, 0.018);
+    loungeGroup.add(seatCushion);
+
+    const backCushion = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.62, 0.18), creamFabricMat);
+    backCushion.position.set(0, 0.68, 0.34);
+    backCushion.rotation.x = -0.18;
+    this.addCartoonOutline(backCushion, 0.018);
+    loungeGroup.add(backCushion);
+
+    [[-0.38, -0.34], [0.38, -0.34], [-0.38, 0.34], [0.38, 0.34]].forEach(([cx, cz]) => {
+      const cLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.30, 8), darkCedarMat);
+      cLeg.position.set(cx, 0.15, cz);
+      loungeGroup.add(cLeg);
+    });
+
+    // Side espresso pedestal table beside chair
+    const sTableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 16), walnutMat);
+    sTableTop.position.set(-0.68, 0.48, 0.05);
+    this.addCartoonOutline(sTableTop, 0.014);
+    loungeGroup.add(sTableTop);
+    const sTableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.46, 8), brassMat);
+    sTableLeg.position.set(-0.68, 0.23, 0.05);
+    loungeGroup.add(sTableLeg);
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.09, 10), this.createToonMat({ color: 0xc8102e }));
+    mug.position.set(-0.68, 0.545, 0.05);
+    loungeGroup.add(mug);
+    spotifyGroup.add(loungeGroup);
+
+    // 8. SUBTLE FLOATING MUSICAL NOTES (Antique Gold & Spotify Sage)
+    const noteChars = ['♪', '♫', '♩', '♪', '♫'];
     noteChars.forEach((note, ni) => {
       const nCanvas = document.createElement('canvas');
       nCanvas.width = 64;
       nCanvas.height = 64;
       const nctx = nCanvas.getContext('2d');
-      nctx.font = 'bold 44px serif';
+      nctx.font = 'bold 42px serif';
       nctx.fillStyle = ni % 2 === 0 ? '#1db954' : '#d4af37';
       nctx.textAlign = 'center';
       nctx.textBaseline = 'middle';
@@ -6745,26 +7173,189 @@ class SpatialWorld3D {
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
         map: new THREE.CanvasTexture(nCanvas),
         transparent: true,
-        opacity: 0.85
+        opacity: 0.72
       }));
-      sprite.scale.set(0.45, 0.45, 1);
+      sprite.scale.set(0.38, 0.38, 1);
       sprite.position.set(
-        (Math.random() - 0.5) * 3.2,
-        2.2 + Math.random() * 1.8,
-        (Math.random() - 0.5) * 2.0
+        -1.6 + ni * 0.8,
+        2.3 + (ni % 2) * 0.55,
+        -0.4 + (ni % 3 - 1) * 0.45
       );
       spotifyGroup.add(sprite);
-      this.floatingMusicNotes.push({ sprite, baseY: sprite.position.y, phase: ni * 1.1, speed: 0.4 + ni * 0.1 });
+      this.floatingMusicNotes.push({ sprite, baseY: sprite.position.y, phase: ni * 1.1, speed: 0.35 + ni * 0.08 });
     });
 
     [[-3.0, -2.5], [3.0, -2.5], [-3.0, 2.5], [3.0, 2.5]].forEach(([px, pz]) => {
       this.addCircleCollider(-42 + px, -29 + pz, 0.26, 0.2, 4.8);
     });
     this.addBoxCollider(-42, -31.48, 2.95, 0.22, 0.2, 4.2);
-    this.addBoxCollider(-42, -29, 3.05, 1.15, 0.2, 2.6);
-    this.addBoxCollider(-44.4, -27.2, 0.65, 0.48, 0.2, 1.2);
+    this.addBoxCollider(-42, -29.35, 3.15, 0.85, 0.2, 2.5);
+    this.addCircleCollider(-40.05, -27.25, 0.65, 0.2, 1.4);
 
     this.scene.add(spotifyGroup);
+
+    this.updateSpotifyDisplay(window.__latestSpotifyDisplay || {
+      isLive: false,
+      statusLabel: 'HI-FI LOUNGE // STUDIO',
+      title: 'Paranoid Android',
+      artist: 'Radiohead',
+      album: 'OK Computer',
+      timeAgo: 'Syncing feed...',
+      cover: null,
+      progressMs: 0,
+      durationMs: 0
+    });
+  }
+
+  updateSpotifyDisplay(info) {
+    const board = this.spotifyDisplayBoard;
+    if (!board || !info) return;
+
+    board.liveInfo = info;
+    const title = info.title || 'Unknown Track';
+    const artist = info.artist || 'Spotify Studio';
+    const isLive = Boolean(info.isLive);
+    const ratio = isLive && info.durationMs > 0
+      ? Math.max(0.05, Math.min(1, info.progressMs / info.durationMs))
+      : 0;
+
+    if (board.mesh && board.mesh.userData) {
+      board.mesh.userData.label = isLive
+        ? `Currently Playing: ${title} — ${artist}`
+        : `Last Played: ${title} — ${artist}`;
+    }
+
+    if (info.cover && info.cover !== board.coverUrl) {
+      board.coverUrl = info.cover;
+      board.coverImg = null;
+      board.coverFailed = false;
+      const requestedUrl = info.cover;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (board.coverUrl === requestedUrl) {
+          board.coverImg = img;
+          board.lastKey = null;
+          this.updateSpotifyDisplay(board.liveInfo);
+        }
+      };
+      img.onerror = () => {
+        if (board.coverUrl === requestedUrl) {
+          board.coverFailed = true;
+        }
+      };
+      img.src = requestedUrl;
+    }
+
+    const renderKey = `${isLive}|${title}|${artist}|${info.timeAgo || ''}|${info.cover || ''}|${Boolean(board.coverImg)}|${Math.round(ratio * 48)}`;
+    if (board.lastKey === renderKey) return;
+    board.lastKey = renderKey;
+
+    const { ctx, texture } = board;
+    const fitText = (text, maxW) => {
+      let s = String(text || '');
+      if (ctx.measureText(s).width <= maxW) return s;
+      while (s.length > 3 && ctx.measureText(s + '...').width > maxW) {
+        s = s.slice(0, -1);
+      }
+      return s + '...';
+    };
+    const fmtMs = (ms) => {
+      const sec = Math.max(0, Math.floor((ms || 0) / 1000));
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    };
+
+    ctx.fillStyle = '#151413';
+    ctx.fillRect(0, 0, 512, 300);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 496, 284);
+
+    // Peeking vinyl LP disc behind album cover art
+    ctx.fillStyle = '#0c0c0d';
+    ctx.beginPath();
+    ctx.arc(166, 124, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(166, 124, 44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = isLive ? '#1db954' : '#d4af37';
+    ctx.beginPath();
+    ctx.arc(166, 124, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#151413';
+    ctx.beginPath();
+    ctx.arc(166, 124, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Album cover box (live cover art if decoded, crisp geometric sleeve fallback otherwise)
+    ctx.save();
+    ctx.fillStyle = '#25211e';
+    ctx.fillRect(28, 42, 152, 152);
+    if (board.coverImg) {
+      ctx.drawImage(board.coverImg, 28, 42, 152, 152);
+    } else {
+      ctx.fillStyle = isLive ? '#14532d' : '#7f1d1d';
+      ctx.fillRect(28, 42, 152, 152);
+      ctx.fillStyle = '#fbf6ea';
+      ctx.font = 'bold 18px "Georgia", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isLive ? 'LIVE' : 'LAST', 104, 110);
+      ctx.fillText('SPIN', 104, 136);
+    }
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(28, 42, 152, 152);
+    ctx.restore();
+
+    // Status Header Pill
+    ctx.textAlign = 'left';
+    ctx.fillStyle = isLive ? '#1db954' : '#e5b869';
+    ctx.beginPath();
+    ctx.arc(236, 60, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.font = 'bold 14px monospace';
+    const headerText = isLive
+      ? 'CURRENTLY PLAYING // LIVE'
+      : `LAST PLAYED // ${(info.timeAgo || 'RECENT').toUpperCase()}`;
+    ctx.fillText(fitText(headerText, 240), 250, 65);
+
+    // Track Title & Artist
+    ctx.fillStyle = '#fbf6ea';
+    ctx.font = 'bold 26px "Georgia", serif';
+    ctx.fillText(fitText(title, 250), 232, 114);
+
+    ctx.fillStyle = '#b8ad9d';
+    ctx.font = '19px sans-serif';
+    ctx.fillText(fitText(artist, 250), 232, 148);
+
+    if (info.album) {
+      ctx.fillStyle = '#7e7366';
+      ctx.font = '14px monospace';
+      ctx.fillText(fitText(info.album, 250), 232, 174);
+    }
+
+    // Progress Bar & Timestamp Footer
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(232, 196, 244, 7);
+    ctx.fillStyle = isLive ? '#1db954' : '#d4af37';
+    ctx.fillRect(232, 196, isLive ? Math.round(244 * ratio) : 244 * 0.25, 7);
+
+    ctx.fillStyle = '#8b8072';
+    ctx.font = 'bold 14px monospace';
+    const footRight = isLive && info.durationMs > 0
+      ? `${fmtMs(info.progressMs)} / ${fmtMs(info.durationMs)}`
+      : (info.timeAgo || 'ANALOG TUBE STAGE').toUpperCase();
+    ctx.fillText('33 1/3 RPM  •  HI-FI TUBE STAGE', 28, 260);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = isLive ? '#1db954' : '#c9b896';
+    ctx.fillText(footRight, 480, 260);
+    ctx.textAlign = 'left';
+
+    texture.needsUpdate = true;
   }
 
   /* ============================================
@@ -7056,7 +7647,7 @@ class SpatialWorld3D {
     mctx.fillStyle = '#00f0ff';
     mctx.font = '900 22px monospace';
     mctx.textAlign = 'center';
-    mctx.fillText('⚡ ASCENDANT 1 ⚡', 128, 30);
+    mctx.fillText('ASCENDANT 1', 128, 30);
     mctx.font = '11px monospace';
     mctx.fillStyle = '#ff007f';
     mctx.fillText('VALORANT CLUTCH DOJO', 128, 50);
@@ -7577,7 +8168,7 @@ class SpatialWorld3D {
       ctx.fillText('> STATUS: ACTIVE 60FPS', 12, 58);
       ctx.fillText('> AST NODES: 1,420 OK', 12, 82);
       ctx.fillText('> LATENCY: 12ms // PUNE', 12, 106);
-      ctx.fillText('> PRESS DIAGNOSTIC ⚡', 12, 150);
+      ctx.fillText('> PRESS DIAGNOSTIC', 12, 150);
 
       const screenTexture = new THREE.CanvasTexture(screenCanvas);
       const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.74), new THREE.MeshBasicMaterial({ map: screenTexture }));
@@ -8154,35 +8745,56 @@ class SpatialWorld3D {
     const roofSlateMat = this.createToonMat({ color: 0xffffff, map: this.getJapaneseRoofTileTexture().map });
     const stoneMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonStoneTexture('mossy') });
     const brassMat = this.createToonMat({ color: 0xd4af37 });
+    const ropeMat = this.createToonMat({ color: 0xc4a36e });
 
-    // 1. Batched Wooden Pier Planks + Harbor Stringers + Granite Threshold (InstancedMesh saves 31 draw calls!)
+    // 1. Harbor Entry Pier Planks (z: 0 to -7.2 -> world -78 to -85.2) + Waterfront Terrace (z: -7.2 to -14.6)
     const pierThreshold = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.24, 0.9), stoneMat);
     pierThreshold.position.set(0, 0.36, 0.65);
     this.addCartoonOutline(pierThreshold, 0.02);
     dockGroup.add(pierThreshold);
 
     [-1.45, 1.45].forEach(sx => {
-      const stringer = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 14.4), darkWoodMat);
-      stringer.position.set(sx, 0.48, -6.8);
+      const stringer = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 7.6), darkWoodMat);
+      stringer.position.set(sx, 0.48, -3.5);
       dockGroup.add(stringer);
     });
 
-    const plankCount = 32;
-    const plankInst = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 0.09, 0.4), woodPlankMat, plankCount);
-    plankInst.castShadow = true;
-    plankInst.receiveShadow = true;
-    plankInst.frustumCulled = false;
+    const pierPlankCount = 16;
+    const pierPlanks = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 0.09, 0.42), woodPlankMat, pierPlankCount);
+    pierPlanks.castShadow = true;
+    pierPlanks.receiveShadow = true;
+    pierPlanks.frustumCulled = false;
     const pDummy = new THREE.Object3D();
-    for (let i = 0; i < plankCount; i++) {
-      pDummy.position.set(0, 0.6, -(i * 0.45));
+    for (let i = 0; i < pierPlankCount; i++) {
+      pDummy.position.set(0, 0.6, -(i * 0.46));
       pDummy.updateMatrix();
-      plankInst.setMatrixAt(i, pDummy.matrix);
+      pierPlanks.setMatrixAt(i, pDummy.matrix);
     }
-    plankInst.instanceMatrix.needsUpdate = true;
-    dockGroup.add(plankInst);
-    this.addInstancedOutline(plankInst, dockGroup, 0.018);
+    pierPlanks.instanceMatrix.needsUpdate = true;
+    dockGroup.add(pierPlanks);
+    this.addInstancedOutline(pierPlanks, dockGroup, 0.018);
 
-    // Harbor Dispatch Archway Framing Pier Entry (tall & wide so sightlines remain 100% open)
+    // Wide Cedar Waterfront Dispatch Terrace (7.6m x 7.4m at z_local = -7.2..-14.6, world = -85.2..-92.6)
+    const terraceSub = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.16, 7.5), darkWoodMat);
+    terraceSub.position.set(0, 0.50, -10.9);
+    this.addCartoonOutline(terraceSub, 0.022);
+    dockGroup.add(terraceSub);
+
+    const terracePlankCount = 16;
+    const terracePlanks = new THREE.InstancedMesh(new THREE.BoxGeometry(7.55, 0.08, 0.43), woodPlankMat, terracePlankCount);
+    terracePlanks.castShadow = true;
+    terracePlanks.receiveShadow = true;
+    terracePlanks.frustumCulled = false;
+    for (let i = 0; i < terracePlankCount; i++) {
+      pDummy.position.set(0, 0.605, -7.45 - i * 0.46);
+      pDummy.updateMatrix();
+      terracePlanks.setMatrixAt(i, pDummy.matrix);
+    }
+    terracePlanks.instanceMatrix.needsUpdate = true;
+    dockGroup.add(terracePlanks);
+    this.addInstancedOutline(terracePlanks, dockGroup, 0.016);
+
+    // Harbor Entry Archway Framing Pier Entrance (clean English plaque)
     const archGroup = new THREE.Group();
     archGroup.position.set(0, 0, -0.3);
     [-1.85, 1.85].forEach(ax => {
@@ -8210,82 +8822,108 @@ class SpatialWorld3D {
     hctx.lineWidth = 4;
     hctx.strokeRect(4, 4, 248, 56);
     hctx.fillStyle = '#faf4e6';
-    hctx.font = 'bold 24px serif';
+    hctx.font = 'bold 21px monospace';
     hctx.textAlign = 'center';
     hctx.textBaseline = 'middle';
-    hctx.fillText('港 // DISPATCH PIER', 128, 32);
-    const archSign = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.42, 0.08), this.createToonMat({ map: new THREE.CanvasTexture(hCanvas) }));
+    hctx.fillText('CONNECT // HARBOR', 128, 32);
+    const archSign = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.42, 0.08), this.createToonMat({ map: new THREE.CanvasTexture(hCanvas) }));
     archSign.position.set(0, 3.4, 0.06);
     this.addCartoonOutline(archSign, 0.016);
     archGroup.add(archSign);
-
-    const pLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.44, 10), new THREE.MeshBasicMaterial({ color: 0xffd275 }));
-    pLantern.position.set(-1.55, 3.25, 0.15);
-    this.addCartoonOutline(pLantern, 0.016);
-    archGroup.add(pLantern);
-    const pLanternHalo = this.createGlowHalo(0xffaa33, 0.95, 0.45);
-    pLanternHalo.position.set(-1.55, 3.25, 0.15);
-    archGroup.add(pLanternHalo);
     dockGroup.add(archGroup);
 
-    // 2. Pier Piles with Coiled Hemp Ropes, Port-Side Guard Ropes & Brass Mooring Cleats
-    const pileGeo = new THREE.CylinderGeometry(0.13, 0.14, 1.55, 8);
-    const ropeMat = this.createToonMat({ color: 0xc4a36e });
-    const pileCoords = [
-      [-1.65, -1.2], [1.65, -1.2],
-      [-1.65, -4.5], [1.65, -4.5],
-      [-1.65, -8.0], [1.65, -8.0],
-      [-1.65, -11.5], [1.65, -11.5],
-      [-1.65, -13.8], [1.65, -13.8]
+    // 2. Pier Pylons, Railing Posts & Waterfront Balustrade
+    const pileGeo = new THREE.CylinderGeometry(0.11, 0.12, 1.55, 8);
+    const pierPiles = [
+      [-1.72, -1.2], [1.72, -1.2],
+      [-1.72, -4.2], [1.72, -4.2],
+      [-1.72, -7.2], [1.72, -7.2],
+      [-3.72, -7.2], [3.72, -7.2],
+      [-3.72, -10.9], [3.72, -10.9],
+      [-3.72, -14.45], [3.72, -14.45],
+      [-1.35, -14.45], [1.35, -14.45]
     ];
-    pileCoords.forEach(([x, z]) => {
+    pierPiles.forEach(([x, z]) => {
       const pile = new THREE.Mesh(pileGeo, darkWoodMat);
-      pile.position.set(x, 0.48, z);
-      this.addCartoonOutline(pile, 0.018);
+      pile.position.set(x, 0.52, z);
+      this.addCartoonOutline(pile, 0.016);
       dockGroup.add(pile);
 
-      const ropeRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.036, 6, 16), ropeMat);
-      ropeRing.rotation.x = Math.PI / 2;
-      ropeRing.position.set(x, 0.72, z);
-      dockGroup.add(ropeRing);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 8), brassMat);
+      cap.position.set(x, 1.31, z);
+      dockGroup.add(cap);
     });
 
-    // Sagging Port-side hemp guardrail ropes connecting left piles cleanly
-    [-1.2, -4.5, -8.0, -11.5].forEach((pz, idx) => {
-      const nextZ = idx < 2 ? pz - 3.5 : (idx === 2 ? -11.5 : -13.8);
-      const midZ = (pz + nextZ) / 2;
-      const gCurve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(-1.65, 1.15, pz),
-        new THREE.Vector3(-1.65, 0.96, midZ),
-        new THREE.Vector3(-1.65, 1.15, nextZ)
-      );
-      const gRope = new THREE.Mesh(new THREE.TubeGeometry(gCurve, 10, 0.025, 6, false), ropeMat);
-      dockGroup.add(gRope);
+    // Clean cedar horizontal guardrails along pier & terrace perimeter (keeping center ocean overlook clear)
+    const addRailSegment = (x1, z1, x2, z2, y = 1.12) => {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, len), woodPlankMat);
+      rail.position.set((x1 + x2) * 0.5, y, (z1 + z2) * 0.5);
+      rail.rotation.y = Math.atan2(dx, dz);
+      this.addCartoonOutline(rail, 0.012);
+      dockGroup.add(rail);
+    };
+    addRailSegment(-1.72, -1.2, -1.72, -7.2);
+    addRailSegment(1.72, -1.2, 1.72, -7.2);
+    addRailSegment(-1.72, -7.2, -3.72, -7.2);
+    addRailSegment(1.72, -7.2, 3.72, -7.2);
+    addRailSegment(-3.72, -7.2, -3.72, -14.45);
+    addRailSegment(3.72, -7.2, 3.72, -14.45);
+    addRailSegment(-3.72, -14.45, 3.72, -14.45);
+
+    // Subtle pier/terrace edge colliders so players stay safely inside cedar boardwalk
+    this.addBoxCollider(-1.82, -82.2, 0.14, 3.2, 0, 2.0);
+    this.addBoxCollider(1.82, -82.2, 0.14, 3.2, 0, 2.0);
+    this.addBoxCollider(-3.82, -88.9, 0.14, 3.8, 0, 2.0);
+    this.addBoxCollider(3.82, -88.9, 0.14, 3.8, 0, 2.0);
+    this.addBoxCollider(0, -92.55, 3.9, 0.16, 0, 2.0);
+
+    // Warm Maritime Corner Lanterns at North Overlook Corners
+    [-1.35, 1.35].forEach((lx, idx) => {
+      const mLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.34, 8), new THREE.MeshBasicMaterial({ color: 0xffd67a }));
+      mLantern.position.set(lx, 1.52, -14.45);
+      this.addCartoonOutline(mLantern, 0.015);
+      dockGroup.add(mLantern);
+
+      if (idx === 0) {
+        const dockLanternLight = new THREE.PointLight(0xffa834, 1.6, 14, 1.4);
+        dockLanternLight.position.set(0, 2.1, -13.5);
+        dockGroup.add(dockLanternLight);
+        this.candleLights.push(dockLanternLight);
+      }
     });
 
-    const cleat = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.08), brassMat);
-    cleat.position.set(1.35, 0.68, -5.5);
-    dockGroup.add(cleat);
-
-    // Brass Maritime Lantern on End Post
-    const lanternPost = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 1.5, 8), darkWoodMat);
-    lanternPost.position.set(1.65, 1.25, -13.8);
-    this.addCartoonOutline(lanternPost, 0.016);
-    dockGroup.add(lanternPost);
-
-    const mLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.38, 8), brassMat);
-    mLantern.position.set(1.65, 1.92, -13.5);
-    this.addCartoonOutline(mLantern, 0.016);
-    dockGroup.add(mLantern);
-
-    const mHalo = this.createGlowHalo(0xffaa33, 1.25, 0.5);
-    mHalo.position.set(1.65, 1.92, -13.5);
-    dockGroup.add(mHalo);
-
-    const dockLanternLight = new THREE.PointLight(0xffa834, 1.8, 12, 1.4);
-    dockLanternLight.position.set(1.65, 1.85, -13.5);
-    dockGroup.add(dockLanternLight);
-    this.candleLights.push(dockLanternLight);
+    // Center North Rail Compass Crest Plaque: "CONNECT ME" (clean, unobstructed Mt. Fuji view above)
+    const crestCanvas = document.createElement('canvas');
+    crestCanvas.width = 512;
+    crestCanvas.height = 128;
+    const cctx = crestCanvas.getContext('2d');
+    cctx.fillStyle = '#fbf6eb';
+    cctx.fillRect(0, 0, 512, 128);
+    cctx.strokeStyle = '#1f1b17';
+    cctx.lineWidth = 6;
+    cctx.strokeRect(8, 8, 496, 112);
+    cctx.fillStyle = '#b91c1c';
+    cctx.fillRect(24, 24, 10, 80);
+    cctx.fillStyle = '#1a1614';
+    cctx.font = 'bold 42px "Georgia", serif';
+    cctx.textAlign = 'center';
+    cctx.fillText('CONNECT ME', 266, 62);
+    cctx.fillStyle = '#6b6157';
+    cctx.font = 'bold 18px monospace';
+    cctx.fillText('HARBOR DISPATCH HUB // SELECT A KIOSK', 266, 96);
+    const crestMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.38, 0.06),
+      this.createToonMat({ map: new THREE.CanvasTexture(crestCanvas) })
+    );
+    crestMesh.position.set(0, 1.05, -14.32);
+    crestMesh.rotation.x = -0.45;
+    this.addCartoonOutline(crestMesh, 0.014);
+    crestMesh.userData = { targetChapter: 'contact', label: 'CONNECT ME: Open Contact Hub' };
+    dockGroup.add(crestMesh);
+    this.clickableObjects.push(crestMesh);
 
     // 3. Expansive Multi-Wave Ocean Water Plane (280m x 160m) - GPU Vertex Wave Displacement
     const waterGeo = new THREE.PlaneGeometry(280, 160, this.isMobile ? 20 : 48, this.isMobile ? 14 : 36);
@@ -8314,12 +8952,13 @@ class SpatialWorld3D {
     this.waterMesh.position.set(0, 0.25, -55);
     dockGroup.add(this.waterMesh);
 
-    // 4. "CONNECT ME" MASTER BOAT // 結・連絡船 (Single Moored Vessel with all Contact Channels)
+    // 4. HARBOR CONTACT KIOSKS (Spacious Flanking Pedestals on the Terrace + Sleek Moored Sailboat)
+    this.buildHarborContactKiosks(dockGroup, { darkWoodMat, woodPlankMat, stoneMat, brassMat, vermilionMat });
     this.buildConnectBoat(dockGroup);
 
-    // Floating Message in a Bottle (漂流瓶) bobbing near pier in open water
+    // Floating Message in a Bottle bobbing near pier in open water
     const bottleGroup = new THREE.Group();
-    bottleGroup.position.set(-2.8, 0.32, -6.5);
+    bottleGroup.position.set(-2.9, 0.32, -4.5);
 
     const glassMat = new THREE.MeshStandardMaterial({
       color: 0x80deea,
@@ -8353,7 +8992,7 @@ class SpatialWorld3D {
       isMessageBottle: true,
       targetChapter: 'contact',
       targetProject: 'drift_bottle',
-      label: 'Read Drift Bottle Message // 漂流瓶'
+      label: 'Read Drift Bottle Message'
     };
     dockGroup.add(bottleGroup);
     this.clickableObjects.push(bottleBody);
@@ -8362,7 +9001,7 @@ class SpatialWorld3D {
     // 6. Floating Lotus Blossoms on water
     const lotusMat = this.createToonMat({ color: 0xf48fb1 });
     const padMat = this.createToonMat({ color: 0x2d6a4f });
-    [[-2.6, -3.0], [2.6, -3.5], [-2.4, -7.0], [2.6, -10.0]].forEach(([lx, lz]) => {
+    [[-2.8, -2.5], [2.8, -3.2], [-2.8, -6.2], [2.8, -5.8]].forEach(([lx, lz]) => {
       const pad = new THREE.Mesh(new THREE.CircleGeometry(0.26, 12), padMat);
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(lx, 0.28, lz);
@@ -8374,10 +9013,10 @@ class SpatialWorld3D {
       dockGroup.add(blossom);
     });
 
-    // 7. FLOATING WASHI PAPER LANTERNS (Tōrō Nagashi 燈籠流し)
+    // 7. FLOATING WASHI PAPER LANTERNS (cleanly framed left & right)
     const lanternOffsets = [
-      [-4.5, -9.0], [4.2, -11.0], [-3.0, -15.0],
-      [3.6, -18.0], [-6.0, -23.0], [5.5, -26.0]
+      [-5.6, -9.0], [-5.2, -15.5], [5.8, -19.5],
+      [-6.5, -23.5], [5.5, -26.0]
     ];
     lanternOffsets.forEach(([ox, oz], lIdx) => {
       const flGroup = new THREE.Group();
@@ -8396,7 +9035,7 @@ class SpatialWorld3D {
       this.addCartoonOutline(wBox, 0.016);
       flGroup.add(wBox);
 
-      const flameHalo = this.createGlowHalo(0xffaa33, 1.05);
+      const flameHalo = this.createGlowHalo(0xffaa33, 0.95);
       flameHalo.position.y = 0.2;
       flGroup.add(flameHalo);
 
@@ -8404,7 +9043,7 @@ class SpatialWorld3D {
       this.floatingLanterns.push({ group: flGroup, phase: lIdx * 1.4 });
     });
 
-    // 8. Sculpted Sea Torii (Itsukushima-style), Crimson Sun & Iconic Volcanic Mt. Fuji
+    // 8. Sculpted Sea Torii (Itsukushima-style), Crisp Cel Sun & Iconic Volcanic Mt. Fuji
     const seaToriiGroup = new THREE.Group();
     seaToriiGroup.position.set(0, 0, -48);
     const seaVermilionMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('vermilion') });
@@ -8440,22 +9079,13 @@ class SpatialWorld3D {
       seaToriiGroup.add(sWing);
     });
 
-    const sunCanvas = document.createElement('canvas');
-    sunCanvas.width = 128;
-    sunCanvas.height = 128;
-    const suctx = sunCanvas.getContext('2d');
-    const sGrad = suctx.createRadialGradient(64, 64, 12, 64, 64, 62);
-    sGrad.addColorStop(0, '#ff593a');
-    sGrad.addColorStop(0.65, '#d61c34');
-    sGrad.addColorStop(0.75, 'rgba(200, 16, 46, 0.45)');
-    sGrad.addColorStop(1, 'rgba(200, 16, 46, 0)');
-    suctx.fillStyle = sGrad;
-    suctx.fillRect(0, 0, 128, 128);
-
-    const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(sunCanvas), transparent: true, opacity: 0.96 }));
-    sunSprite.position.set(0, 11.2, -36);
-    sunSprite.scale.set(20, 20, 1);
-    seaToriiGroup.add(sunSprite);
+    // Crisp Cel-Shaded Sun Disc behind Mt. Fuji (matches stylized cartoon palette)
+    const horizonSun = new THREE.Mesh(
+      new THREE.CircleGeometry(8.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0xe63946, fog: false })
+    );
+    horizonSun.position.set(-10, 12.5, -38);
+    seaToriiGroup.add(horizonSun);
 
     // Smooth Volcanic Mt. Fuji Caldera Silhouette + Crisp Snow Crown + Foothill Ridge
     const fujiMat = this.createToonMat({ color: 0x5c6678, map: this.getCartoonStoneTexture('stone') });
@@ -8484,733 +9114,302 @@ class SpatialWorld3D {
     dockGroup.add(seaToriiGroup);
     this.addCircleCollider(-1.85, -78.3, 0.26, 0.5, 4.2);
     this.addCircleCollider(1.85, -78.3, 0.26, 0.5, 4.2);
-    this.addBoxCollider(2.7, -84.5, 0.85, 2.7, 0.2, 2.8);
-    this.addCircleCollider(1.65, -91.8, 0.26, 0.5, 2.5);
     this.scene.add(dockGroup);
   }
 
+  buildHarborContactKiosks(dockGroup, mats) {
+    const { darkWoodMat, woodPlankMat, brassMat } = mats;
+
+    const createStationCard = (title, value, subtitle, accentHex) => {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 280;
+      const ctx = c.getContext('2d');
+
+      // Warm parchment card with crisp editorial framing
+      ctx.fillStyle = '#fbf7ee';
+      ctx.fillRect(0, 0, 512, 280);
+      ctx.strokeStyle = '#1f1b17';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, 500, 268);
+
+      // Clean top accent band
+      ctx.fillStyle = accentHex;
+      ctx.fillRect(10, 10, 492, 48);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(title, 256, 35);
+
+      // Primary value
+      ctx.fillStyle = '#1a1614';
+      ctx.font = 'bold 30px "Georgia", serif';
+      ctx.fillText(value, 256, 128);
+
+      // Subtitle
+      ctx.fillStyle = '#6b6157';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(subtitle, 256, 176);
+
+      // Crisp CTA pill
+      ctx.fillStyle = '#1a1614';
+      ctx.fillRect(146, 212, 220, 40);
+      ctx.fillStyle = '#fbf7ee';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText('OPEN CHANNEL ->', 256, 232);
+
+      return new THREE.CanvasTexture(c);
+    };
+
+    const kioskDefs = [
+      {
+        action: 'email', title: 'EMAIL // DIRECT', value: 'niharmehakare@gmail.com',
+        sub: 'Inquiries & Collaborations', accent: '#b91c1c',
+        label: 'EMAIL: Send Direct Message (niharmehakare@gmail.com)',
+        x: -2.65, z: -9.4, rotY: 0.72
+      },
+      {
+        action: 'github', title: 'GITHUB // VAULT', value: '@nhr-09',
+        sub: '15+ Public AI & Systems Repos', accent: '#0f766e',
+        label: 'GITHUB: Explore 15+ Repositories (@nhr-09)',
+        x: -2.65, z: -12.4, rotY: 0.52
+      },
+      {
+        action: 'linkedin', title: 'LINKEDIN // NETWORK', value: 'in/nihar-mehakare',
+        sub: 'Engineering Experience Profile', accent: '#0369a1',
+        label: 'LINKEDIN: Connect with Nihar Mehakare',
+        x: 2.65, z: -9.4, rotY: -0.72
+      },
+      {
+        action: 'resume', title: 'RESUME // CV DOSSIER', value: 'Official CV [PDF]',
+        sub: 'VIT Pune • AI / Distributed Systems', accent: '#b45309',
+        label: 'RESUME: Download Official Curriculum Vitae (PDF)',
+        x: 2.65, z: -12.4, rotY: -0.52
+      }
+    ];
+
+    kioskDefs.forEach(cfg => {
+      const kGroup = new THREE.Group();
+      kGroup.position.set(cfg.x, 0.64, cfg.z);
+      kGroup.rotation.y = cfg.rotY;
+
+      // Pedestal Base & Cedar Stand
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.14, 0.66), darkWoodMat);
+      plinth.position.y = 0.07;
+      this.addCartoonOutline(plinth, 0.014);
+      kGroup.add(plinth);
+
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.92, 8), woodPlankMat);
+      post.position.y = 0.54;
+      this.addCartoonOutline(post, 0.014);
+      kGroup.add(post);
+
+      // Slanted Lectern Board
+      const lectern = new THREE.Group();
+      lectern.position.set(0, 1.05, 0.02);
+      lectern.rotation.x = -0.35;
+
+      const backing = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.64, 0.06), darkWoodMat);
+      this.addCartoonOutline(backing, 0.014);
+      lectern.add(backing);
+
+      const cardMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.06, 0.58),
+        new THREE.MeshBasicMaterial({ map: createStationCard(cfg.title, cfg.value, cfg.sub, cfg.accent) })
+      );
+      cardMesh.position.z = 0.036;
+      lectern.add(cardMesh);
+      kGroup.add(lectern);
+
+      // Signature 3D Accent Prop beside pedestal (clean outline, no harsh glare sprite)
+      if (cfg.action === 'email') {
+        const letter = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.18), new THREE.MeshBasicMaterial({ color: 0xfbf7ee }));
+        letter.position.set(0.36, 0.16, 0.12);
+        this.addCartoonOutline(letter, 0.01);
+        const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 8), new THREE.MeshBasicMaterial({ color: 0xc8102e }));
+        seal.position.set(0.36, 0.19, 0.12);
+        kGroup.add(letter, seal);
+      } else if (cfg.action === 'github') {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.018, 6, 16), brassMat);
+        ring.position.set(0.38, 0.30, 0.10);
+        ring.rotation.set(0.6, 0.5, 0);
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.065), new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }));
+        core.position.copy(ring.position);
+        kGroup.add(ring, core);
+      } else if (cfg.action === 'linkedin') {
+        const craneGroup = new THREE.Group();
+        craneGroup.position.set(-0.38, 0.26, 0.10);
+        const craneMat = this.createToonMat({ color: 0x0284c7 });
+        const body = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 4), craneMat);
+        body.rotation.x = Math.PI / 3;
+        craneGroup.add(body);
+        this.origamiCrane = craneGroup;
+        kGroup.add(craneGroup);
+      } else if (cfg.action === 'resume') {
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.42, 12), this.createToonMat({ color: 0x1a1614 }));
+        tube.rotation.z = Math.PI / 2;
+        tube.position.set(-0.35, 0.21, 0.10);
+        this.addCartoonOutline(tube, 0.01);
+        kGroup.add(tube);
+      }
+
+      const kData = { targetChapter: 'contact', targetAction: cfg.action, label: cfg.label };
+      plinth.userData = kData;
+      backing.userData = kData;
+      cardMesh.userData = kData;
+      this.clickableObjects.push(plinth, backing, cardMesh);
+
+      dockGroup.add(kGroup);
+      this.addCircleCollider(cfg.x, -78 + cfg.z, 0.62, 0.4, 2.2);
+    });
+  }
+
   /* ============================================
-     CONNECT ME // 結・連絡船 (Single Moored Master Vessel)
-     Dedicated communications vessel moored at the contact pier
-     with 4 tactile in-world stations: Email, GitHub, LinkedIn, Resume
+     CONNECT ME // SCULPTED HARBOR SAILBOAT
+     Graceful cel-shaded sailboat moored off starboard harbor terrace
      ============================================ */
   buildConnectBoat(dockGroup) {
     const boatGroup = new THREE.Group();
-    // Position boat moored on the right side of the pier (pier width is 3.6m, from x=-1.8 to x=+1.8)
-    boatGroup.position.set(2.7, 0.30, -6.5);
+    boatGroup.position.set(5.9, 0.28, -11.0);
+    boatGroup.rotation.y = -0.22;
     dockGroup.add(boatGroup);
     this.connectBoat = boatGroup;
-    this.origamiBoat = boatGroup; // Backwards-compat reference
+    this.origamiBoat = boatGroup;
 
-    const hullWoodMat = this.createToonMat({
-      color: 0xffffff,
-      map: this.getCartoonWoodTexture('cedar')
+    const hullWoodMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('cedar') });
+    const darkWoodMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('dark') });
+    const vermilionBoatMat = this.createToonMat({ color: 0xffffff, map: this.getCartoonWoodTexture('vermilion') });
+    const brassMat = this.createToonMat({ color: 0xd4af37 });
+    const ropeMat = this.createToonMat({ color: 0xc4a36e });
+
+    // 1. Sculpted Tapered Hull Shape (extruded sleek boat profile, pointed bow facing -Z)
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(0, -2.9);
+    hullShape.quadraticCurveTo(0.95, -1.6, 0.92, 0.6);
+    hullShape.quadraticCurveTo(0.86, 2.1, 0.56, 2.55);
+    hullShape.lineTo(-0.56, 2.55);
+    hullShape.quadraticCurveTo(-0.86, 2.1, -0.92, 0.6);
+    hullShape.quadraticCurveTo(-0.95, -1.6, 0, -2.9);
+
+    const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+      depth: 0.48,
+      bevelEnabled: true,
+      bevelThickness: 0.08,
+      bevelSize: 0.06,
+      bevelSegments: 2
+    });
+    hullGeo.rotateX(Math.PI / 2);
+    const hullMesh = new THREE.Mesh(hullGeo, hullWoodMat);
+    hullMesh.position.y = 0.44;
+    hullMesh.receiveShadow = true;
+    this.addCartoonOutline(hullMesh, 0.02);
+    boatGroup.add(hullMesh);
+
+    // Sleek Vermilion Gunwale Trim & Deck Cabin Cushion
+    const deckStrip = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.04, 3.2), vermilionBoatMat);
+    deckStrip.position.set(0, 0.50, 0.15);
+    boatGroup.add(deckStrip);
+
+    const bowTip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 0.72, 6), darkWoodMat);
+    bowTip.position.set(0, 0.68, -2.75);
+    bowTip.rotation.x = -0.45;
+    this.addCartoonOutline(bowTip, 0.015);
+    boatGroup.add(bowTip);
+
+    // Hemp mooring rope softly connecting boat bow/stern back to East Terrace bollards
+    [[-0.85, -2.0], [-0.85, 2.0]].forEach(([bx, bz]) => {
+      const mCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(bx, 0.52, bz),
+        new THREE.Vector3(bx - 0.65, 0.42, bz),
+        new THREE.Vector3(-2.15, 0.72, bz * 0.85)
+      ]);
+      const mRope = new THREE.Mesh(new THREE.TubeGeometry(mCurve, 10, 0.022, 6, false), ropeMat);
+      boatGroup.add(mRope);
     });
 
-    const darkWoodMat = this.createToonMat({
-      color: 0xffffff,
-      map: this.getCartoonWoodTexture('dark')
-    });
-
-    const vermilionBoatMat = this.createToonMat({
-      color: 0xffffff,
-      map: this.getCartoonWoodTexture('vermilion')
-    });
-
-    const brassMat = this.createToonMat({
-      color: 0xd4af37
-    });
-
-    const ropeMat = this.createToonMat({
-      color: 0xc4a36e
-    });
-
-    // Helper for canvas rounded rectangles
-    const drawRoundRect = (ctx, x, y, w, h, r) => {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    };
-
-    // -------------------------------------------------------------
-    // 1. BOAT HULL (Wasen 和船 - Japanese Traditional Wooden Skiff)
-    // -------------------------------------------------------------
-    // Flat bottom planks (keel floor)
-    const floorGeo = new THREE.BoxGeometry(1.35, 0.08, 4.0);
-    const floorMesh = new THREE.Mesh(floorGeo, hullWoodMat);
-    floorMesh.position.set(0, 0.04, 0);
-    floorMesh.receiveShadow = true;
-    this.addCartoonOutline(floorMesh, 0.018);
-    boatGroup.add(floorMesh);
-
-    // Upswept Bow Bottom (Forward toward -Z / Mt. Fuji)
-    const bowFloorGeo = new THREE.BoxGeometry(1.15, 0.08, 1.2);
-    const bowFloorMesh = new THREE.Mesh(bowFloorGeo, hullWoodMat);
-    bowFloorMesh.position.set(0, 0.16, -2.4);
-    bowFloorMesh.rotation.x = -0.22;
-    boatGroup.add(bowFloorMesh);
-
-    // Upswept Stern Bottom (Aft toward +Z)
-    const sternFloorGeo = new THREE.BoxGeometry(1.25, 0.08, 0.8);
-    const sternFloorMesh = new THREE.Mesh(sternFloorGeo, hullWoodMat);
-    sternFloorMesh.position.set(0, 0.10, 2.2);
-    sternFloorMesh.rotation.x = 0.16;
-    boatGroup.add(sternFloorMesh);
-
-    // Port Gunwale (Facing the Pier, local x = -0.68)
-    const portSideGeo = new THREE.BoxGeometry(0.08, 0.40, 4.4);
-    const portSide = new THREE.Mesh(portSideGeo, hullWoodMat);
-    portSide.position.set(-0.68, 0.26, 0);
-    portSide.rotation.z = -0.12;
-    boatGroup.add(portSide);
-
-    const portRailGeo = new THREE.BoxGeometry(0.14, 0.06, 4.7);
-    const portRail = new THREE.Mesh(portRailGeo, darkWoodMat);
-    portRail.position.set(-0.72, 0.48, 0);
-    this.addCartoonOutline(portRail, 0.018);
-    boatGroup.add(portRail);
-
-    // Starboard Gunwale (Facing open water, local x = +0.68)
-    const stbdSideGeo = new THREE.BoxGeometry(0.08, 0.40, 4.4);
-    const stbdSide = new THREE.Mesh(stbdSideGeo, hullWoodMat);
-    stbdSide.position.set(0.68, 0.26, 0);
-    stbdSide.rotation.z = 0.12;
-    boatGroup.add(stbdSide);
-
-    const stbdRailGeo = new THREE.BoxGeometry(0.14, 0.06, 4.7);
-    const stbdRail = new THREE.Mesh(stbdRailGeo, darkWoodMat);
-    stbdRail.position.set(0.72, 0.48, 0);
-    this.addCartoonOutline(stbdRail, 0.018);
-    boatGroup.add(stbdRail);
-
-    // Bow Prow / Stem Post (Miyata)
-    const prowPostGeo = new THREE.CylinderGeometry(0.05, 0.10, 0.85, 4);
-    const prowPost = new THREE.Mesh(prowPostGeo, darkWoodMat);
-    prowPost.position.set(0, 0.46, -2.85);
-    prowPost.rotation.x = -0.38;
-    this.addCartoonOutline(prowPost, 0.016);
-    boatGroup.add(prowPost);
-
-    // Bow Foredeck Cover
-    const foreDeckGeo = new THREE.BoxGeometry(1.05, 0.06, 0.9);
-    const foreDeck = new THREE.Mesh(foreDeckGeo, darkWoodMat);
-    foreDeck.position.set(0, 0.42, -2.3);
-    this.addCartoonOutline(foreDeck, 0.016);
-    boatGroup.add(foreDeck);
-
-    // Stern Transom Board
-    const transomGeo = new THREE.BoxGeometry(1.32, 0.44, 0.08);
-    const transom = new THREE.Mesh(transomGeo, darkWoodMat);
-    transom.position.set(0, 0.32, 2.5);
-    this.addCartoonOutline(transom, 0.016);
-    boatGroup.add(transom);
-
-    // Woven Crimson Ceremonial Deck Runner Carpet inside Hull
-    const deckCarpet = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.025, 3.2), vermilionBoatMat);
-    deckCarpet.position.set(0, 0.105, 0);
-    boatGroup.add(deckCarpet);
-
-    // Traditional Sculling Oar (Ro 櫓) at stern
-    const oarShaftGeo = new THREE.CylinderGeometry(0.032, 0.045, 2.2, 8);
-    const oarShaft = new THREE.Mesh(oarShaftGeo, hullWoodMat);
-    oarShaft.position.set(0.28, 0.20, 3.1);
-    oarShaft.rotation.x = 0.62;
-    oarShaft.rotation.y = 0.18;
-    this.addCartoonOutline(oarShaft, 0.014);
-    boatGroup.add(oarShaft);
-
-    const oarBladeGeo = new THREE.BoxGeometry(0.16, 0.02, 0.9);
-    const oarBlade = new THREE.Mesh(oarBladeGeo, darkWoodMat);
-    oarBlade.position.set(0.44, -0.22, 3.75);
-    oarBlade.rotation.x = 0.62;
-    oarBlade.rotation.y = 0.18;
-    this.addCartoonOutline(oarBlade, 0.014);
-    boatGroup.add(oarBlade);
-
-    // Structural Crossbeams (Kawara)
-    [-1.7, -0.6, 0.6, 1.7].forEach(bz => {
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.06, 0.12), darkWoodMat);
-      beam.position.set(0, 0.32, bz);
-      boatGroup.add(beam);
-    });
-
-    // Deck Floorboards running fore to aft
-    for (let dx = -0.48; dx <= 0.48; dx += 0.24) {
-      const board = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 3.8), hullWoodMat);
-      board.position.set(dx, 0.08, 0);
-      boatGroup.add(board);
-    }
-
-    // Mooring Cleats on boat gunwale
-    [-1.8, 1.8].forEach(cz => {
-      const cleatMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.06), brassMat);
-      cleatMesh.position.set(-0.72, 0.52, cz);
-      boatGroup.add(cleatMesh);
-    });
-
-    // Hemp Mooring Ropes Tethering Boat to the Pier
-    const fRopeCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.72, 0.52, -1.8),
-      new THREE.Vector3(-0.92, 0.44, -1.8),
-      new THREE.Vector3(-1.10, 0.58, -1.5)
-    ]);
-    const fRopeMesh = new THREE.Mesh(new THREE.TubeGeometry(fRopeCurve, 10, 0.025, 6, false), ropeMat);
-    boatGroup.add(fRopeMesh);
-
-    const rRopeCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.72, 0.52, 1.8),
-      new THREE.Vector3(-0.92, 0.44, 1.8),
-      new THREE.Vector3(-1.10, 0.58, 1.5)
-    ]);
-    const rRopeMesh = new THREE.Mesh(new THREE.TubeGeometry(rRopeCurve, 10, 0.025, 6, false), ropeMat);
-    boatGroup.add(rRopeMesh);
-
-    // -------------------------------------------------------------
-    // 2. GOLD-INLAID HULL NAMEPLATE: "CONNECT ME"
-    // -------------------------------------------------------------
-    const npCanvas = document.createElement('canvas');
-    npCanvas.width = 512;
-    npCanvas.height = 128;
-    const npctx = npCanvas.getContext('2d');
-    npctx.fillStyle = '#12100e';
-    npctx.fillRect(0, 0, 512, 128);
-    // Gold ornamental frame
-    npctx.strokeStyle = '#d4af37';
-    npctx.lineWidth = 4;
-    npctx.strokeRect(6, 6, 500, 116);
-    npctx.strokeStyle = '#92722b';
-    npctx.lineWidth = 1.5;
-    npctx.strokeRect(12, 12, 488, 104);
-    // Text
-    npctx.fillStyle = '#f59e0b';
-    npctx.font = 'bold 44px "Cinzel", "Times New Roman", serif';
-    npctx.textAlign = 'center';
-    npctx.shadowColor = 'rgba(245, 158, 11, 0.6)';
-    npctx.shadowBlur = 10;
-    npctx.fillText('CONNECT ME', 256, 58);
-    npctx.shadowBlur = 0;
-    npctx.fillStyle = '#d4af37';
-    npctx.font = 'bold 20px monospace';
-    npctx.fillText('結・連絡船 // DISPATCH VESSEL', 256, 96);
-
-    const npTexture = new THREE.CanvasTexture(npCanvas);
-    const npMat = new THREE.MeshBasicMaterial({ map: npTexture });
-    const nameplate = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.32), npMat);
-    nameplate.position.set(-0.76, 0.34, 0);
-    nameplate.rotation.y = -Math.PI / 2;
-    boatGroup.add(nameplate);
-
-    // -------------------------------------------------------------
-    // 3. MAST & HERO "CONNECT ME" SAIL
-    // -------------------------------------------------------------
-    const mastGeo = new THREE.CylinderGeometry(0.065, 0.085, 3.5, 12);
-    const mast = new THREE.Mesh(mastGeo, darkWoodMat);
-    mast.position.set(0, 1.82, -0.6);
+    // 2. Tall Stylized Mast & Iconic Rising-Sun Linen Sail (clean canvas, no clutter or crossing ropes)
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, 3.9, 10), darkWoodMat);
+    mast.position.set(0, 2.25, -0.35);
     this.addCartoonOutline(mast, 0.018);
     boatGroup.add(mast);
 
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.18, 8), brassMat);
-    collar.position.set(0, 0.28, -0.6);
-    boatGroup.add(collar);
-
-    // Yardarm (Upper cross spar)
-    const yardGeo = new THREE.CylinderGeometry(0.038, 0.038, 2.3, 8);
-    const yard = new THREE.Mesh(yardGeo, darkWoodMat);
-    yard.position.set(0, 3.25, -0.6);
-    yard.rotation.y = -0.42;
+    const yard = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 2.4, 8), darkWoodMat);
+    yard.position.set(0, 3.75, -0.35);
     yard.rotation.z = Math.PI / 2;
     this.addCartoonOutline(yard, 0.014);
     boatGroup.add(yard);
 
-    // Lower Boom Spar
-    const boomGeo = new THREE.CylinderGeometry(0.034, 0.034, 2.2, 8);
-    const boom = new THREE.Mesh(boomGeo, darkWoodMat);
-    boom.position.set(0, 1.25, -0.6);
-    boom.rotation.y = -0.42;
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.35, 8), darkWoodMat);
+    boom.position.set(0, 1.45, -0.35);
     boom.rotation.z = Math.PI / 2;
     this.addCartoonOutline(boom, 0.014);
     boatGroup.add(boom);
 
-    // High-Resolution "CONNECT ME" Sail Canvas Texture
+    // Clean Stylized Sun Crest Linen Sail Texture
     const sailCanvas = document.createElement('canvas');
-    sailCanvas.width = 1024;
-    sailCanvas.height = 1024;
+    sailCanvas.width = 512;
+    sailCanvas.height = 512;
     const sctx = sailCanvas.getContext('2d');
-
-    // Ivory washi canvas background
-    sctx.fillStyle = '#fbf8f0';
-    sctx.fillRect(0, 0, 1024, 1024);
-
-    // Woven paper fiber lines
-    sctx.strokeStyle = 'rgba(215, 200, 180, 0.35)';
-    sctx.lineWidth = 1;
-    for (let y = 0; y < 1024; y += 8) {
-      sctx.beginPath();
-      sctx.moveTo(0, y);
-      sctx.lineTo(1024, y);
-      sctx.stroke();
-    }
-    for (let x = 0; x < 1024; x += 16) {
-      sctx.beginPath();
-      sctx.moveTo(x, 0);
-      sctx.lineTo(x, 1024);
-      sctx.stroke();
-    }
-
-    // Outer vermilion border
-    sctx.strokeStyle = '#b91c1c';
+    sctx.fillStyle = '#fcf8f0';
+    sctx.fillRect(0, 0, 512, 512);
+    sctx.strokeStyle = '#1f1b17';
     sctx.lineWidth = 10;
-    sctx.strokeRect(24, 24, 976, 976);
-    sctx.strokeStyle = '#7f1d1d';
-    sctx.lineWidth = 3;
-    sctx.strokeRect(40, 40, 944, 944);
-
-    // Top Atelier Banner
-    sctx.fillStyle = '#991b1b';
-    sctx.font = 'bold 24px monospace';
-    sctx.textAlign = 'center';
-    sctx.fillText('★  ATELIER NIHAR MEHAKARE  ★', 512, 125);
-
-    // Big Bold Title: CONNECT ME
-    sctx.fillStyle = '#1c1917';
-    sctx.font = '900 84px "Cinzel", "Georgia", serif';
-    sctx.shadowColor = 'rgba(185, 28, 28, 0.4)';
-    sctx.shadowBlur = 12;
-    sctx.fillText('CONNECT ME', 512, 250);
-    sctx.shadowBlur = 0;
-
-    // Japanese Subtitle: 結 ・ 連 絡 船
-    sctx.fillStyle = '#b91c1c';
-    sctx.font = 'bold 48px "Noto Serif JP", serif';
-    sctx.fillText('結 ・ 連 絡 船', 512, 330);
-
-    // Dividing Brush Stroke Line
-    sctx.fillStyle = '#d4af37';
-    sctx.fillRect(212, 370, 600, 4);
+    sctx.strokeRect(10, 10, 492, 492);
+    sctx.fillStyle = '#c8102e';
     sctx.beginPath();
-    sctx.arc(512, 372, 9, 0, Math.PI * 2);
-    sctx.fillStyle = '#b91c1c';
+    sctx.arc(256, 215, 86, 0, Math.PI * 2);
     sctx.fill();
-
-    // Subtitle & Purpose
-    sctx.fillStyle = '#292524';
+    sctx.strokeStyle = '#1f1b17';
+    sctx.lineWidth = 5;
+    sctx.stroke();
+    sctx.fillStyle = '#1f1b17';
     sctx.font = 'bold 28px monospace';
-    sctx.fillText('OFFICIAL DISPATCH & COMMUNICATIONS', 512, 425);
+    sctx.textAlign = 'center';
+    sctx.fillText('NIHAR // STUDIO', 256, 385);
 
-    sctx.fillStyle = '#57534e';
-    sctx.font = '22px sans-serif';
-    sctx.fillText('Click any station on deck or this vessel to open connection channels', 512, 475);
-
-    // 4 Channel Badges on Sail
-    const badges = [
-      { text: '✉ EMAIL', sub: 'Direct Message', col: '#e11d48', x: 210, y: 600 },
-      { text: '🐙 GITHUB', sub: '@nhr-09 (15+ Repos)', col: '#06b6d4', x: 410, y: 600 },
-      { text: '💼 LINKEDIN', sub: 'Professional Network', col: '#0284c7', x: 610, y: 600 },
-      { text: '📜 RESUME', sub: 'Official CV Dossier', col: '#d97706', x: 810, y: 600 }
-    ];
-
-    badges.forEach(b => {
-      sctx.fillStyle = '#1c1917';
-      drawRoundRect(sctx, b.x - 85, b.y - 45, 170, 95, 12);
-      sctx.fill();
-      sctx.strokeStyle = b.col;
-      sctx.lineWidth = 3;
-      sctx.stroke();
-
-      sctx.fillStyle = b.col;
-      sctx.font = 'bold 22px monospace';
-      sctx.fillText(b.text, b.x, b.y - 12);
-
-      sctx.fillStyle = '#e2e8f0';
-      sctx.font = '13px monospace';
-      sctx.fillText(b.sub, b.x, b.y + 18);
-
-      sctx.fillStyle = b.col;
-      sctx.font = 'bold 12px monospace';
-      sctx.fillText('[ CLICK ON DECK ]', b.x, b.y + 36);
-    });
-
-    // Hanko Artist Seal Stamp (Red square seal)
-    sctx.fillStyle = '#dc2626';
-    sctx.fillRect(860, 840, 90, 90);
-    sctx.strokeStyle = '#ffffff';
-    sctx.lineWidth = 3;
-    sctx.strokeRect(866, 846, 78, 78);
-    sctx.fillStyle = '#ffffff';
-    sctx.font = 'bold 36px "Noto Serif JP", serif';
-    sctx.fillText('結', 905, 902);
-
-    const sailTexture = new THREE.CanvasTexture(sailCanvas);
-    const sailMat = this.createToonMat({
-      map: sailTexture,
-      side: THREE.DoubleSide
-    });
-
-    // Create sail mesh with subtle billowing curve
-    const sailGeo = new THREE.PlaneGeometry(2.1, 2.0, 16, 16);
-    const posAttr = sailGeo.attributes.position;
-    for (let i = 0; i < posAttr.count; i++) {
-      const u = (posAttr.getX(i) / 2.1) + 0.5;
-      const v = (posAttr.getY(i) / 2.0) + 0.5;
-      const curve = Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.16;
-      posAttr.setZ(i, curve);
+    const sailGeo = new THREE.PlaneGeometry(2.2, 2.2, 14, 14);
+    const sPos = sailGeo.attributes.position;
+    for (let i = 0; i < sPos.count; i++) {
+      const u = (sPos.getX(i) / 2.2) + 0.5;
+      const v = (sPos.getY(i) / 2.2) + 0.5;
+      sPos.setZ(i, Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.22);
     }
     sailGeo.computeVertexNormals();
-
+    const sailMat = this.createToonMat({ map: new THREE.CanvasTexture(sailCanvas), side: THREE.DoubleSide });
     const sail = new THREE.Mesh(sailGeo, sailMat);
-    sail.position.set(0, 2.25, -0.6);
-    sail.rotation.y = -0.42;
+    sail.position.set(0, 2.60, -0.32);
     boatGroup.add(sail);
 
-    // Rigging cords from masthead to sides
-    [[-0.68, 0], [0.68, 0], [0, 2.3]].forEach(([rx, rz]) => {
-      const rigCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 3.45, -0.6),
-        new THREE.Vector3(rx, 0.48, rz)
-      ]);
-      const rig = new THREE.Mesh(new THREE.TubeGeometry(rigCurve, 8, 0.012, 4, false), ropeMat);
-      boatGroup.add(rig);
-    });
+    // Stern Stay Rope fastened BEHIND sail to sternpost (never crossing sail face)
+    const stayCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 4.05, -0.35),
+      new THREE.Vector3(0, 0.65, 2.4)
+    ]);
+    const stay = new THREE.Mesh(new THREE.TubeGeometry(stayCurve, 8, 0.015, 6, false), ropeMat);
+    boatGroup.add(stay);
 
-    // -------------------------------------------------------------
-    // 4. STERN AMBER MARITIME LANTERN
-    // -------------------------------------------------------------
-    const davitGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8);
-    const davit = new THREE.Mesh(davitGeo, darkWoodMat);
-    davit.position.set(0, 0.72, 2.35);
+    // Stern Brass Lantern
+    const davit = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.72, 8), darkWoodMat);
+    davit.position.set(0, 0.80, 2.35);
     this.addCartoonOutline(davit, 0.014);
     boatGroup.add(davit);
 
-    const boatLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.32, 8), brassMat);
-    boatLantern.position.set(0, 1.15, 2.35);
-    this.addCartoonOutline(boatLantern, 0.015);
+    const boatLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 8), brassMat);
+    boatLantern.position.set(0, 1.18, 2.35);
+    this.addCartoonOutline(boatLantern, 0.014);
     boatGroup.add(boatLantern);
 
-    const boatLanternHalo = this.createGlowHalo(0xffaa33, 1.05, 0.45);
-    boatLanternHalo.position.set(0, 1.15, 2.35);
-    boatGroup.add(boatLanternHalo);
-
-    const boatLanternLight = new THREE.PointLight(0xffa834, 1.6, 9, 1.5);
-    boatLanternLight.position.set(0, 1.15, 2.35);
-    boatGroup.add(boatLanternLight);
-    this.candleLights.push(boatLanternLight);
-
-    // -------------------------------------------------------------
-    // 5. HELPER: CREATE INTERACTIVE DECK STATION PLAQUE
-    // -------------------------------------------------------------
-    const createDeckPlaque = (title, sub, detail, cta, borderColor) => {
-      const pCanvas = document.createElement('canvas');
-      pCanvas.width = 512;
-      pCanvas.height = 256;
-      const pctx = pCanvas.getContext('2d');
-
-      // Deep dark lacquer background
-      pctx.fillStyle = '#0f1117';
-      pctx.fillRect(0, 0, 512, 256);
-
-      // Glowing border
-      pctx.strokeStyle = borderColor;
-      pctx.lineWidth = 5;
-      pctx.strokeRect(8, 8, 496, 240);
-      pctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-      pctx.lineWidth = 1.5;
-      pctx.strokeRect(16, 16, 480, 224);
-
-      // Title
-      pctx.fillStyle = borderColor;
-      pctx.font = 'bold 36px "Cinzel", "Georgia", serif';
-      pctx.textAlign = 'center';
-      pctx.shadowColor = borderColor;
-      pctx.shadowBlur = 8;
-      pctx.fillText(title, 256, 68);
-      pctx.shadowBlur = 0;
-
-      // Subtitle
-      pctx.fillStyle = '#ffffff';
-      pctx.font = 'bold 26px monospace';
-      pctx.fillText(sub, 256, 120);
-
-      // Detail
-      pctx.fillStyle = '#94a3b8';
-      pctx.font = '18px sans-serif';
-      pctx.fillText(detail, 256, 164);
-
-      // CTA Button
-      pctx.fillStyle = borderColor;
-      pctx.font = 'bold 22px monospace';
-      pctx.fillText(`[ ${cta} ]`, 256, 212);
-
-      const texture = new THREE.CanvasTexture(pCanvas);
-      const plaqueMat = new THREE.MeshBasicMaterial({ map: texture });
-      const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.24), plaqueMat);
-
-      // Miniature wooden easel backing
-      const easel = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.26, 0.04), darkWoodMat);
-      easel.position.z = -0.022;
-      this.addCartoonOutline(easel, 0.012);
-      plaque.add(easel);
-
-      return plaque;
-    };
-
-    // -------------------------------------------------------------
-    // STATION 1 (AFT DECK): ✉ DIRECT MESSAGE / EMAIL (連絡)
-    // -------------------------------------------------------------
-    const emailStation = new THREE.Group();
-    emailStation.position.set(0, 0.12, 1.4);
-    boatGroup.add(emailStation);
-
-    // Letter dispatch chest with brass corners
-    const chestGeo = new THREE.BoxGeometry(0.38, 0.22, 0.30);
-    const chest = new THREE.Mesh(chestGeo, darkWoodMat);
-    chest.position.set(0.18, 0.11, 0);
-    this.addCartoonOutline(chest, 0.014);
-    emailStation.add(chest);
-
-    const chestLid = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.38, 8, 1, false, 0, Math.PI), darkWoodMat);
-    chestLid.rotation.z = Math.PI / 2;
-    chestLid.position.set(0.18, 0.22, 0);
-    emailStation.add(chestLid);
-
-    // Crimson wax seal & folded parchment letter
-    const letter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.16), new THREE.MeshStandardMaterial({ color: 0xfffbf0, roughness: 0.9 }));
-    letter.position.set(0.18, 0.24, 0);
-    emailStation.add(letter);
-
-    const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.015, 8), new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.4 }));
-    waxSeal.position.set(0.18, 0.255, 0);
-    emailStation.add(waxSeal);
-
-    // Email Plaque on Port side facing pier
-    const emailPlaque = createDeckPlaque('✉ EMAIL', 'niharmehakare@gmail.com', 'Direct Message & Collaboration', 'CLICK TO WRITE ↗', '#f43f5e');
-    emailPlaque.position.set(-0.25, 0.42, 0);
-    emailPlaque.rotation.y = -Math.PI / 2;
-    emailPlaque.rotation.x = -0.32;
-    emailStation.add(emailPlaque);
-
-    const emailHalo = this.createGlowHalo(0xf43f5e, 0.7, 0.45);
-    emailHalo.position.set(-0.1, 0.45, 0);
-    emailStation.add(emailHalo);
-
-    const emailData = {
-      targetChapter: 'contact',
-      targetAction: 'email',
-      label: '✉ EMAIL: Send Direct Message (niharmehakare@gmail.com)'
-    };
-    emailStation.userData = emailData;
-    emailPlaque.userData = emailData;
-    chest.userData = emailData;
-    letter.userData = emailData;
-    this.clickableObjects.push(emailPlaque, chest, letter);
-
-    // -------------------------------------------------------------
-    // STATION 2 (MID-AFT DECK): 🐙 GITHUB REPOSITORY VAULT (開発倉庫)
-    // -------------------------------------------------------------
-    const githubStation = new THREE.Group();
-    githubStation.position.set(0, 0.12, 0.45);
-    boatGroup.add(githubStation);
-
-    // Carved dark stone pedestal
-    const ghPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.32, 8), this.createToonMat({ color: 0x263448 }));
-    ghPedestal.position.set(0.18, 0.16, 0);
-    this.addCartoonOutline(ghPedestal, 0.014);
-    githubStation.add(ghPedestal);
-
-    // Armillary sphere with brass rings
-    [0.15, 0.12, 0.09].forEach((rad, idx) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.015, 6, 16), brassMat);
-      ring.position.set(0.18, 0.40, 0);
-      ring.rotation.x = idx * 0.7;
-      ring.rotation.y = idx * 0.9;
-      githubStation.add(ring);
-    });
-
-    // Glowing cyan core crystal
-    const ghCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.065), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
-    ghCore.position.set(0.18, 0.40, 0);
-    githubStation.add(ghCore);
-
-    // GitHub Plaque on Port side facing pier
-    const ghPlaque = createDeckPlaque('🐙 GITHUB', '@nhr-09', '15+ Public Repositories & Code', 'VIEW REPOSITORIES ↗', '#06b6d4');
-    ghPlaque.position.set(-0.25, 0.42, 0);
-    ghPlaque.rotation.y = -Math.PI / 2;
-    ghPlaque.rotation.x = -0.32;
-    githubStation.add(ghPlaque);
-
-    const ghHalo = this.createGlowHalo(0x06b6d4, 0.7, 0.45);
-    ghHalo.position.set(-0.1, 0.45, 0);
-    githubStation.add(ghHalo);
-
-    const ghData = {
-      targetChapter: 'contact',
-      targetAction: 'github',
-      label: '🐙 GITHUB: Explore 15+ Repositories (@nhr-09)'
-    };
-    githubStation.userData = ghData;
-    ghPlaque.userData = ghData;
-    ghPedestal.userData = ghData;
-    ghCore.userData = ghData;
-    this.clickableObjects.push(ghPlaque, ghPedestal, ghCore);
-
-    // -------------------------------------------------------------
-    // STATION 3 (MID-FORE DECK): 💼 LINKEDIN PROFESSIONAL NETWORK (人脈)
-    // -------------------------------------------------------------
-    const linkedinStation = new THREE.Group();
-    linkedinStation.position.set(0, 0.12, -0.65);
-    boatGroup.add(linkedinStation);
-
-    // Polished brass pedestal post
-    const liPost = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 0.36, 10), brassMat);
-    liPost.position.set(0.18, 0.18, 0);
-    this.addCartoonOutline(liPost, 0.014);
-    linkedinStation.add(liPost);
-
-    // Perched metallic origami crane in electric sapphire blue
-    const cranePerchMat = new THREE.MeshStandardMaterial({
-      color: 0x0284c7,
-      metalness: 0.75,
-      roughness: 0.25
-    });
-    const craneGroup = new THREE.Group();
-    craneGroup.position.set(0.18, 0.44, 0);
-    craneGroup.rotation.y = -Math.PI / 4;
-
-    const craneBody = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.32, 4), cranePerchMat);
-    craneBody.rotation.x = Math.PI / 3;
-    craneGroup.add(craneBody);
-
-    [-0.15, 0.15].forEach(wx => {
-      const wing = new THREE.Mesh(new THREE.BufferGeometry(), cranePerchMat);
-      const wVerts = new Float32Array([
-        0, 0, 0,
-        wx, 0.14, -0.08,
-        0, 0, -0.22
-      ]);
-      wing.geometry.setAttribute('position', new THREE.BufferAttribute(wVerts, 3));
-      craneGroup.add(wing);
-    });
-    linkedinStation.add(craneGroup);
-    this.origamiCrane = craneGroup;
-
-    // LinkedIn Plaque on Port side facing pier
-    const liPlaque = createDeckPlaque('💼 LINKEDIN', 'in/nihar-mehakare', 'Professional Network & Experience', 'CONNECT WITH ME ↗', '#38bdf8');
-    liPlaque.position.set(-0.25, 0.42, 0);
-    liPlaque.rotation.y = -Math.PI / 2;
-    liPlaque.rotation.x = -0.32;
-    linkedinStation.add(liPlaque);
-
-    const liHalo = this.createGlowHalo(0x0284c7, 0.7, 0.45);
-    liHalo.position.set(-0.1, 0.45, 0);
-    linkedinStation.add(liHalo);
-
-    const liData = {
-      targetChapter: 'contact',
-      targetAction: 'linkedin',
-      label: '💼 LINKEDIN: Connect with Nihar Mehakare'
-    };
-    linkedinStation.userData = liData;
-    liPlaque.userData = liData;
-    craneBody.userData = liData;
-    liPost.userData = liData;
-    this.clickableObjects.push(liPlaque, craneBody, liPost);
-
-    // -------------------------------------------------------------
-    // STATION 4 (FORE DECK): 📜 OFFICIAL RESUME / CV ARCHIVE (履歴書)
-    // -------------------------------------------------------------
-    const resumeStation = new THREE.Group();
-    resumeStation.position.set(0, 0.12, -1.65);
-    boatGroup.add(resumeStation);
-
-    // Curved ceremonial wooden scroll cradle (Makimono-kake)
-    const standMat = new THREE.MeshStandardMaterial({ color: 0x221a14, roughness: 0.8 });
-    const standBase = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.22), standMat);
-    standBase.position.set(0.18, 0.06, 0);
-    resumeStation.add(standBase);
-
-    [-0.16, 0.16].forEach(sx => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.18), standMat);
-      arm.position.set(0.18 + sx, 0.17, 0);
-      resumeStation.add(arm);
-    });
-
-    // High-gloss black lacquer canister (巻物筒 - Makimono Tsutsu) with gold inlays
-    const scrollTubeMat = new THREE.MeshStandardMaterial({
-      color: 0x100e0c,
-      roughness: 0.15,
-      metalness: 0.4
-    });
-    const scrollTube = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.65, 16), scrollTubeMat);
-    scrollTube.rotation.z = Math.PI / 2;
-    scrollTube.position.set(0.18, 0.26, 0);
-    this.addCartoonOutline(scrollTube, 0.012);
-    resumeStation.add(scrollTube);
-
-    // Gold-leaf caps on tube ends
-    [-0.33, 0.33].forEach(cx => {
-      const tubeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 16), brassMat);
-      tubeCap.rotation.z = Math.PI / 2;
-      tubeCap.position.set(0.18 + cx, 0.26, 0);
-      resumeStation.add(tubeCap);
-    });
-
-    // Crimson silk cord & golden tassel
-    const cordMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 });
-    const cord = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 16), cordMat);
-    cord.rotation.y = Math.PI / 2;
-    cord.position.set(0.18, 0.26, 0);
-    resumeStation.add(cord);
-
-    const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 6), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 }));
-    tassel.position.set(0.18, 0.18, 0.07);
-    resumeStation.add(tassel);
-
-    // Resume Plaque on Port side facing pier
-    const cvPlaque = createDeckPlaque('📜 RESUME // CV', 'Official Dossier', 'VIT Pune • AI / Distributed Systems', 'DOWNLOAD CV [PDF] ↓', '#f59e0b');
-    cvPlaque.position.set(-0.25, 0.42, 0);
-    cvPlaque.rotation.y = -Math.PI / 2;
-    cvPlaque.rotation.x = -0.32;
-    resumeStation.add(cvPlaque);
-
-    const cvHalo = this.createGlowHalo(0xf59e0b, 0.7, 0.45);
-    cvHalo.position.set(-0.1, 0.45, 0);
-    resumeStation.add(cvHalo);
-
-    const cvData = {
-      targetChapter: 'contact',
-      targetAction: 'resume',
-      label: '📜 RESUME: Download Official Curriculum Vitae (PDF)'
-    };
-    resumeStation.userData = cvData;
-    cvPlaque.userData = cvData;
-    scrollTube.userData = cvData;
-    standBase.userData = cvData;
-    this.clickableObjects.push(cvPlaque, scrollTube, standBase);
-
-    // -------------------------------------------------------------
-    // MASTER BOAT INTERACTION (Clicking Hull, Sail, or Mast)
-    // -------------------------------------------------------------
     const masterBoatData = {
       targetChapter: 'contact',
       targetProject: 'connect_boat',
-      label: '⛵ BOAT: "CONNECT ME" (Click to View All Channels)'
+      label: 'CONNECT ME: Open Contact Hub'
     };
     boatGroup.userData = masterBoatData;
-    floorMesh.userData = masterBoatData;
-    bowFloorMesh.userData = masterBoatData;
-    portRail.userData = masterBoatData;
-    stbdRail.userData = masterBoatData;
+    hullMesh.userData = masterBoatData;
     mast.userData = masterBoatData;
     sail.userData = masterBoatData;
-    nameplate.userData = masterBoatData;
-    this.clickableObjects.push(floorMesh, bowFloorMesh, portRail, stbdRail, mast, sail, nameplate);
+    this.clickableObjects.push(hullMesh, mast, sail);
 
     return boatGroup;
   }
@@ -9440,19 +9639,36 @@ class SpatialWorld3D {
       const icon = todBtn.querySelector('.tod-icon');
       const label = todBtn.querySelector('.tod-label');
       if (mode === 'day') {
-        if (icon) icon.textContent = '☀️';
+        if (icon) {
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        }
         if (label) label.textContent = 'DAY';
       } else if (mode === 'dusk') {
-        if (icon) icon.textContent = '🌇';
+        if (icon) {
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 18a4 4 0 0 0-8 0"/></svg>';
+        }
         if (label) label.textContent = 'DUSK';
       } else if (mode === 'night') {
-        if (icon) icon.textContent = '🌙';
+        if (icon) {
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        }
         if (label) label.textContent = 'NIGHT';
       }
     }
 
+    if (this.skyDome && this.skyDome.material) {
+      this.skyDome.material.map = this.getCartoonSkyTexture(mode);
+      this.skyDome.material.needsUpdate = true;
+    }
+
+    if (this.skyCloudMat) {
+      if (mode === 'day') this.skyCloudMat.color.setHex(0xffffff);
+      else if (mode === 'dusk') this.skyCloudMat.color.setHex(0xffc2a1);
+      else this.skyCloudMat.color.setHex(0x324873);
+    }
+
     if (mode === 'day') {
-      this.scene.fog.color.setHex(0xf6ede0);
+      this.scene.fog.color.setHex(0xeef3f6);
       if (this.ambientLight) {
         this.ambientLight.color.setHex(0xfcf6eb);
         this.ambientLight.intensity = 0.74;
@@ -9463,7 +9679,7 @@ class SpatialWorld3D {
       }
       this.candleLights.forEach(l => l.intensity = 1.0);
     } else if (mode === 'dusk') {
-      this.scene.fog.color.setHex(0xe8c8a8);
+      this.scene.fog.color.setHex(0xe8b892);
       if (this.ambientLight) {
         this.ambientLight.color.setHex(0xcaa090);
         this.ambientLight.intensity = 0.62;
@@ -9474,7 +9690,7 @@ class SpatialWorld3D {
       }
       this.candleLights.forEach(l => l.intensity = 1.8);
     } else if (mode === 'night') {
-      this.scene.fog.color.setHex(0x121724);
+      this.scene.fog.color.setHex(0x18243c);
       if (this.ambientLight) {
         this.ambientLight.color.setHex(0x222838);
         this.ambientLight.intensity = 0.42;
@@ -9521,7 +9737,7 @@ class SpatialWorld3D {
 
     const projectData = {
       architech: {
-        seal: '構', code: 'PRJ_01 // AST ENGINE',
+        seal: '01', code: 'PRJ_01 // AST ENGINE',
         title: 'ARCHITECH KNOWLEDGE GRAPH',
         desc: 'Automated abstract syntax tree extraction with recursive sub-graph query optimization in Python & Neo4j.',
         metrics: [
@@ -9531,11 +9747,11 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('⚡ ARCHITECH: AST Knowledge Graph nodes verified. Query response: 12ms // Status: 200 OK');
+          alert('ARCHITECH: AST Knowledge Graph nodes verified. Query response: 12ms // Status: 200 OK');
         }
       },
       eventix: {
-        seal: '券', code: 'PRJ_02 // SOLANA PROTOCOL',
+        seal: '02', code: 'PRJ_02 // SOLANA PROTOCOL',
         title: 'EVENTIX DECENTRALIZED TICKETING',
         desc: 'Dynamic bonding curve ticketing protocol on Solana Devnet with anti-scalping cryptographic verification.',
         metrics: [
@@ -9545,11 +9761,11 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('⚡ EVENTIX: Anchor devnet connection established. Signature hash valid.');
+          alert('EVENTIX: Anchor devnet connection established. Signature hash valid.');
         }
       },
       agrisaksham: {
-        seal: '農', code: 'PRJ_03 // VISION AI',
+        seal: '03', code: 'PRJ_03 // VISION AI',
         title: 'AGRISAKSHAM CROP PATHOLOGY',
         desc: 'Edge-optimized YOLOv8 diagnostic computer vision model classifying crop blight with 98.4% precision.',
         metrics: [
@@ -9559,11 +9775,11 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('⚡ AGRISAKSHAM: YOLOv8 inference pipeline active. Confidence: 98.4% OK');
+          alert('AGRISAKSHAM: YOLOv8 inference pipeline active. Confidence: 98.4% OK');
         }
       },
       agentswarm: {
-        seal: '群', code: 'PRJ_04 // MULTI-AGENT',
+        seal: '04', code: 'PRJ_04 // MULTI-AGENT',
         title: 'AUTONOMOUS REASONING SWARM',
         desc: 'Multi-agent orchestration ring coordinating LangGraph tasks with Groq Llama 3 high-throughput inference.',
         metrics: [
@@ -9573,11 +9789,11 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('⚡ AGENT SWARM: Consensus verified across 4 worker agents.');
+          alert('AGENT SWARM: Consensus verified across 4 worker agents.');
         }
       },
       drift_bottle: {
-        seal: '心', code: 'DISPATCH // 漂流瓶',
+        seal: '05', code: 'DISPATCH // ARCHIVE',
         title: 'FOUNDER DRIFT BOTTLE DISPATCH',
         desc: '“To construct artificial intelligence is to carve water with stone—it demands reverence for fundamental laws and the courage to engineer without precedent.”',
         metrics: [
@@ -9587,25 +9803,25 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playPaperRustle();
-          alert('📜 Drift Bottle: Dispatch received from Nihar Mehakare: "Let us build systems that expand human potential."');
+          alert('Drift Bottle: Dispatch received from Nihar Mehakare: "Let us build systems that expand human potential."');
         }
       },
       tea_hearth: {
-        seal: '茶', code: 'IRORI // 囲炉裏',
+        seal: '06', code: 'ATELIER // HEARTH',
         title: 'TRADITIONAL ZEN TEA HEARTH',
         desc: 'Simmering cast-iron Tetsubin kettle over volcanic ash embers. A moment of quiet reflection amidst recursive compilation.',
         metrics: [
           { val: 'Uji Matcha', lbl: 'Ceremonial' },
           { val: 'Cast Iron', lbl: 'Tetsubin' },
-          { val: 'Charcoal', lbl: 'Binchōtan' }
+          { val: 'Charcoal', lbl: 'Binchotan' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playKettleSizzle();
-          alert('🍵 A bowl of freshly whisked ceremonial matcha has been served. "虚心坦懐" (Open heart, clear mind).');
+          alert('A bowl of freshly whisked ceremonial matcha has been served.');
         }
       },
       about_skills: {
-        seal: '技', code: 'SKILLS // 技能目録',
+        seal: '07', code: 'SKILLS // DIRECTORY',
         title: 'TECHNICAL ARSENAL & PROFICIENCY',
         desc: 'Comprehensive mastery across Java, Python, Spring Boot, PyTorch, RAG Pipelines, Vector Search, and High-Throughput Backends.',
         metrics: [
@@ -9619,7 +9835,7 @@ class SpatialWorld3D {
         }
       },
       about_education: {
-        seal: '学', code: 'ACADEMICS // 学歴',
+        seal: '08', code: 'ACADEMICS // DEGREE',
         title: 'VIT PUNE COMPUTER ENGINEERING',
         desc: 'Bachelor of Technology in Computer Science & Engineering (AI & ML) at Vishwakarma Institute of Technology, Pune.',
         metrics: [
@@ -9633,7 +9849,7 @@ class SpatialWorld3D {
         }
       },
       about_leadership: {
-        seal: '導', code: 'LEADERSHIP // 統率',
+        seal: '09', code: 'LEADERSHIP // MANIFESTO',
         title: 'ENGINEERING LEADERSHIP & MANIFESTO',
         desc: 'Directing AI engineering teams, mentoring developer cohorts, and architecting solutions recognized at Smart India Hackathon.',
         metrics: [
@@ -9647,11 +9863,17 @@ class SpatialWorld3D {
         }
       },
       spotify_turntable: {
-        seal: '音', code: 'HI-FI // 音響レコード',
-        title: 'SPOTIFY HIGH-FIDELITY VINYL TURNTABLE',
-        desc: 'Analog acoustic sanctuary featuring direct live sync with Nihar’s Spotify listening data, vacuum tube analog amplification, and vinyl microgrooves.',
+        seal: '10', code: this.spotifyDisplayBoard?.liveInfo?.isLive ? 'SPOTIFY // CURRENTLY PLAYING' : 'SPOTIFY // LAST PLAYED',
+        title: this.spotifyDisplayBoard?.liveInfo?.title
+          ? `${this.spotifyDisplayBoard.liveInfo.title} — ${this.spotifyDisplayBoard.liveInfo.artist}`
+          : 'SPOTIFY HIGH-FIDELITY VINYL TURNTABLE',
+        desc: this.spotifyDisplayBoard?.liveInfo?.title
+          ? (this.spotifyDisplayBoard.liveInfo.isLive
+              ? `Currently spinning live on Spotify from "${this.spotifyDisplayBoard.liveInfo.album || 'Spotify Session'}" through the analog tube amplifier.`
+              : `Last played track (${this.spotifyDisplayBoard.liveInfo.timeAgo || 'recent'}) queued inside the Hi-Fi Listening Lounge.`)
+          : 'Analog acoustic sanctuary featuring direct live sync with Nihar’s Spotify listening data, vacuum tube analog amplification, and vinyl microgrooves.',
         metrics: [
-          { val: '320 kbps', lbl: 'Audio Stream' },
+          { val: this.spotifyDisplayBoard?.liveInfo?.isLive ? 'LIVE NOW' : (this.spotifyDisplayBoard?.liveInfo?.timeAgo || 'Standby'), lbl: 'Playback State' },
           { val: '14 Bands', lbl: 'Spectrum EQ' },
           { val: '33⅓ RPM', lbl: 'Platter Speed' }
         ],
@@ -9661,7 +9883,7 @@ class SpatialWorld3D {
         }
       },
       gaming_arcade: {
-        seal: '遊', code: 'ARCADE // 電脳筐体',
+        seal: '11', code: 'ARCADE // TELEMETRY',
         title: 'NEO-PUNE TACTICAL ARCADE CABINET',
         desc: 'High-stress tactical FPS clutch discipline, split-second utility timing, and crisp crosshair mechanics on 240Hz esports displays.',
         metrics: [
@@ -9675,7 +9897,7 @@ class SpatialWorld3D {
         }
       },
       valorant_spike: {
-        seal: '核', code: 'RADIANT // スパイク',
+        seal: '12', code: 'RADIANT // PROTOCOL',
         title: 'RADIANT SPIKE ENERGY CORE',
         desc: 'Geometric tactical defuse core forged from pure Radiant energy shards. High clutch focus and site retake precision.',
         metrics: [
@@ -9685,12 +9907,12 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('⚡ RADIANT CORE: Tactical defuse simulation verified. Ascendant 1 combat rating.');
+          alert('RADIANT CORE: Tactical defuse simulation verified. Ascendant 1 combat rating.');
         }
       },
       elden_grace: {
-        seal: '祝', code: 'GRACE // 祝福の光',
-        title: 'SITE OF LOST GRACE (祝福)',
+        seal: '13', code: 'CHECKPOINT // GRACE',
+        title: 'SITE OF LOST GRACE',
         desc: '“Touch lost grace. Golden rays guide the Tarnished through punishing pattern recognition and spatial architectural bosses.”',
         metrics: [
           { val: '185 hrs', lbl: 'Playtime' },
@@ -9699,13 +9921,13 @@ class SpatialWorld3D {
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playGraceChime();
-          alert('✨ SITE OF GRACE DISCOVERED: Rest and reflect. "Hesitation is defeat."');
+          alert('SITE OF GRACE DISCOVERED: Rest and reflect. "Hesitation is defeat."');
         }
       },
       cyberpunk_station: {
-        seal: '電', code: 'CYBER // 電脳要塞',
+        seal: '14', code: 'CYBER // WORKSTATION',
         title: 'CYBERPUNK 2077 SAMURAI RIG',
-        desc: 'Ray-traced Night City transhumanist battlestation with liquid-cooled custom computing and holographic Samurai Oni optics.',
+        desc: 'Ray-traced Night City transhumanist battlestation with liquid-cooled custom computing and holographic optics.',
         metrics: [
           { val: '120 hrs', lbl: 'Night City' },
           { val: '4K HDR', lbl: 'Ray Tracing' },
@@ -9717,7 +9939,7 @@ class SpatialWorld3D {
         }
       },
       connect_boat: {
-        seal: '結', code: 'VESSEL // 連絡船',
+        seal: '15', code: 'VESSEL // DISPATCH',
         title: 'CONNECT ME // DISPATCH VESSEL',
         desc: 'Official communications vessel of Nihar Mehakare. Direct access to developer channels, repositories, professional network, and official credentials.',
         metrics: [
@@ -9729,11 +9951,81 @@ class SpatialWorld3D {
           if (this.audioEngine) this.audioEngine.playPaperRustle();
           if (window.openContact) window.openContact();
         }
+      },
+      timeline_2022: {
+        seal: '22', code: '2022 // FOUNDATION',
+        title: 'VIT PUNE · B.TECH CSE (AI & ML)',
+        desc: 'Commenced Computer Science & Engineering (AI & ML) degree at Vishwakarma Institute of Technology, Pune — building core mastery in algorithms, distributed backends, and neural architectures.',
+        metrics: [
+          { val: '2022–26', lbl: 'Degree Span' },
+          { val: '9.13 CGPA', lbl: 'Academic Standing' },
+          { val: 'VIT Pune', lbl: 'Foundation' }
+        ],
+        testAction: () => {
+          if (this.audioEngine) this.audioEngine.playTempleGong(120);
+          if (window.openExperience) window.openExperience();
+        }
+      },
+      timeline_2024: {
+        seal: '24', code: '2024 // NATIONAL STAGE',
+        title: 'SMART INDIA HACKATHON FINALIST',
+        desc: 'Advanced to the Smart India Hackathon national finale architecting rapid end-to-end AI + edge inference prototypes and resilient API services under national competition deadlines.',
+        metrics: [
+          { val: '2024', lbl: 'Milestone Year' },
+          { val: 'Finalist', lbl: 'SIH National' },
+          { val: 'Top 1%', lbl: 'Cohort Tier' }
+        ],
+        testAction: () => {
+          if (this.audioEngine) this.audioEngine.playFurinChime();
+          if (window.openExperience) window.openExperience();
+        }
+      },
+      timeline_2025: {
+        seal: '25', code: '2025 // INDUSTRY LEAD',
+        title: 'PASSION INFO TECH · AI TEAM LEAD',
+        desc: 'Directed a 5-member engineering team delivering a semantic RAG retrieval & LLM synthesis platform across multi-scripture knowledge bases in Pune (July–Dec 2025).',
+        metrics: [
+          { val: 'Jul–Dec 25', lbl: 'Tenure' },
+          { val: '5 Devs', lbl: 'Team Led' },
+          { val: 'RAG + LLM', lbl: 'Production Stack' }
+        ],
+        testAction: () => {
+          if (this.audioEngine) this.audioEngine.playTempleGong(150);
+          if (window.openExperience) window.openExperience();
+        }
+      },
+      timeline_2026: {
+        seal: '26', code: '2026 // PRODUCTION AI',
+        title: 'ATLAS CORPCO · AI & COMPUTER VISION LEAD',
+        desc: 'Led industry-sponsored platforms for automated chemical alloy identification from PDF lab telemetry and OpenCV + Tesseract CAD engineering error ingestion (Jan–May 2026).',
+        metrics: [
+          { val: 'Jan–May 26', lbl: 'Tenure' },
+          { val: '2 Platforms', lbl: 'Shipped Systems' },
+          { val: 'CV + APIs', lbl: 'Core Engine' }
+        ],
+        testAction: () => {
+          if (this.audioEngine) this.audioEngine.playTempleGong(170);
+          if (window.openExperience) window.openExperience();
+        }
+      },
+      timeline_next: {
+        seal: 'NOW', code: 'PRESENT // SANCTUARY ARCHITECT',
+        title: 'CHRONOS GATE · FULL CAREER TIMELINE',
+        desc: 'Synthesizing autonomous multi-agent swarms, AST code intelligence (ARCHITECH), and real-time 3D spatial engineering into interactive production systems.',
+        metrics: [
+          { val: '2022–2026', lbl: 'Timeline Span' },
+          { val: 'Agentic AI', lbl: 'Focus Area' },
+          { val: 'Active', lbl: 'Available' }
+        ],
+        testAction: () => {
+          if (this.audioEngine) this.audioEngine.playGraceChime();
+          if (window.openExperience) window.openExperience();
+        }
       }
     };
 
     const data = projectData[targetProject] || {
-      seal: '略', code: 'ATELIER // DOSSIER',
+      seal: '00', code: 'ATELIER // DOSSIER',
       title: 'NIHAR MEHAKARE ATELIER',
       desc: 'AI/ML Engineering, Distributed Systems, and High-Performance Spatial Architectures.',
       metrics: [
@@ -9833,7 +10125,7 @@ class SpatialWorld3D {
     const zonePill = document.getElementById('webgl-zone-pill');
     if (zonePill) {
       const zoneNameEl = zonePill.querySelector('.zone-name');
-      if (zoneNameEl) zoneNameEl.textContent = 'SANCTUARY GATE // 鳥居・正門';
+      if (zoneNameEl) zoneNameEl.textContent = 'SANCTUARY GATE // 2022–2026';
     }
 
     document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
@@ -9852,8 +10144,8 @@ class SpatialWorld3D {
       const progress = Math.min(elapsed / duration, 1);
       const ease = 1 - Math.pow(1 - progress, 5);
 
-      if (this.leftDoor) this.leftDoor.position.x = -1.08 - (ease * 1.6);
-      if (this.rightDoor) this.rightDoor.position.x = 1.08 + (ease * 1.6);
+      if (this.leftDoor) this.leftDoor.position.x = -1.08 - (ease * 2.12);
+      if (this.rightDoor) this.rightDoor.position.x = 1.08 + (ease * 2.12);
 
       if (progress < 1) {
         requestAnimationFrame(animateDoors);
@@ -9875,7 +10167,7 @@ class SpatialWorld3D {
       if (this.isFull3DMode && this.doorsOpen) {
         targetPos = new THREE.Vector3(0, 1.85, 3.5);
         targetLook = new THREE.Vector3(0, 1.65, -15);
-        zoneName = 'SANCTUARY GATE // 鳥居・正門';
+        zoneName = 'SANCTUARY GATE // 2022–2026';
       } else {
         targetPos = this.waypoints.hero.pos;
         targetLook = this.waypoints.hero.look;
@@ -9890,6 +10182,9 @@ class SpatialWorld3D {
     }
 
     this.currentZone = zoneId;
+    if (zoneId === 'spotify' && typeof window.refreshSpotifyLive === 'function') {
+      window.refreshSpotifyLive();
+    }
     const footY = this.getWalkableHeightAt(targetPos.x, targetPos.z, 0.5);
     this.playerPos.set(targetPos.x, footY, targetPos.z);
     this.resolvePlayerCollisions(this.playerPos, footY);
@@ -9911,8 +10206,9 @@ class SpatialWorld3D {
 
     if (this.isFull3DMode) {
       // Frame follow camera cleanly behind Nihar's Roblox character looking at zone
-      const camX = THREE.MathUtils.clamp(this.playerPos.x - lookDir.x * 4.5, -51.5, 51.5);
-      const camZ = THREE.MathUtils.clamp(this.playerPos.z - lookDir.z * 4.5, -91.5, 25);
+      const followDist = this.getFollowDistance();
+      const camX = THREE.MathUtils.clamp(this.playerPos.x - lookDir.x * followDist, -51.5, 51.5);
+      const camZ = THREE.MathUtils.clamp(this.playerPos.z - lookDir.z * followDist, -95, 25);
       const camY = Math.max(this.playerPos.y + 2.35, this.getTerrainElevation(camX, camZ) + 0.65);
       this.targetCameraPos.set(camX, camY, camZ);
       this.targetCameraLook.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
@@ -10016,9 +10312,10 @@ class SpatialWorld3D {
           this.playerAvatar.rotation.y = this.playerYaw;
         }
 
-        const camX = THREE.MathUtils.clamp(this.playerPos.x - fwd.x * 4.5, -51.5, 51.5);
-        const camZ = THREE.MathUtils.clamp(this.playerPos.z - fwd.z * 4.5, -91.5, 25);
-        const camY = Math.max(this.playerPos.y + 2.35, this.getTerrainElevation(camX, camZ) + 0.65);
+        const followDist = this.getFollowDistance();
+        const camX = THREE.MathUtils.clamp(this.playerPos.x - fwd.x * followDist, -51.5, 51.5);
+        const camZ = THREE.MathUtils.clamp(this.playerPos.z - fwd.z * followDist, -95, 25);
+        const camY = Math.max(this.playerPos.y + (followDist > 5 ? 2.6 : 2.35), this.getTerrainElevation(camX, camZ) + 0.65);
         this.camera.position.set(camX, camY, camZ);
         this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
         this.controls.update();
@@ -10027,6 +10324,15 @@ class SpatialWorld3D {
       if (this.playerAvatar) this.playerAvatar.visible = false;
       if (this.renderer && !this.isMobile) {
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
+      }
+      const hudOverlayEl = document.getElementById('webgl-hud-overlay');
+      const dockToggleEl = document.getElementById('webgl-hud-dock-toggle');
+      if (hudOverlayEl) hudOverlayEl.classList.remove('hud-dock-open');
+      if (dockToggleEl) {
+        dockToggleEl.classList.remove('active');
+        dockToggleEl.setAttribute('aria-expanded', 'false');
+        const lbl = dockToggleEl.querySelector('.dock-toggle-label');
+        if (lbl) lbl.textContent = 'ZONES & TOOLS';
       }
       container.classList.remove('cinematic-3d-active');
       if (toggleBtn) toggleBtn.classList.remove('active');
@@ -10057,9 +10363,8 @@ class SpatialWorld3D {
   bindEvents() {
     window.addEventListener('resize', () => {
       const w = window.innerWidth;
-      const h = window.innerHeight;
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
+      const h = Math.max(1, window.innerHeight);
+      this.updateResponsiveCamera();
       this.renderer.setSize(w, h);
     });
 
@@ -10350,6 +10655,13 @@ class SpatialWorld3D {
       minimapClose.addEventListener('click', () => this.hideMinimap());
     }
 
+    const minimapModal = document.getElementById('webgl-minimap-modal');
+    if (minimapModal) {
+      minimapModal.addEventListener('click', (e) => {
+        if (e.target === minimapModal) this.hideMinimap();
+      });
+    }
+
     // Time of Day Button
     const todBtn = document.getElementById('webgl-tod-btn');
     if (todBtn) {
@@ -10365,6 +10677,23 @@ class SpatialWorld3D {
       soundBtn.addEventListener('click', (e) => {
         e.preventDefault();
         if (this.audioEngine) this.audioEngine.toggle();
+      });
+    }
+
+    // Collapsible HUD Bottom Dock Toggle (Zones & Scene Tools)
+    const hudOverlay = document.getElementById('webgl-hud-overlay');
+    const dockToggleBtn = document.getElementById('webgl-hud-dock-toggle');
+    if (hudOverlay && dockToggleBtn) {
+      dockToggleBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      dockToggleBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      dockToggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = hudOverlay.classList.toggle('hud-dock-open');
+        dockToggleBtn.classList.toggle('active', isOpen);
+        dockToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        const label = dockToggleBtn.querySelector('.dock-toggle-label');
+        if (label) label.textContent = isOpen ? 'HIDE MENU' : 'ZONES & TOOLS';
       });
     }
 
@@ -10434,14 +10763,19 @@ class SpatialWorld3D {
     const base = document.getElementById('joystick-base');
     const stick = document.getElementById('joystick-stick');
     const sprintBtn = document.getElementById('touch-sprint-btn');
+    const jumpBtn = document.getElementById('touch-jump-btn');
     if (!base || !stick) return;
 
     let activeTouchId = null;
     let baseRect = null;
-    const maxRadius = 36; // px travel distance
+    const getMaxRadius = () => {
+      const w = baseRect ? baseRect.width : (base.clientWidth || 84);
+      return Math.max(24, Math.min(36, Math.round(w * 0.34)));
+    };
 
     const updateStick = (clientX, clientY) => {
       if (!baseRect) baseRect = base.getBoundingClientRect();
+      const maxRadius = getMaxRadius();
       const centerX = baseRect.left + baseRect.width / 2;
       const centerY = baseRect.top + baseRect.height / 2;
 
@@ -10538,6 +10872,8 @@ class SpatialWorld3D {
 
     // Mobile Run / Sprint Toggle Button
     if (sprintBtn) {
+      sprintBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      sprintBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
       sprintBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -10549,6 +10885,35 @@ class SpatialWorld3D {
         }
         if (navigator.vibrate) {
           navigator.vibrate(25);
+        }
+      });
+    }
+
+    // Mobile Touch Jump Button
+    if (jumpBtn) {
+      const startJump = (e) => {
+        if (!this.isFull3DMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        this.keys.Space = true;
+        jumpBtn.classList.add('active');
+        if (navigator.vibrate) navigator.vibrate(15);
+      };
+      const endJump = (e) => {
+        e.stopPropagation();
+        this.keys.Space = false;
+        jumpBtn.classList.remove('active');
+      };
+      jumpBtn.addEventListener('touchstart', startJump, { passive: false });
+      jumpBtn.addEventListener('touchend', endJump, { passive: false });
+      jumpBtn.addEventListener('touchcancel', endJump, { passive: false });
+      jumpBtn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') startJump(e);
+      });
+      window.addEventListener('pointerup', () => {
+        if (jumpBtn.classList.contains('active')) {
+          this.keys.Space = false;
+          jumpBtn.classList.remove('active');
         }
       });
     }
@@ -10822,7 +11187,7 @@ class SpatialWorld3D {
 
       // World boundary clamping on character
       this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, -51.5, 51.5);
-      this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, -91.5, 25);
+      this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, -92.1, 25);
 
       // Terrain, Hill, Bridge, Pier Elevation, Gravity & Space Jump Physics
       const px = this.playerPos.x;
@@ -11188,13 +11553,23 @@ class SpatialWorld3D {
         led.mesh.material.color.setHex(isOn ? led.baseColor : 0x1a1a1a);
       }
 
-      // 26. Waypoint Portal Energy Rings Rotation & Pulse
+      // 26. Waypoint Portal Energy Rings & Sanctuary Chronos Dial Rotation
       for (let idx = 0; idx < this.waypointPortals.length; idx++) {
         const wp = this.waypointPortals[idx];
         wp.ring.rotation.z = time * 0.5 + idx;
         const pulse = Math.sin(time * 2.5 + idx) * 0.5 + 0.5;
         wp.ring.material.opacity = 0.4 + pulse * 0.45;
         wp.ring.scale.setScalar(0.96 + pulse * 0.08);
+      }
+
+      for (let idx = 0; idx < this.sanctuaryTimeRings.length; idx++) {
+        const tr = this.sanctuaryTimeRings[idx];
+        tr.mesh.rotation.z = tr.baseZ + time * tr.speed;
+      }
+      for (let idx = 0; idx < this.timelineOrbNodes.length; idx++) {
+        const orb = this.timelineOrbNodes[idx];
+        orb.group.position.y = orb.baseY + Math.sin(time * 2.0 + orb.phase) * 0.06;
+        orb.ring.rotation.z = time * 0.45 + orb.phase;
       }
 
       // 27. Tea Hearth Kettle Steam
@@ -11334,6 +11709,21 @@ class SpatialWorld3D {
       if (this.minimapActive && nowMs - (this._lastMinimapUpdate || 0) > 50) {
         this._lastMinimapUpdate = nowMs;
         this.drawMinimap();
+      }
+    }
+
+    if (this.skyDome) {
+      this.skyDome.rotation.y += delta * 0.003;
+    }
+
+    if (this.skyClouds && this.skyClouds.length > 0) {
+      for (let i = 0; i < this.skyClouds.length; i++) {
+        const c = this.skyClouds[i];
+        c.group.position.x += c.speed * delta;
+        c.group.position.y = c.baseY + Math.sin(time * 0.4 + c.phase) * 0.35;
+        if (c.group.position.x > 250) {
+          c.group.position.x = -250;
+        }
       }
     }
 

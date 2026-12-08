@@ -130,14 +130,14 @@ function initMicroInteractions() {
         if (label) label.textContent = soundEnabled ? 'SFX ON' : 'SFX';
       });
       if (soundEnabled) playClickSound(560);
-      showHudOutput(soundEnabled ? '墨音 // Sound Synthesizer: ACTIVE' : '墨音 // Sound Synthesizer: MUTED');
+      showHudOutput(soundEnabled ? 'Sound Synthesizer: ACTIVE' : 'Sound Synthesizer: MUTED');
     });
   });
 
   // ============================================
-  // 2. KINETIC SUMI TEXT SCRAMBLE / CALLIGRAPHIC SHIMMER (Bulbs & 2xA style)
+  // 2. KINETIC TEXT SCRAMBLE / MONOSPACE SHIMMER
   // ============================================
-  const GLYPHS = '知術道創墨印書気響龍零壱弐参肆伍陸漆捌玖拾・—/[]†‡§※★';
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-*/=_';
 
   function scrambleElement(el, targetText, duration = 650) {
     if (el._isScrambling) return;
@@ -321,7 +321,7 @@ function initMicroInteractions() {
     // Update nav velocity readout
     if (navVelocity) {
       const displayVel = Math.abs(Math.round(currentVelocity * 10));
-      navVelocity.innerHTML = `<span class="telemetry-kanji">速</span> ${displayVel} px/s`;
+      navVelocity.innerHTML = `<span class="telemetry-kanji">VEL</span> ${displayVel} px/s`;
     }
 
     // Accelerate calligraphic ribbon marquee with scroll velocity (Ollivere & Danilo style)
@@ -339,7 +339,7 @@ function initMicroInteractions() {
       targetVelocity = 0;
       isScrollDecaying = false;
       document.documentElement.style.setProperty('--scroll-velocity-skew', '0deg');
-      if (navVelocity) navVelocity.innerHTML = '<span class="telemetry-kanji">速</span> 0 px/s';
+      if (navVelocity) navVelocity.innerHTML = '<span class="telemetry-kanji">VEL</span> 0 px/s';
       if (ribbonTrack) ribbonTrack.style.animationDuration = '32s';
     }
   }
@@ -413,25 +413,25 @@ function initMicroInteractions() {
 
       if (target.classList.contains('project-ext-link') || target.tagName === 'A' && target.target === '_blank') {
         inkCircle.className = 'ink-cursor-circle link';
-        if (inkIcon) inkIcon.textContent = '印 EXPLORE ↗';
+        if (inkIcon) inkIcon.textContent = 'EXPLORE ↗';
       } else if (target.closest('.journey-next-card')) {
         inkCircle.className = 'ink-cursor-circle link';
-        if (inkIcon) inkIcon.textContent = '巻 TURN PAGE ↗';
+        if (inkIcon) inkIcon.textContent = 'TURN PAGE ↗';
       } else if (target.closest('.spotify-parchment-card') || target.closest('.paper-spotify-section') || target.classList.contains('spotify-track-row')) {
         inkCircle.className = 'ink-cursor-circle spotify';
-        if (inkIcon) inkIcon.textContent = '聴 LISTEN ♬';
+        if (inkIcon) inkIcon.textContent = 'LISTEN';
       } else if (target.closest('.paper-timeline-viewport')) {
         inkCircle.className = 'ink-cursor-circle drag';
-        if (inkIcon) inkIcon.textContent = '頁 DRAG ⇄';
+        if (inkIcon) inkIcon.textContent = 'DRAG';
       } else if (target.closest('.rotating-scroll-badge')) {
         inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = '筆 DISPATCH';
+        if (inkIcon) inkIcon.textContent = 'DISPATCH';
       } else if (target.closest('.paper-skill-card')) {
         inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = '録 LEDGER';
+        if (inkIcon) inkIcon.textContent = 'LEDGER';
       } else if (target.closest('.paper-project-card, .project-card-body-grid')) {
         inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = '墨 3D TILT';
+        if (inkIcon) inkIcon.textContent = '3D TILT';
       } else {
         inkCircle.className = 'ink-cursor-circle active';
         if (inkIcon) inkIcon.textContent = '';
@@ -492,9 +492,9 @@ function initMicroInteractions() {
       };
       const timeStr = new Intl.DateTimeFormat('en-GB', options).format(now);
       const [hh, mm, ss] = timeStr.split(':');
-      navClock.innerHTML = `<span class="telemetry-kanji">印</span> PUNE ${hh}<span class="clock-colon">:</span>${mm}<span class="clock-colon">:</span>${ss} IST`;
+      navClock.innerHTML = `<span class="telemetry-kanji">IST</span> PUNE ${hh}<span class="clock-colon">:</span>${mm}<span class="clock-colon">:</span>${ss}`;
     } catch (e) {
-      navClock.innerHTML = '<span class="telemetry-kanji">印</span> PUNE 15:45 IST';
+      navClock.innerHTML = '<span class="telemetry-kanji">IST</span> PUNE 15:45';
     }
   }
   if (navClock) {
@@ -531,26 +531,26 @@ function initMicroInteractions() {
 
   function showHudOutput(text) {
     if (!cmdOutput) return;
-    cmdOutput.innerHTML = `<div><span style="color:#8c2a22; font-weight:700;">※ 墨記 ➔</span> ${text}</div>`;
+    cmdOutput.innerHTML = `<div><span style="color:#8c2a22; font-weight:700;">CMD -&gt;</span> ${text}</div>`;
   }
 
   function executeCommand(cmd) {
     const raw = cmd.trim().toLowerCase();
     playClickSound(480);
 
-    if (raw === '/about' || raw === '/略歴' || raw === 'about') {
+    if (raw === '/about' || raw === 'about') {
       closeCommandHud();
       const btn = document.getElementById('nav-about-btn');
       if (btn) btn.click();
-    } else if (raw === '/projects' || raw === '/制作' || raw === 'projects') {
+    } else if (raw === '/projects' || raw === 'projects') {
       closeCommandHud();
       const btn = document.getElementById('nav-projects-btn');
       if (btn) btn.click();
-    } else if (raw === '/experience' || raw === '/経歴' || raw === 'experience') {
+    } else if (raw === '/experience' || raw === 'experience') {
       closeCommandHud();
       const btn = document.getElementById('nav-experience-btn');
       if (btn) btn.click();
-    } else if (raw === '/gaming' || raw === '/games' || raw === '/play' || raw === '/遊' || raw === 'gaming') {
+    } else if (raw === '/gaming' || raw === '/games' || raw === '/play' || raw === 'gaming') {
       closeCommandHud();
       if (typeof window.openGamingSection === 'function') window.openGamingSection();
     } else if (raw === '/spotify' || raw === '/music' || raw === '/soundtrack' || raw === 'spotify') {
@@ -562,16 +562,16 @@ function initMicroInteractions() {
     } else if (raw === '/telegram' || raw === '/tg') {
       closeCommandHud();
       window.open('https://t.me/nhr_091', '_blank');
-    } else if (raw === '/contact' || raw === '/連絡' || raw === 'contact') {
+    } else if (raw === '/contact' || raw === 'contact') {
       closeCommandHud();
       const btn = document.getElementById('nav-contact-btn');
       if (btn) btn.click();
-    } else if (raw === '/sound' || raw === '/音') {
+    } else if (raw === '/sound') {
       const sToggle = document.getElementById('sound-toggle');
       if (sToggle) sToggle.click();
-      showHudOutput(`墨音 // Sound Synthesizer: ${soundEnabled ? 'ACTIVE' : 'MUTED'}`);
-    } else if (raw === '/matrix' || raw === '/墨') {
-      showHudOutput('墨印展開 — Calligraphic Kanji shimmer initiated across manuscript chapters.');
+      showHudOutput(`Sound Synthesizer: ${soundEnabled ? 'ACTIVE' : 'MUTED'}`);
+    } else if (raw === '/matrix') {
+      showHudOutput('Text shimmer initiated across manuscript chapters.');
       document.querySelectorAll('.text-scramble, [data-scramble]').forEach(el => {
         scrambleElement(el, el.dataset.scramble || el.textContent.trim(), 1200);
       });
@@ -579,7 +579,7 @@ function initMicroInteractions() {
     } else if (raw.startsWith('/')) {
       showHudOutput(`Unknown chapter "${raw}". Chapters available: /about, /projects, /experience, /gaming, /spotify, /contact, /instagram, /telegram, /sound, /matrix`);
     } else if (raw.length > 0) {
-      showHudOutput(`書簡記録: "${cmd}" — Dispatch inscribed in journal archives. Direct correspondence: niharmehakare@gmail.com`);
+      showHudOutput(`Dispatch recorded: "${cmd}". Direct correspondence: niharmehakare@gmail.com`);
       if (cmdInput) cmdInput.value = '';
     }
   }
@@ -808,8 +808,8 @@ function initMicroInteractions() {
           readoutBox = document.createElement('div');
           readoutBox.className = 'terminal-readout-box';
           readoutBox.innerHTML = `
-            <div class="terminal-line"><span>習熟度 // PROFICIENCY</span> <span class="terminal-dots">${data.level}</span></div>
-            <div class="terminal-status-tag"><span>【印】</span> 現況 // ${data.status}</div>
+            <div class="terminal-line"><span>PROFICIENCY</span> <span class="terminal-dots">${data.level}</span></div>
+            <div class="terminal-status-tag"><span>STATUS //</span> ${data.status}</div>
           `;
           card.appendChild(readoutBox);
         } else {

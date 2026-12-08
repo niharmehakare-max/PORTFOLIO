@@ -106,7 +106,7 @@ function initStudioLab() {
         '> AST Tree parsed: 1,420 nodes loaded.',
         '> Coupling density: 0.142 (Optimal)',
         '> Blast radius contained: 3 services.',
-        '> Zero cycles detected. ARCHITECH STABLE ✓'
+        '> Zero cycles detected. ARCHITECH STABLE [OK]'
       ];
 
       lines.forEach((line, i) => {
