@@ -571,4 +571,46 @@
   }
 }
 
+.contact-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+}
+
+.contact-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.78rem;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(58, 52, 44, 0.24);
+  border-radius: 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1c1a17;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.contact-action-pill:hover {
+  background: #1c1a17;
+  color: #f5f0e6;
+  border-color: #1c1a17;
+  transform: translateY(-1px);
+}
+
+.contact-action-pill.primary {
+  background: #8c2a22;
+  color: #fcf9f2;
+  border-color: #8c2a22;
+}
+
+.contact-action-pill.primary:hover {
+  background: #6d1f19;
+  border-color: #6d1f19;
+}
+
 

@@ -89,9 +89,36 @@ function initStudioLab() {
     window.addEventListener('touchend', onPointerUp);
   }
 
-  // Terminal Live Diagnostics Button Simulator
+  // Terminal Live Diagnostics Button Simulator (context-aware per CRT panel)
+  const panelDiagnostics = [
+    [
+      '> Tree-sitter AST parsed: 1,420 symbols indexed.',
+      '> Qdrant + bge-base-en-v1.5 vectors synchronized.',
+      '> MCP server graph & blast-radius checks ready.',
+      '> Zero circular anomalies. ARCHITECH STABLE [OK]'
+    ],
+    [
+      '> Solana devnet Anchor program hash verified.',
+      '> On-chain resale cap & price ceiling: ENFORCED.',
+      '> Metaplex NFT metadata & IPFS CID confirmed.',
+      '> Anti-scalping protocol invariants PASSED [OK]'
+    ],
+    [
+      '> TensorFlow & Scikit-Learn weights loaded.',
+      '> Disease classifier + fertilizer recommender ready.',
+      '> Vosk offline voice recognizer & pyttsx3 active.',
+      '> AGRISAKSHAM diagnosis pipeline READY [OK]'
+    ],
+    [
+      '> Static PE extractor: 174 pefile features active.',
+      '> Behavioral telemetry model: 33 live features.',
+      '> Ryu OpenFlow 1.3 + EWMA spike guard armed.',
+      '> Dual Random Forest & SDN defense ONLINE [OK]'
+    ]
+  ];
+
   const diagnosticBtns = document.querySelectorAll('.terminal-run-btn');
-  diagnosticBtns.forEach(btn => {
+  diagnosticBtns.forEach((btn, idx) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -102,12 +129,7 @@ function initStudioLab() {
       btn.textContent = 'RUNNING...';
       termBody.innerHTML = `<span class="term-blink">> INITIALIZING SYMBOLIC PROBE...</span>`;
 
-      const lines = [
-        '> AST Tree parsed: 1,420 nodes loaded.',
-        '> Coupling density: 0.142 (Optimal)',
-        '> Blast radius contained: 3 services.',
-        '> Zero cycles detected. ARCHITECH STABLE [OK]'
-      ];
+      const lines = panelDiagnostics[idx % panelDiagnostics.length];
 
       lines.forEach((line, i) => {
         setTimeout(() => {

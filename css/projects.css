@@ -1408,3 +1408,103 @@
   .panel-3 { transform: rotateY(180deg) translateZ(160px); }
   .panel-4 { transform: rotateY(270deg) translateZ(160px); }
 }
+
+/* Extended Engineering Builds Archive Grid */
+.additional-builds-section {
+  margin-top: 2.6rem;
+  padding-top: 2rem;
+  border-top: 1px dashed rgba(60, 50, 40, 0.22);
+}
+
+.additional-builds-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.additional-builds-title {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #1c1a17;
+  margin: 0;
+}
+
+.additional-builds-sub {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #7a7266;
+}
+
+.additional-builds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.archive-build-card {
+  background: rgba(250, 246, 237, 0.88);
+  border: 1px solid rgba(60, 50, 40, 0.18);
+  border-radius: 10px;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  box-shadow: 0 4px 14px rgba(35, 30, 24, 0.04);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.archive-build-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(140, 42, 34, 0.4);
+  box-shadow: 0 8px 22px rgba(35, 30, 24, 0.08);
+}
+
+.archive-build-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.archive-build-code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #8c2a22;
+}
+
+.archive-build-title {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1c1a17;
+  margin: 0;
+}
+
+.archive-build-desc {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #463f37;
+  margin: 0;
+}
+
+.archive-build-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+@media (max-width: 768px) {
+  .additional-builds-grid {
+    grid-template-columns: 1fr;
+  }
+}

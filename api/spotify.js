@@ -7,9 +7,21 @@ const NOW_PLAYING_ENDPOINT = 'https://api.spotify.com/v1/me/player/currently-pla
 const RECENTLY_PLAYED_ENDPOINT = 'https://api.spotify.com/v1/me/player/recently-played?limit=15';
 const TOP_TRACKS_ENDPOINT = 'https://api.spotify.com/v1/me/top/tracks?limit=5';
 
-async function getAccessToken() {
+let cachedAccessToken = null;
+let tokenExpiresAt = 0;
+let pendingTokenPromise = null;
+
+async function getAccessToken(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedAccessToken && now < tokenExpiresAt - 60000) {
+    return { access_token: cachedAccessToken };
+  }
+  if (!forceRefresh && pendingTokenPromise) {
+    return pendingTokenPromise;
+  }
+
   const basic = Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64');
-  const response = await fetch(TOKEN_ENDPOINT, {
+  pendingTokenPromise = fetch(TOKEN_ENDPOINT, {
     method: 'POST',
     headers: {
       Authorization: `Basic ${basic}`,
@@ -19,14 +31,30 @@ async function getAccessToken() {
       grant_type: 'refresh_token',
       refresh_token: REFRESH_TOKEN,
     }),
-  });
-  return response.json();
+  })
+    .then(async (response) => {
+      const data = await response.json();
+      if (response.ok && data && data.access_token) {
+        cachedAccessToken = data.access_token;
+        const expiresSec = Number(data.expires_in) || 3600;
+        tokenExpiresAt = Date.now() + expiresSec * 1000;
+      } else {
+        cachedAccessToken = null;
+        tokenExpiresAt = 0;
+      }
+      return data;
+    })
+    .finally(() => {
+      pendingTokenPromise = null;
+    });
+
+  return pendingTokenPromise;
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=15');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
 
   if (!CLIENT_ID || !CLIENT_SECRET || !REFRESH_TOKEN) {
     return res.status(200).json({
@@ -36,21 +64,41 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const tokenData = await getAccessToken();
-    const access_token = tokenData.access_token;
+    let tokenData = await getAccessToken();
+    let access_token = tokenData && tokenData.access_token;
     if (!access_token) {
       return res.status(500).json({ error: 'Failed to retrieve access token from Spotify' });
     }
 
     const range = (req.query && ['short_term', 'medium_term', 'long_term'].includes(req.query.range)) ? req.query.range : 'short_term';
+    const liveOnly = Boolean(req.query && (req.query.live === '1' || req.query.live === 'true'));
     const topTracksUrl = `https://api.spotify.com/v1/me/top/tracks?limit=5&time_range=${range}`;
 
-    const headers = { Authorization: `Bearer ${access_token}` };
-    const [nowPlayingRes, recentlyPlayedRes, topTracksRes] = await Promise.all([
-      fetch(NOW_PLAYING_ENDPOINT, { headers }).catch(() => null),
-      fetch(RECENTLY_PLAYED_ENDPOINT, { headers }).catch(() => null),
-      fetch(topTracksUrl, { headers }).catch(() => null),
-    ]);
+    const fetchSpotifyEndpoints = async (token) => {
+      const headers = { Authorization: `Bearer ${token}` };
+      return Promise.all([
+        fetch(NOW_PLAYING_ENDPOINT, { headers }).catch(() => null),
+        fetch(RECENTLY_PLAYED_ENDPOINT, { headers }).catch(() => null),
+        liveOnly ? Promise.resolve(null) : fetch(topTracksUrl, { headers }).catch(() => null),
+      ]);
+    };
+
+    let [nowPlayingRes, recentlyPlayedRes, topTracksRes] = await fetchSpotifyEndpoints(access_token);
+
+    if (
+      (nowPlayingRes && nowPlayingRes.status === 401) ||
+      (recentlyPlayedRes && recentlyPlayedRes.status === 401) ||
+      (topTracksRes && topTracksRes.status === 401)
+    ) {
+      cachedAccessToken = null;
+      tokenExpiresAt = 0;
+      tokenData = await getAccessToken(true);
+      access_token = tokenData && tokenData.access_token;
+      if (!access_token) {
+        return res.status(500).json({ error: 'Failed to refresh expired Spotify token' });
+      }
+      [nowPlayingRes, recentlyPlayedRes, topTracksRes] = await fetchSpotifyEndpoints(access_token);
+    }
 
     let currentlyPlaying = { isPlaying: false };
     if (nowPlayingRes && nowPlayingRes.status === 200) {

@@ -240,9 +240,15 @@ function initAbout() {
         },
         {
           name: "TensorFlow & Scikit-Learn",
-          dots: "● ● ● ○ ○",
-          desc: "Machine learning models for prediction, classification & diagnosis.",
+          dots: "● ● ● ● ○",
+          desc: "300-tree Random Forests, malware & crop classification and behavioral ML models.",
           icon: `<svg class="tech-icon-svg" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`
+        },
+        {
+          name: "Cybersecurity & PE Analysis",
+          dots: "● ● ● ● ○",
+          desc: "174-feature pefile static extraction, live behavioral telemetry & SDN EWMA DDoS defense.",
+          icon: `<svg class="tech-icon-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
         }
       ]
     },
@@ -283,15 +289,15 @@ function initAbout() {
       subtitle: "Crafting fluid, intuitive user interfaces.",
       skills: [
         {
-          name: "React.js",
-          dots: "● ● ● ○ ○",
-          desc: "Component lifecycle, responsive state hooks & UI composition.",
+          name: "React.js & Next.js",
+          dots: "● ● ● ● ○",
+          desc: "Next.js 16 App Router, React 19 hooks, SSR & component architecture.",
           icon: `<svg class="tech-icon-svg" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.5" fill="#2c2825"/></svg>`
         },
         {
-          name: "JavaScript",
+          name: "JavaScript & TypeScript",
           dots: "● ● ● ● ○",
-          desc: "Modern ES6+, DOM manipulation & asynchronous API pipelines.",
+          desc: "Modern ES6+, strict TypeScript types, Three.js & async API pipelines.",
           icon: `<svg class="tech-icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M16 8v8a2 2 0 0 1-2 2h-1"/><path d="M8 15a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2h-1a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2"/></svg>`
         },
         {
@@ -326,9 +332,9 @@ function initAbout() {
           icon: `<svg class="tech-icon-svg" viewBox="0 0 24 24"><path d="M4 19L7 3l5 9 3-4 5 11z"/></svg>`
         },
         {
-          name: "Neo4j",
-          dots: "● ● ● ○ ○",
-          desc: "Graph databases, Cypher query language & knowledge graph models.",
+          name: "Neo4j & Qdrant Vector DB",
+          dots: "● ● ● ● ○",
+          desc: "Graph databases, Cypher AST queries & embedded 768-dim vector retrieval.",
           icon: `<svg class="tech-icon-svg" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><line x1="8" y1="11" x2="16" y2="7"/><line x1="8" y1="13" x2="16" y2="17"/></svg>`
         }
       ]

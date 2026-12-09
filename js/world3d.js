@@ -4746,7 +4746,7 @@ class SpatialWorld3D {
   }
 
   /* ============================================
-     ZONE 0: SANCTUARY CHRONOS GATE (2022–2026)
+     ZONE 0: SANCTUARY CHRONOS GATE (2024–2028)
      Sculpted kinetic astrolabe dial ring, hourglass beacons & chrono-ledger threshold
      ============================================ */
   buildEntranceDoors() {
@@ -4798,8 +4798,8 @@ class SpatialWorld3D {
     fctx.font = 'bold 26px monospace';
     fctx.textAlign = 'center';
     fctx.textBaseline = 'middle';
-    fctx.fillText('2022', 110, 256);
-    fctx.fillText('2026', 402, 256);
+    fctx.fillText('2024', 110, 256);
+    fctx.fillText('2028', 402, 256);
     fctx.fillStyle = '#d4af37';
     fctx.font = 'bold 20px monospace';
     fctx.fillText('CHRONOLOGY', 256, 128);
@@ -4886,10 +4886,10 @@ class SpatialWorld3D {
     }
 
     const ringYears = [
-      { label: '2022', theta: Math.PI * 0.78, accent: '#0f766e', project: 'timeline_2022' },
-      { label: '2024', theta: Math.PI * 0.61, accent: '#b45309', project: 'timeline_2024' },
-      { label: '2025', theta: Math.PI * 0.39, accent: '#0369a1', project: 'timeline_2025' },
-      { label: '2026', theta: Math.PI * 0.22, accent: '#b91c1c', project: 'timeline_2026' }
+      { label: '2024', theta: Math.PI * 0.78, accent: '#0f766e', project: 'timeline_2022' },
+      { label: '2025', theta: Math.PI * 0.61, accent: '#0369a1', project: 'timeline_2025' },
+      { label: '2026', theta: Math.PI * 0.39, accent: '#b91c1c', project: 'timeline_2026' },
+      { label: 'IEEE', theta: Math.PI * 0.22, accent: '#b45309', project: 'timeline_2024' }
     ];
     ringYears.forEach(ry => {
       const badgeCanvas = document.createElement('canvas');
@@ -4958,7 +4958,7 @@ class SpatialWorld3D {
     this.sanctuaryTimeRings.push({ mesh: clockHandsGroup, baseZ: 0.2, speed: -0.18 });
     entranceGroup.add(kineticAnchor);
 
-    // 5. Apex Horizon Timeline Header Plaque ("CHRONOS GATE // 2022–2026")
+    // 5. Apex Horizon Timeline Header Plaque ("CHRONOS GATE // 2024–2028")
     const crestCanvas = document.createElement('canvas');
     crestCanvas.width = 512;
     crestCanvas.height = 128;
@@ -4976,7 +4976,7 @@ class SpatialWorld3D {
     cctx.fillText('SANCTUARY TIMELINE', 268, 52);
     cctx.fillStyle = '#d4af37';
     cctx.font = 'bold 22px monospace';
-    cctx.fillText('2022  ---  2024  ---  2025  ---  2026', 268, 94);
+    cctx.fillText('VIT 24–28  ·  RAG 25  ·  ATLAS/IEEE 26', 268, 94);
 
     const apexSign = new THREE.Mesh(
       new THREE.BoxGeometry(2.65, 0.64, 0.12),
@@ -5121,8 +5121,8 @@ class SpatialWorld3D {
       ctx.stroke();
 
       const steps = isLeft
-        ? [{ y: 200, yr: '2022', txt: 'VIT PUNE' }, { y: 440, yr: '2024', txt: 'SIH FINAL' }, { y: 740, yr: '2025', txt: 'AI LEAD' }]
-        : [{ y: 200, yr: '2026', txt: 'ATLAS AI' }, { y: 440, yr: 'NOW', txt: 'SYSTEMS' }, { y: 740, yr: 'OPEN', txt: 'SANCTUARY' }];
+        ? [{ y: 200, yr: '2024', txt: 'VIT PUNE' }, { y: 440, yr: '2025', txt: 'PASSION AI' }, { y: 740, yr: 'TALLY', txt: '1/30 FINAL' }]
+        : [{ y: 200, yr: 'JAN 26', txt: 'ATLAS AI' }, { y: 440, yr: 'JUN 26', txt: 'IEEE CIS' }, { y: 740, yr: 'EXP 28', txt: 'B.TECH AI' }];
       steps.forEach(st => {
         ctx.fillStyle = '#b91c1c';
         ctx.beginPath();
@@ -5225,31 +5225,31 @@ class SpatialWorld3D {
     tickInst.instanceMatrix.needsUpdate = true;
     timelineGroup.add(tickInst);
 
-    // 2. Five Alternating Ascending Epoch Pylons (2022 -> 2024 -> 2025 -> 2026 -> NOW)
+    // 2. Five Alternating Ascending Epoch Pylons (2024 -> 2025 -> Atlas -> IEEE CIS -> Tally/Archive)
     const milestones = [
       {
-        id: 'timeline_2022', year: '2022', era: 'FOUNDATION',
-        title: 'VIT PUNE · CSE (AI/ML)', detail: '9.13 CGPA • Core Systems',
+        id: 'timeline_2022', year: '24–28', era: 'ACADEMICS',
+        title: 'VIT PUNE · CSE (AI/ML)', detail: '9.13 CGPA • Exp. Apr 2028',
         accent: '#0f766e', side: -1, z: 13.8, h: 1.55
-      },
-      {
-        id: 'timeline_2024', year: '2024', era: 'NATIONAL STAGE',
-        title: 'SIH NATIONAL FINALIST', detail: 'Edge AI & Full-Stack Prototypes',
-        accent: '#b45309', side: 1, z: 11.1, h: 1.90
       },
       {
         id: 'timeline_2025', year: '2025', era: 'INDUSTRY LEAD',
         title: 'PASSION INFO TECH', detail: 'AI Team Lead • Multi-Text RAG',
-        accent: '#0369a1', side: -1, z: 8.4, h: 2.25
+        accent: '#0369a1', side: 1, z: 11.1, h: 1.90
       },
       {
         id: 'timeline_2026', year: '2026', era: 'PRODUCTION AI',
-        title: 'ATLAS CORPCO · PUNE', detail: 'Alloy Analytics & CAD Vision',
-        accent: '#b91c1c', side: 1, z: 5.7, h: 2.60
+        title: 'ATLAS CORPCO · PUNE', detail: 'Alloy & CAD OCR (5–6h Saved)',
+        accent: '#b91c1c', side: -1, z: 8.4, h: 2.25
       },
       {
-        id: 'timeline_next', year: 'NOW', era: 'ARCHITECT',
-        title: 'NIHAR STUDIO · 3D LAB', detail: 'Agent Swarms & Spatial Web',
+        id: 'timeline_2024', year: 'JUN 26', era: 'CYBER ML LEAD',
+        title: 'IEEE CIS · AI TEAM LEAD', detail: '174-Feat PE + 33-Feat Malware',
+        accent: '#b45309', side: 1, z: 5.7, h: 2.60
+      },
+      {
+        id: 'timeline_next', year: '1/30', era: 'TALLY FINALIST',
+        title: 'CODE BREWERS & STUDIO', detail: 'Jun 2027 Offer • 29+ Repos',
         accent: '#961a14', side: -1, z: 3.0, h: 2.95
       }
     ];
@@ -6019,8 +6019,8 @@ class SpatialWorld3D {
     mctx.fillText('統率・理念 // LEADERSHIP', 128, 38);
     mctx.font = '14px serif';
     mctx.fillStyle = '#4a423a';
-    mctx.fillText('SIH Finalist · Industry AI Team Lead', 128, 72);
-    mctx.fillText('Engineering Manifesto & Mentorship', 128, 102);
+    mctx.fillText('Tally Finalist (1/30) · IEEE CIS Lead', 128, 72);
+    mctx.fillText('GedIT & Abhivriddhi Leadership', 128, 102);
     mctx.font = 'bold 13px monospace';
     mctx.fillStyle = '#961a14';
     mctx.fillText('READ MANIFESTO [ ↗ ]', 128, 138);
@@ -6041,7 +6041,7 @@ class SpatialWorld3D {
     manifestoPedestal.userData = {
       targetChapter: 'about',
       subSection: 'journal-sec-4',
-      label: 'Leadership & Manifesto (AI Lead & SIH Finalist)'
+      label: 'Leadership & Honors (Tally Finalist & AI Lead)'
     };
     atelierGroup.add(manifestoPedestal);
     this.clickableObjects.push(manSignMesh, hankoMesh);
@@ -6383,10 +6383,10 @@ class SpatialWorld3D {
 
     // 3. 4 Detailed Architectural Blueprints with Bold Comic Ink Frames & Schematics
     const projects = [
-      { id: 'architech', num: 'PRJ_01', title: 'ARCHITECH', desc: 'AST Knowledge Graph', kanji: '構' },
-      { id: 'eventix', num: 'PRJ_02', title: 'EVENTIX', desc: 'Solana NFT Protocol', kanji: '券' },
-      { id: 'agrisaksham', num: 'PRJ_03', title: 'AGRISAKSHAM', desc: 'Crop Pathology Vision', kanji: '農' },
-      { id: 'agentswarm', num: 'PRJ_04', title: 'AGENT SWARM', desc: 'Autonomous Reasoning', kanji: '群' }
+      { id: 'architech', num: 'PRJ_01', title: 'ARCHITECH', desc: 'AST Graph + MCP Server', kanji: '構' },
+      { id: 'cpcnt', num: 'PRJ_02', title: 'SDN DEFENSE', desc: 'OpenFlow + EWMA + EmPay', kanji: '盾' },
+      { id: 'agrisaksham', num: 'PRJ_03', title: 'AGRISAKHSHAM', desc: 'TensorFlow + Voice AI', kanji: '農' },
+      { id: 'eventix', num: 'PRJ_04', title: 'EVENTIX + WEB3', desc: 'Solana Anti-Scalping', kanji: '券' }
     ];
 
     projects.forEach((prj, i) => {
@@ -6477,6 +6477,17 @@ class SpatialWorld3D {
         ctx.font = 'bold 14px monospace';
         ctx.fillStyle = '#961a14';
         ctx.fillText('SOL::DEVNET 0x7e8a...3f', 60, 232);
+      } else if (prj.id === 'cpcnt') {
+        ctx.strokeStyle = '#961a14';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(192, 285, 52, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = 'bold 14px monospace';
+        ctx.fillStyle = '#961a14';
+        ctx.textAlign = 'center';
+        ctx.fillText('SDN::EWMA + PE-RF 174D', 192, 290);
+        ctx.textAlign = 'left';
       } else if (prj.id === 'agrisaksham') {
         ctx.strokeStyle = '#2d6a4f';
         ctx.lineWidth = 4;
@@ -6486,7 +6497,7 @@ class SpatialWorld3D {
         ctx.stroke();
         ctx.font = 'bold 14px monospace';
         ctx.fillStyle = '#2d6a4f';
-        ctx.fillText('CONFIDENCE: 98.4%', 110, 252);
+        ctx.fillText('TF · SKLEARN · VOSK', 108, 252);
       } else {
         ctx.strokeStyle = '#171310';
         ctx.lineWidth = 4;
@@ -7358,6 +7369,13 @@ class SpatialWorld3D {
     ctx.textAlign = 'left';
 
     texture.needsUpdate = true;
+
+    if (this._activeDiegeticChapter === 'spotify') {
+      const modal = document.getElementById('webgl-diegetic-modal');
+      if (modal && modal.classList.contains('active')) {
+        this.showDiegeticInspection('spotify', this._activeDiegeticProject || 'spotify_turntable', true);
+      }
+    }
   }
 
   /* ============================================
@@ -8105,9 +8123,9 @@ class SpatialWorld3D {
 
     // 2. 3 Sculpted Retro CRT Monitors arranged in arc (Bezel rim + Rear Cathode Neck + Screen)
     const crtConfigs = [
-      { x: -1.65, rotY: 0.28, title: 'AST KNOWLEDGE GRAPH', color: '#4ee068', project: 'architech' },
-      { x: 0, rotY: 0, title: 'SOLANA ANCHOR DEVNET', color: '#ffb347', project: 'eventix' },
-      { x: 1.65, rotY: -0.28, title: 'YOLOV8 CROP VISION', color: '#4ee068', project: 'agrisaksham' }
+      { x: -1.65, rotY: 0.28, title: 'ARCHITECH AST + MCP', color: '#4ee068', project: 'architech' },
+      { x: 0, rotY: 0, title: 'IEEE MALWARE & SDN', color: '#ffb347', project: 'cpcnt' },
+      { x: 1.65, rotY: -0.28, title: 'TF / SKLEARN AGRI AI', color: '#4ee068', project: 'agrisaksham' }
     ];
 
     crtConfigs.forEach((cfg) => {
@@ -8627,10 +8645,10 @@ class SpatialWorld3D {
 
     // 5. Sculpted Japanese Stone Chronicle Steles (Sekihi) with Plinths, Gabled Caps & Stepping Path
     const milestones = [
-      { title: 'VIT PUNE', date: '2022-2026', kanji: '学院', y: 1.55 },
-      { title: 'PASSION INFO TECH', date: '2025', kanji: '研鑽', y: 1.75 },
-      { title: 'AI TEAM LEAD', date: 'ACTIVE', kanji: '統括', y: 1.65 },
-      { title: 'SIH FINALIST', date: '2024', kanji: '栄誉', y: 1.45 }
+      { title: 'VIT PUNE', date: 'EXP 04/28', kanji: '学院', y: 1.55 },
+      { title: 'PASSION TECH', date: 'JUL-DEC 25', kanji: '研鑽', y: 1.65 },
+      { title: 'ATLAS CORPCO', date: 'JAN-MAY 26', kanji: '設計', y: 1.72 },
+      { title: 'IEEE CIS LEAD', date: 'JUN-AUG 26', kanji: '統括', y: 1.80 }
     ];
 
     milestones.forEach((m, idx) => {
@@ -9137,26 +9155,26 @@ class SpatialWorld3D {
 
     const kioskDefs = [
       {
-        action: 'email', title: 'EMAIL // DIRECT', value: 'niharmehakare@gmail.com',
-        sub: 'Inquiries & Collaborations', accent: '#b91c1c',
-        label: 'EMAIL: Send Direct Message (niharmehakare@gmail.com)',
+        action: 'email', title: 'EMAIL // DIRECT', value: 'nihar.mehakare24@vit.edu',
+        sub: 'Inquiries & AI Collaborations', accent: '#b91c1c',
+        label: 'EMAIL: Send Direct Message (nihar.mehakare24@vit.edu)',
         x: -2.65, z: -9.4, rotY: 0.72
       },
       {
-        action: 'github', title: 'GITHUB // VAULT', value: '@nhr-09',
-        sub: '15+ Public AI & Systems Repos', accent: '#0f766e',
-        label: 'GITHUB: Explore 15+ Repositories (@nhr-09)',
+        action: 'github', title: 'GITHUB // VAULTS', value: '@NHR-09 & max',
+        sub: '29+ Public AI & Systems Repos', accent: '#0f766e',
+        label: 'GITHUB: Explore 29+ Repositories (@NHR-09)',
         x: -2.65, z: -12.4, rotY: 0.52
       },
       {
-        action: 'linkedin', title: 'LINKEDIN // NETWORK', value: 'in/nihar-mehakare',
-        sub: 'Engineering Experience Profile', accent: '#0369a1',
+        action: 'linkedin', title: 'LINKEDIN // NETWORK', value: 'Nihar Mehakare',
+        sub: 'Verified Career & Activity Profile', accent: '#0369a1',
         label: 'LINKEDIN: Connect with Nihar Mehakare',
         x: 2.65, z: -9.4, rotY: -0.72
       },
       {
         action: 'resume', title: 'RESUME // CV DOSSIER', value: 'Official CV [PDF]',
-        sub: 'VIT Pune • AI / Distributed Systems', accent: '#b45309',
+        sub: 'VIT Pune • IEEE CIS / Atlas / RAG', accent: '#b45309',
         label: 'RESUME: Download Official Curriculum Vitae (PDF)',
         x: 2.65, z: -12.4, rotY: -0.52
       }
@@ -9696,10 +9714,12 @@ class SpatialWorld3D {
   /* ============================================
      DIEGETIC IN-SCENE INSPECTION MODAL (In-World Preview)
      ============================================ */
-  showDiegeticInspection(targetChapter, targetProject) {
+  showDiegeticInspection(targetChapter, targetProject, silent = false) {
     if (typeof this.exitFreeLookMode === 'function') {
       this.exitFreeLookMode();
     }
+    this._activeDiegeticChapter = targetChapter;
+    this._activeDiegeticProject = targetProject;
     const modal = document.getElementById('webgl-diegetic-modal');
     if (!modal) return;
 
@@ -9713,45 +9733,59 @@ class SpatialWorld3D {
 
     const projectData = {
       architech: {
-        seal: '01', code: 'PRJ_01 // AST ENGINE',
+        seal: '01', code: 'PRJ_01 // AST + MCP ENGINE',
         title: 'ARCHITECH KNOWLEDGE GRAPH',
-        desc: 'Automated abstract syntax tree extraction with recursive sub-graph query optimization in Python & Neo4j.',
+        desc: 'AST extraction with Tree-sitter, Neo4j 5.x, Qdrant bge-base-en-v1.5 vectors, Groq Llama 3.3 70B & an MCP Server for AI coding agents.',
         metrics: [
-          { val: '60 FPS', lbl: 'Graph Latency' },
-          { val: '1,420', lbl: 'AST Nodes' },
-          { val: 'Neo4j', lbl: 'Storage Engine' }
+          { val: 'Qdrant + Neo4j', lbl: 'Hybrid Graph' },
+          { val: 'MCP Server', lbl: 'Agent Protocol' },
+          { val: 'Tree-sitter', lbl: 'AST Parser' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('ARCHITECH: AST Knowledge Graph nodes verified. Query response: 12ms // Status: 200 OK');
+          alert('ARCHITECH: Neo4j AST Graph & Qdrant Vector MCP Server verified [OK]');
+        }
+      },
+      cpcnt: {
+        seal: '04', code: 'PRJ_04 // SDN & MALWARE ML',
+        title: 'SDN DYNAMIC DEFENSE & IEEE MALWARE AI',
+        desc: 'Ryu OpenFlow 1.3 EWMA DDoS defense paired with IEEE CIS Dual Random Forest malware classifiers (174 static PE + 33 live-behavior features).',
+        metrics: [
+          { val: '174 + 33', lbl: 'PE + Telemetry' },
+          { val: 'OpenFlow 1.3', lbl: 'EWMA + TCAM' },
+          { val: 'Dual RF', lbl: '300-Tree ML' }
+        ],
+        testAction: () => {
+          if (this.audioEngine) this.audioEngine.playTerminalBeep();
+          alert('DEFENSE CONSOLE: Ryu OpenFlow EWMA detector & 174-feature PE analyzer ACTIVE [OK]');
         }
       },
       eventix: {
         seal: '02', code: 'PRJ_02 // SOLANA PROTOCOL',
         title: 'EVENTIX DECENTRALIZED TICKETING',
-        desc: 'Dynamic bonding curve ticketing protocol on Solana Devnet with anti-scalping cryptographic verification.',
+        desc: 'Solana NFT ticketing & anti-scalping Rust smart contracts using Anchor, Metaplex, IPFS metadata, Node.js, and MySQL.',
         metrics: [
-          { val: '400ms', lbl: 'Finality Time' },
-          { val: 'Anchor', lbl: 'Framework' },
-          { val: '0.001 SOL', lbl: 'Gas Fee' }
+          { val: 'Solana', lbl: 'On-Chain Resell' },
+          { val: 'Anchor', lbl: 'Rust Contract' },
+          { val: 'IPFS', lbl: 'Decentralized' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('EVENTIX: Anchor devnet connection established. Signature hash valid.');
+          alert('EVENTIX: Anchor smart contract & Metaplex verification checks passed [OK]');
         }
       },
       agrisaksham: {
-        seal: '03', code: 'PRJ_03 // VISION AI',
-        title: 'AGRISAKSHAM CROP PATHOLOGY',
-        desc: 'Edge-optimized YOLOv8 diagnostic computer vision model classifying crop blight with 98.4% precision.',
+        seal: '03', code: 'PRJ_03 // ML & VOICE AI',
+        title: 'AGRISAKHSHAM FARMING ASSISTANT',
+        desc: 'Crop disease prediction, fertilizer recommendation (TensorFlow & Scikit-Learn), and offline accessible voice queries via Vosk & pyttsx3.',
         metrics: [
-          { val: '98.4%', lbl: 'Detection Precision' },
-          { val: '14ms', lbl: 'Inference Latency' },
-          { val: 'YOLOv8', lbl: 'Neural Backbone' }
+          { val: 'TF + Sklearn', lbl: 'ML Pipeline' },
+          { val: 'Vosk + TTS', lbl: 'Voice AI' },
+          { val: 'Python Flask', lbl: 'API Runtime' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('AGRISAKSHAM: YOLOv8 inference pipeline active. Confidence: 98.4% OK');
+          alert('AGRISAKHSHAM: TensorFlow + Scikit-Learn models & Vosk speech pipeline READY [OK]');
         }
       },
       agentswarm: {
@@ -9825,13 +9859,13 @@ class SpatialWorld3D {
         }
       },
       about_leadership: {
-        seal: '09', code: 'LEADERSHIP // MANIFESTO',
-        title: 'ENGINEERING LEADERSHIP & MANIFESTO',
-        desc: 'Directing AI engineering teams, mentoring developer cohorts, and architecting solutions recognized at Smart India Hackathon.',
+        seal: '09', code: 'HONORS & LEADERSHIP',
+        title: 'TALLY FINALIST & ENGINEERING LEADERSHIP',
+        desc: '1 of 30 finalists (~30,000 entrants) in Tally Code Brewers (June 2027 Internship Offer), CSM Head at GedIT Coding Club, and Content Secretary at Abhivriddhi.',
         metrics: [
-          { val: 'SIH Finalist', lbl: 'National Rank' },
-          { val: 'AI Team Lead', lbl: 'Industry Role' },
-          { val: 'CSM Head', lbl: 'Coding Club' }
+          { val: '1 / 30K', lbl: 'Tally Finalist' },
+          { val: 'IEEE CIS', lbl: 'AI Team Lead' },
+          { val: '2 Certs', lbl: 'Duke + IBM' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTempleGong(160);
@@ -9954,9 +9988,9 @@ class SpatialWorld3D {
         title: 'CONNECT ME // DISPATCH VESSEL',
         desc: 'Official communications vessel of Nihar Mehakare. Direct access to developer channels, repositories, professional network, and official credentials.',
         metrics: [
-          { val: 'Direct', lbl: 'Email / Message' },
-          { val: '15+ Repos', lbl: 'GitHub Vault' },
-          { val: 'Open', lbl: 'Collaborations' }
+          { val: 'Direct', lbl: 'nihar.mehakare24@vit.edu' },
+          { val: '29+ Repos', lbl: 'GitHub Vaults' },
+          { val: 'Official CV', lbl: 'Resume PDF' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playPaperRustle();
@@ -9964,13 +9998,13 @@ class SpatialWorld3D {
         }
       },
       timeline_2022: {
-        seal: '22', code: '2022 // FOUNDATION',
+        seal: 'VIT', code: 'ACADEMICS // B.TECH CSE (AI & ML)',
         title: 'VIT PUNE · B.TECH CSE (AI & ML)',
-        desc: 'Commenced Computer Science & Engineering (AI & ML) degree at Vishwakarma Institute of Technology, Pune — building core mastery in algorithms, distributed backends, and neural architectures.',
+        desc: 'Pursuing B.Tech CSE (AI & ML) at Vishwakarma Institute of Technology, Pune — Expected April 2028, alongside Coursera DeFi (Duke) & IBM Full Stack courses.',
         metrics: [
-          { val: '2022–26', lbl: 'Degree Span' },
-          { val: '9.13 CGPA', lbl: 'Academic Standing' },
-          { val: 'VIT Pune', lbl: 'Foundation' }
+          { val: 'Exp. 04/28', lbl: 'Graduation' },
+          { val: '9.13 CGPA', lbl: 'Academic Merit' },
+          { val: 'VIT Pune', lbl: 'Institution' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTempleGong(120);
@@ -9978,13 +10012,13 @@ class SpatialWorld3D {
         }
       },
       timeline_2024: {
-        seal: '24', code: '2024 // NATIONAL STAGE',
-        title: 'SMART INDIA HACKATHON FINALIST',
-        desc: 'Advanced to the Smart India Hackathon national finale architecting rapid end-to-end AI + edge inference prototypes and resilient API services under national competition deadlines.',
+        seal: 'IEEE', code: 'JUN–AUG 2026 // IEEE CIS & TALLY',
+        title: 'IEEE CIS AI TEAM LEAD & TALLY FINALIST',
+        desc: 'Led a 4-member IEEE CIS team building Dual Random Forest malware detectors (174 pefile PE + 33 behavioral features); 1 of 30 Tally Code Brewers finalists (~30,000 entrants, Jun 2027 offer).',
         metrics: [
-          { val: '2024', lbl: 'Milestone Year' },
-          { val: 'Finalist', lbl: 'SIH National' },
-          { val: 'Top 1%', lbl: 'Cohort Tier' }
+          { val: '174 + 33', lbl: 'Malware Vector' },
+          { val: '1 / 30K', lbl: 'Tally Finalist' },
+          { val: 'Jun 2027', lbl: 'Offer Earned' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playFurinChime();
@@ -9992,13 +10026,13 @@ class SpatialWorld3D {
         }
       },
       timeline_2025: {
-        seal: '25', code: '2025 // INDUSTRY LEAD',
+        seal: '25', code: 'JUL–DEC 2025 // INDUSTRY LEAD',
         title: 'PASSION INFO TECH · AI TEAM LEAD',
-        desc: 'Directed a 5-member engineering team delivering a semantic RAG retrieval & LLM synthesis platform across multi-scripture knowledge bases in Pune (July–Dec 2025).',
+        desc: 'Directed a 5-member engineering team delivering a semantic RAG retrieval & LLM synthesis platform indexing nearly the complete Bhagavad Gita, Quran, and Bible.',
         metrics: [
           { val: 'Jul–Dec 25', lbl: 'Tenure' },
           { val: '5 Devs', lbl: 'Team Led' },
-          { val: 'RAG + LLM', lbl: 'Production Stack' }
+          { val: 'RAG + LLM', lbl: 'Semantic Search' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTempleGong(150);
@@ -10006,13 +10040,13 @@ class SpatialWorld3D {
         }
       },
       timeline_2026: {
-        seal: '26', code: '2026 // PRODUCTION AI',
+        seal: '26', code: 'JAN–MAY 2026 // PRODUCTION AI',
         title: 'ATLAS CORPCO · AI & COMPUTER VISION LEAD',
-        desc: 'Led industry-sponsored platforms for automated chemical alloy identification from PDF lab telemetry and OpenCV + Tesseract CAD engineering error ingestion (Jan–May 2026).',
+        desc: 'Led OpenCV + Tesseract CAD error detection automating 5–6h/drawing reviews (with human security sign-off) and full-stack PDF chemical Alloy Identification.',
         metrics: [
-          { val: 'Jan–May 26', lbl: 'Tenure' },
-          { val: '2 Platforms', lbl: 'Shipped Systems' },
-          { val: 'CV + APIs', lbl: 'Core Engine' }
+          { val: '5–6h Saved', lbl: 'Per CAD Drawing' },
+          { val: '2 Platforms', lbl: 'CAD + Alloy AI' },
+          { val: 'CV + OCR', lbl: 'Human Verified' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playTempleGong(170);
@@ -10020,13 +10054,13 @@ class SpatialWorld3D {
         }
       },
       timeline_next: {
-        seal: 'NOW', code: 'PRESENT // SANCTUARY ARCHITECT',
-        title: 'CHRONOS GATE · FULL CAREER TIMELINE',
-        desc: 'Synthesizing autonomous multi-agent swarms, AST code intelligence (ARCHITECH), and real-time 3D spatial engineering into interactive production systems.',
+        seal: 'NOW', code: '29+ REPOS // @NHR-09 & @MAX',
+        title: 'CHRONOS GATE · FULL ENGINEERING PORTFOLIO',
+        desc: 'Spanning SDN OpenFlow defense (cp-cnt), Bekaert YOLO11n Edge Vision (head_count), Spring Boot EmPay HRMS, Solana tokenization (7/12 & Eventix), ARCHITECH & Route Resilience.',
         metrics: [
-          { val: '2022–2026', lbl: 'Timeline Span' },
-          { val: 'Agentic AI', lbl: 'Focus Area' },
-          { val: 'Active', lbl: 'Available' }
+          { val: '2024–2028', lbl: 'Active Window' },
+          { val: '29+ Repos', lbl: 'GitHub Vaults' },
+          { val: 'Open', lbl: 'AI / SWE Roles' }
         ],
         testAction: () => {
           if (this.audioEngine) this.audioEngine.playGraceChime();
@@ -10083,10 +10117,12 @@ class SpatialWorld3D {
     }
 
     modal.classList.add('active');
-    if (this.audioEngine) this.audioEngine.playPaperRustle();
+    if (!silent && this.audioEngine) this.audioEngine.playPaperRustle();
   }
 
   hideDiegeticInspection() {
+    this._activeDiegeticChapter = null;
+    this._activeDiegeticProject = null;
     const modal = document.getElementById('webgl-diegetic-modal');
     if (modal) modal.classList.remove('active');
   }
@@ -10136,7 +10172,7 @@ class SpatialWorld3D {
     const zonePill = document.getElementById('webgl-zone-pill');
     if (zonePill) {
       const zoneNameEl = zonePill.querySelector('.zone-name');
-      if (zoneNameEl) zoneNameEl.textContent = 'SANCTUARY GATE // 2022–2026';
+      if (zoneNameEl) zoneNameEl.textContent = 'SANCTUARY GATE // CHRONOLOGY';
     }
 
     document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
@@ -10178,7 +10214,7 @@ class SpatialWorld3D {
       if (this.isFull3DMode && this.doorsOpen) {
         targetPos = new THREE.Vector3(0, 1.85, 3.5);
         targetLook = new THREE.Vector3(0, 1.65, -15);
-        zoneName = 'SANCTUARY GATE // 2022–2026';
+        zoneName = 'SANCTUARY GATE // CHRONOLOGY';
       } else {
         targetPos = this.waypoints.hero.pos;
         targetLook = this.waypoints.hero.look;
@@ -10300,6 +10336,9 @@ class SpatialWorld3D {
       if (toggleBtn) toggleBtn.classList.add('active');
       document.body.classList.add('mode-3d-fullscreen');
       if (this.playerAvatar) this.playerAvatar.visible = true;
+      if (typeof window.refreshSpotifyLive === 'function') {
+        window.refreshSpotifyLive();
+      }
       if (this.controls) {
         this.controls.enabled = true;
         this.controls.enablePan = false;
@@ -10656,12 +10695,12 @@ class SpatialWorld3D {
             } else if (act === 'github') {
               if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();
               if (this.audioEngine) this.audioEngine.playFurinChime();
-              window.open('https://github.com/nhr-09', '_blank');
+              window.open('https://github.com/NHR-09', '_blank');
               return;
             } else if (act === 'linkedin') {
               if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();
               if (this.audioEngine) this.audioEngine.playFurinChime();
-              window.open('https://www.linkedin.com/in/nihar-mehakare', '_blank');
+              window.open('https://www.linkedin.com/in/nihar-mehakare-37a461335/', '_blank');
               return;
             } else if (act === 'resume') {
               if (typeof this.exitFreeLookMode === 'function') this.exitFreeLookMode();

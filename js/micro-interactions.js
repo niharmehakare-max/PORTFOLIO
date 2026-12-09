@@ -579,7 +579,7 @@ function initMicroInteractions() {
     } else if (raw.startsWith('/')) {
       showHudOutput(`Unknown chapter "${raw}". Chapters available: /about, /projects, /experience, /gaming, /spotify, /contact, /instagram, /telegram, /sound, /matrix`);
     } else if (raw.length > 0) {
-      showHudOutput(`Dispatch recorded: "${cmd}". Direct correspondence: niharmehakare@gmail.com`);
+      showHudOutput(`Dispatch recorded: "${cmd}". Direct correspondence: nihar.mehakare24@vit.edu`);
       if (cmdInput) cmdInput.value = '';
     }
   }

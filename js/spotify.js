@@ -19,11 +19,34 @@ function initSpotify() {
   const rangeLabel = document.getElementById('spotify-range-label');
   const rangeOptions = document.querySelectorAll('.dropdown-option-item');
 
+  const LIVE_POLL_MS = 5000;
+  const TOP_REFRESH_MS = 60000;
+
   let currentRange = 'short_term';
   let pollInterval = null;
+  let trackBoundaryTimer = null;
+  let inFlightFetch = null;
+  let lastFetchAt = 0;
+  let lastTopFetchAt = 0;
+  let lastNowSig = '';
+  let lastRecentSig = '';
+  let lastTopSig = '';
 
-  function renderTopTracks(tracks) {
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderTopTracks(tracks, range = currentRange) {
     if (!topSongsList || !tracks || tracks.length === 0) return;
+    const nextSig = `${range}|${tracks.map(t => `${t.rank}:${t.title}:${t.artist}:${t.duration}:${t.cover}`).join('|')}`;
+    if (nextSig === lastTopSig) return;
+    lastTopSig = nextSig;
+
     topSongsList.style.opacity = '0';
     topSongsList.style.transform = 'translateY(6px)';
     topSongsList.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
@@ -31,16 +54,16 @@ function initSpotify() {
     setTimeout(() => {
       topSongsList.innerHTML = tracks.map(item => `
         <div class="rank-row">
-          <span class="rank-num">${item.rank}</span>
+          <span class="rank-num">${escapeHtml(item.rank)}</span>
           <div class="rank-track-info">
-            <img src="${item.cover || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=120'}" alt="${item.title}" class="rank-cover">
+            <img src="${escapeHtml(item.cover || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=120')}" alt="${escapeHtml(item.title)}" class="rank-cover">
             <div class="rank-meta">
-              <h5 class="rank-title">${item.title}</h5>
-              <span class="rank-artist">${item.artist}</span>
+              <h5 class="rank-title">${escapeHtml(item.title)}</h5>
+              <span class="rank-artist">${escapeHtml(item.artist)}</span>
             </div>
           </div>
-          <span class="rank-duration">${item.duration}</span>
-          <a href="${item.url}" target="_blank" class="rank-heart-btn" aria-label="Open track on Spotify" style="text-decoration:none; color:inherit;">↗</a>
+          <span class="rank-duration">${escapeHtml(item.duration)}</span>
+          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="rank-heart-btn" aria-label="Open track on Spotify" style="text-decoration:none; color:inherit;">↗</a>
         </div>
       `).join('');
 
@@ -49,105 +72,167 @@ function initSpotify() {
     }, 150);
   }
 
-  async function loadSpotifyLive(range = currentRange) {
-    try {
-      const res = await fetch(`/api/spotify?range=${range}&_t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || !data.configured) return;
+  function shouldAutoPoll() {
+    if (document.hidden) return false;
+    const isOverlayOpen = Boolean(spotifyOverlay && spotifyOverlay.classList.contains('active'));
+    const in3D = Boolean(window.spatialWorld && (window.spatialWorld.currentZone === 'spotify' || window.spatialWorld.isFull3DMode));
+    return isOverlayOpen || in3D;
+  }
 
-      // 1. Update Currently Playing & Sync 3D Listening Lounge Board
-      let displayInfo = null;
-      if (data.currentlyPlaying && data.currentlyPlaying.isPlaying && data.currentlyPlaying.title) {
-        displayInfo = {
-          isLive: true,
-          title: data.currentlyPlaying.title,
-          artist: data.currentlyPlaying.artist,
-          album: data.currentlyPlaying.album || '',
-          cover: data.currentlyPlaying.cover || null,
-          progressMs: data.currentlyPlaying.progressMs || 0,
-          durationMs: data.currentlyPlaying.durationMs || 0,
-          timeAgo: 'Live'
-        };
-      } else if (data.recentlyPlayed && data.recentlyPlayed.length > 0) {
-        const lastTrack = data.recentlyPlayed[0];
-        displayInfo = {
-          isLive: false,
-          title: lastTrack.title,
-          artist: lastTrack.artist,
-          album: lastTrack.album || '',
-          cover: lastTrack.cover || null,
-          progressMs: 0,
-          durationMs: 0,
-          timeAgo: lastTrack.timeAgo || 'Recent'
-        };
-      }
-
-      if (displayInfo) {
-        window.__latestSpotifyDisplay = displayInfo;
-        if (window.spatialWorld && typeof window.spatialWorld.updateSpotifyDisplay === 'function') {
-          window.spatialWorld.updateSpotifyDisplay(displayInfo);
+  function scheduleBoundaryRefresh(displayInfo) {
+    if (trackBoundaryTimer) {
+      clearTimeout(trackBoundaryTimer);
+      trackBoundaryTimer = null;
+    }
+    if (!displayInfo || !displayInfo.isLive || !displayInfo.durationMs) return;
+    const remainingMs = displayInfo.durationMs - (displayInfo.progressMs || 0);
+    if (remainingMs > 0 && remainingMs < LIVE_POLL_MS - 400) {
+      trackBoundaryTimer = setTimeout(() => {
+        trackBoundaryTimer = null;
+        if (shouldAutoPoll()) {
+          loadSpotifyLive(currentRange);
         }
-      }
+      }, Math.max(850, remainingMs + 650));
+    }
+  }
 
-      if (nowPlayingBar) {
-        const titleEl = nowPlayingBar.querySelector('.now-playing-title');
-        const artistEl = nowPlayingBar.querySelector('.now-playing-artist');
-        const scriptEl = nowPlayingBar.querySelector('.currently-script');
-        const coverEl = nowPlayingBar.querySelector('.now-playing-cover');
-        const equalizer = nowPlayingBar.querySelector('.equalizer-waveform');
-        const pauseBtn = nowPlayingBar.querySelector('.pause-btn');
+  function loadSpotifyLive(range = currentRange, options = {}) {
+    const forceRange = Boolean(options.forceRange);
+    if (inFlightFetch && !forceRange) {
+      return inFlightFetch;
+    }
 
+    const needTop = Boolean(
+      options.forceTop ||
+      forceRange ||
+      !lastTopSig ||
+      (Date.now() - lastTopFetchAt >= TOP_REFRESH_MS)
+    );
+    const liveQuery = needTop ? '' : '&live=1';
+
+    const request = (async () => {
+      try {
+        const res = await fetch(`/api/spotify?range=${encodeURIComponent(range)}${liveQuery}&_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.configured) return;
+
+        lastFetchAt = Date.now();
+        if (needTop && data.topTracks && data.topTracks.length > 0) {
+          lastTopFetchAt = lastFetchAt;
+        }
+
+        // 1. Update Currently Playing & Sync 3D Listening Lounge Board
+        let displayInfo = null;
         if (data.currentlyPlaying && data.currentlyPlaying.isPlaying && data.currentlyPlaying.title) {
-          if (titleEl) titleEl.textContent = data.currentlyPlaying.title;
-          if (artistEl) artistEl.textContent = data.currentlyPlaying.artist;
-          if (scriptEl) scriptEl.textContent = 'Currently listening →';
-          if (coverEl && data.currentlyPlaying.cover) {
-            coverEl.src = data.currentlyPlaying.cover;
-            coverEl.alt = data.currentlyPlaying.title;
-          }
-          if (equalizer) equalizer.style.opacity = '1';
-          if (pauseBtn) pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+          displayInfo = {
+            isLive: true,
+            title: data.currentlyPlaying.title,
+            artist: data.currentlyPlaying.artist,
+            album: data.currentlyPlaying.album || '',
+            cover: data.currentlyPlaying.cover || null,
+            progressMs: data.currentlyPlaying.progressMs || 0,
+            durationMs: data.currentlyPlaying.durationMs || 0,
+            timeAgo: 'Live'
+          };
         } else if (data.recentlyPlayed && data.recentlyPlayed.length > 0) {
           const lastTrack = data.recentlyPlayed[0];
-          if (titleEl) titleEl.textContent = lastTrack.title;
-          if (artistEl) artistEl.textContent = lastTrack.artist;
-          if (scriptEl) scriptEl.textContent = 'Last played →';
-          if (coverEl && lastTrack.cover) {
-            coverEl.src = lastTrack.cover;
-            coverEl.alt = lastTrack.title;
-          }
-          if (equalizer) equalizer.style.opacity = '0.35';
-          if (pauseBtn) pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+          displayInfo = {
+            isLive: false,
+            title: lastTrack.title,
+            artist: lastTrack.artist,
+            album: lastTrack.album || '',
+            cover: lastTrack.cover || null,
+            progressMs: 0,
+            durationMs: 0,
+            timeAgo: lastTrack.timeAgo || 'Recent'
+          };
+        } else if (data.currentlyPlaying && data.currentlyPlaying.title) {
+          displayInfo = {
+            isLive: false,
+            title: data.currentlyPlaying.title,
+            artist: data.currentlyPlaying.artist,
+            album: data.currentlyPlaying.album || '',
+            cover: data.currentlyPlaying.cover || null,
+            progressMs: 0,
+            durationMs: 0,
+            timeAgo: 'Paused'
+          };
         }
-      }
 
-      // 2. Update Recently Played
-      if (data.recentlyPlayed && data.recentlyPlayed.length > 0 && recentlyPlayedList) {
-        recentlyPlayedList.innerHTML = data.recentlyPlayed.map(item => `
-          <div class="track-row">
-            <div class="track-left">
-              <div class="track-cover-wrapper">
-                <img src="${item.cover || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=120'}" alt="${item.title}" class="track-cover">
-                <a href="${item.url}" target="_blank" class="track-play-btn" aria-label="Play ${item.title}" style="text-decoration:none;">▶</a>
-              </div>
-              <div class="track-meta">
-                <h5 class="track-title">${item.title}</h5>
-                <span class="track-artist">${item.artist}</span>
-              </div>
-            </div>
-            <span class="track-time-ago">${item.timeAgo}</span>
-          </div>
-        `).join('');
-      }
+        if (displayInfo) {
+          window.__latestSpotifyDisplay = displayInfo;
+          if (window.spatialWorld && typeof window.spatialWorld.updateSpotifyDisplay === 'function') {
+            window.spatialWorld.updateSpotifyDisplay(displayInfo);
+          }
+          scheduleBoundaryRefresh(displayInfo);
+        }
 
-      // 3. Update Top Tracks
-      if (data.topTracks && data.topTracks.length > 0) {
-        renderTopTracks(data.topTracks);
+        if (nowPlayingBar && displayInfo) {
+          const nextNowSig = `${displayInfo.isLive}|${displayInfo.title}|${displayInfo.artist}|${displayInfo.cover || ''}`;
+          if (nextNowSig !== lastNowSig) {
+            lastNowSig = nextNowSig;
+            const titleEl = nowPlayingBar.querySelector('.now-playing-title');
+            const artistEl = nowPlayingBar.querySelector('.now-playing-artist');
+            const scriptEl = nowPlayingBar.querySelector('.currently-script');
+            const coverEl = nowPlayingBar.querySelector('.now-playing-cover');
+            const equalizer = nowPlayingBar.querySelector('.equalizer-waveform');
+            const pauseBtn = nowPlayingBar.querySelector('.pause-btn');
+
+            if (titleEl) titleEl.textContent = displayInfo.title;
+            if (artistEl) artistEl.textContent = displayInfo.artist;
+            if (scriptEl) scriptEl.textContent = displayInfo.isLive ? 'Currently listening →' : 'Last played →';
+            if (coverEl && displayInfo.cover && coverEl.getAttribute('src') !== displayInfo.cover) {
+              coverEl.src = displayInfo.cover;
+              coverEl.alt = displayInfo.title;
+            }
+            if (equalizer) equalizer.style.opacity = displayInfo.isLive ? '1' : '0.35';
+            if (pauseBtn) {
+              pauseBtn.innerHTML = displayInfo.isLive
+                ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+                : '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+            }
+          }
+        }
+
+        // 2. Update Recently Played (only rebuild DOM if changed)
+        if (data.recentlyPlayed && data.recentlyPlayed.length > 0 && recentlyPlayedList) {
+          const nextRecentSig = data.recentlyPlayed.map(item => `${item.id || item.title}:${item.timeAgo}`).join('|');
+          if (nextRecentSig !== lastRecentSig) {
+            lastRecentSig = nextRecentSig;
+            recentlyPlayedList.innerHTML = data.recentlyPlayed.map(item => `
+              <div class="track-row">
+                <div class="track-left">
+                  <div class="track-cover-wrapper">
+                    <img src="${escapeHtml(item.cover || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=120')}" alt="${escapeHtml(item.title)}" class="track-cover">
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="track-play-btn" aria-label="Play ${escapeHtml(item.title)}" style="text-decoration:none;">▶</a>
+                  </div>
+                  <div class="track-meta">
+                    <h5 class="track-title">${escapeHtml(item.title)}</h5>
+                    <span class="track-artist">${escapeHtml(item.artist)}</span>
+                  </div>
+                </div>
+                <span class="track-time-ago">${escapeHtml(item.timeAgo)}</span>
+              </div>
+            `).join('');
+          }
+        }
+
+        // 3. Update Top Tracks (diff-guarded inside renderTopTracks)
+        if (data.topTracks && data.topTracks.length > 0) {
+          renderTopTracks(data.topTracks, range);
+        }
+      } catch (err) {
+        console.log('Spotify live sync:', err);
       }
-    } catch (err) {
-      console.log('Spotify live sync:', err);
-    }
+    })().finally(() => {
+      if (inFlightFetch === request) {
+        inFlightFetch = null;
+      }
+    });
+
+    inFlightFetch = request;
+    return request;
   }
 
   function openSpotify() {
@@ -180,25 +265,26 @@ function initSpotify() {
     }
 
     // Load data immediately on opening
-    loadSpotifyLive(currentRange);
+    loadSpotifyLive(currentRange, { forceTop: !lastTopSig });
+    ensurePolling();
+  }
 
-    // Start polling while open
-    if (!pollInterval) {
-      pollInterval = setInterval(() => {
-        if (spotifyOverlay && spotifyOverlay.classList.contains('active')) {
-          loadSpotifyLive(currentRange);
-        }
-      }, 20000);
-    }
+  function ensurePolling() {
+    if (pollInterval) return;
+    pollInterval = setInterval(() => {
+      if (shouldAutoPoll()) {
+        loadSpotifyLive(currentRange);
+      }
+    }, LIVE_POLL_MS);
   }
 
   function closeSpotify() {
     if (spotifyOverlay) {
       spotifyOverlay.classList.remove('active');
     }
-    if (pollInterval) {
-      clearInterval(pollInterval);
-      pollInterval = null;
+    if (trackBoundaryTimer) {
+      clearTimeout(trackBoundaryTimer);
+      trackBoundaryTimer = null;
     }
   }
 
@@ -261,7 +347,7 @@ function initSpotify() {
         rangeDropdown.classList.remove('active');
 
         currentRange = selectedRange;
-        loadSpotifyLive(currentRange);
+        loadSpotifyLive(currentRange, { forceRange: true, forceTop: true });
       });
     });
 
@@ -279,22 +365,23 @@ function initSpotify() {
     }
   });
 
-  // Sync 3D wall board immediately on page load & keep refreshing cleanly when tab is visible
-  setTimeout(() => loadSpotifyLive(currentRange), 450);
-  setInterval(() => {
-    if (document.hidden) return;
-    const isOverlayOpen = spotifyOverlay && spotifyOverlay.classList.contains('active');
-    const inSpotifyZone = window.spatialWorld && (window.spatialWorld.currentZone === 'spotify' || window.spatialWorld.isFull3DMode);
-    if (!isOverlayOpen && inSpotifyZone) {
+  // Sync 3D wall board immediately on page load & keep auto-refreshing every 5s when viewing Spotify or 3D world
+  setTimeout(() => loadSpotifyLive(currentRange, { forceTop: true }), 450);
+  ensurePolling();
+
+  const refreshOnReturn = () => {
+    if (shouldAutoPoll() && Date.now() - lastFetchAt >= 1200) {
       loadSpotifyLive(currentRange);
     }
-  }, 25000);
+  };
+  document.addEventListener('visibilitychange', refreshOnReturn);
+  window.addEventListener('focus', refreshOnReturn);
 
   // Global exports
   window.openSpotifyOverlay = openSpotify;
   window.closeSpotifyOverlay = closeSpotify;
   window.openSpotifySection = openSpotify;
-  window.refreshSpotifyLive = () => loadSpotifyLive(currentRange);
+  window.refreshSpotifyLive = (forceTop = false) => loadSpotifyLive(currentRange, { forceTop });
 }
 
 window.initSpotify = initSpotify;

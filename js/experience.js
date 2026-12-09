@@ -15,21 +15,21 @@ function initExperience() {
   const expPrevBtn = document.getElementById('exp-prev-btn');
   const expNextBtn = document.getElementById('exp-next-btn');
 
-  // Dynamic Experience Data Store — Nihar's actual resume experiences
+  // Dynamic Experience Data Store — Verified against Resume & Engineering Tenures
   const experiencesData = [
     {
       startDate: "July 2025",
       endDate: "December 2025",
-      role: "AI Team Lead – Industry Sponsored",
+      role: "AI Team Lead | Industry Sponsored",
       company: "Passion Info Tech – Pune",
       title: "RAG-Based Semantic Search System",
       annotation: "learned & delivered →",
       bullets: [
         "Led a 5-member team in building a RAG-based semantic search system for religious sculptures, enabling theme-based queries and knowledge discovery.",
-        "Designed retrieval pipeline using embeddings and vector search to fetch relevant verses from the Bhagavad Gita, Quran, and Bible.",
-        "Integrated LLM-based summarization to generate concise, context-aware responses from retrieved content."
+        "Designed the retrieval pipeline using embeddings and vector search, indexing nearly the complete text of the Bhagavad Gita, Quran, and Bible to fetch theme-relevant verses.",
+        "Integrated LLM-based summarization to generate concise, context-aware responses and managed project execution and stakeholder communication."
       ],
-      tags: ["RAG System", "Vector Search", "Embeddings", "LLMs"]
+      tags: ["RAG System", "Vector Search", "Embeddings", "LLM Summarization"]
     },
     {
       startDate: "January 2026",
@@ -39,25 +39,39 @@ function initExperience() {
       title: "Full-Stack Alloy Identification Platform",
       annotation: "shipped to production →",
       bullets: [
-        "Led team in developing a full-stack alloy identification platform that analyzes laboratory reports and recommends matching alloy grades.",
-        "Developed backend APIs and business logic to extract chemical composition data from PDF reports, enabling effective matching against alloy databases.",
-        "Implemented alloy ranking and query-processing workflows based on composition similarity."
+        "Led development of a full-stack alloy identification platform that eliminates manual metal identification — given a composition profile, it returns matching alloy grades.",
+        "Implemented alloy ranking and query-processing workflows to surface relevant alloy candidates based on composition similarity.",
+        "Developed backend APIs and business logic to extract chemical composition data from PDF reports for matching against alloy databases."
       ],
-      tags: ["Full-Stack", "PDF Composition Extraction", "Alloy Matching", "REST APIs"]
+      tags: ["Full-Stack", "PDF Composition Extraction", "Similarity Ranking", "REST APIs"]
     },
     {
       startDate: "January 2026",
       endDate: "May 2026",
       role: "AI Team Lead | Industry Sponsored",
       company: "Atlas CorpCo – Pune",
-      title: "CAD Drawing AI-Powered Error Logging Platform",
-      annotation: "actively building →",
+      title: "CAD Error Detection Platform",
+      annotation: "5–6h/drawing automated →",
       bullets: [
-        "Designed and implemented computer vision pipeline using OpenCV and Tesseract OCR for extracting annotations from technical drawings.",
-        "Built backend workflow for automated error ingestion, classification, and severity-based prioritization dashboard.",
-        "Led team in developing AI-powered error logging platform for CAD drawings, enhancing detection accuracy and streamlining workflows."
+        "Designed and implemented a computer vision pipeline using OpenCV and Tesseract OCR to extract annotations and error information from technical CAD drawings.",
+        "Led the team in building an AI-powered error-logging platform that automated a design-finalization review previously requiring 5–6 hours of manual work per drawing, retaining a final human check for security-critical sign-off.",
+        "Built the backend workflow for automated error ingestion, classification, and severity-based prioritization, enabling real-time dashboard reporting."
       ],
-      tags: ["OpenCV", "Tesseract OCR", "Computer Vision", "Automated Error Ingestion"]
+      tags: ["OpenCV", "Tesseract OCR", "Computer Vision", "Human-in-the-Loop"]
+    },
+    {
+      startDate: "June 2026",
+      endDate: "August 2026",
+      role: "AI Team Lead",
+      company: "IEEE Computational Intelligence Society (CIS)",
+      title: "Dual-Model ML Malware Detection Pipeline",
+      annotation: "latest AI security lead →",
+      bullets: [
+        "Led a 4-member team building an ML-based malware-detection pipeline that combines a 174-feature static PE analyzer with a 33-feature live-behavior model to classify executables as benign or malicious.",
+        "Trained and tuned both Random Forest classifiers — a 300-tree static-PE model and a behavioral model trained on live-process telemetry — and engineered a synthetic testing dataset to validate accuracy.",
+        "Built the static-analysis feature-extraction pipeline with pefile, engineering a 174-dimension feature vector from executable headers, sections, imports, and data directories."
+      ],
+      tags: ["Random Forest (300-Tree)", "pefile (174 Features)", "Behavioral Telemetry", "Cybersecurity AI"]
     }
   ];
 
