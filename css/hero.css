@@ -2829,7 +2829,7 @@ body.mode-3d-fullscreen .global-scroll-progress {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.24rem 0.45rem 0.24rem 0.85rem;
+  padding: 0.24rem 0.45rem;
   background: rgba(250, 247, 240, 0.86);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

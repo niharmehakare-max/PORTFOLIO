@@ -3,3 +3,4 @@
 .env.*.local
 node_modules
 .vercel
+2d-audit-report.md
