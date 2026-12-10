@@ -8,7 +8,6 @@ function initSpotify() {
   const spotifyOverlay = document.getElementById('spotify-overlay');
   const spotifyCloseBtn = document.getElementById('spotify-close');
   const spotifyReturn3dBtn = document.getElementById('spotify-return-3d');
-  const navSpotifyBtn = document.getElementById('nav-spotify-btn');
   const journeyToContactBtn = document.getElementById('journey-to-contact-from-spotify');
 
   const recentlyPlayedList = document.getElementById('spotify-recently-played');
@@ -252,6 +251,7 @@ function initSpotify() {
 
     if (spotifyOverlay) {
       spotifyOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
       spotifyOverlay.scrollTop = 0;
       const scrollCont = document.getElementById('spotify-scroll');
       if (scrollCont) scrollCont.scrollTop = 0;
@@ -278,38 +278,49 @@ function initSpotify() {
     }, LIVE_POLL_MS);
   }
 
-  function closeSpotify() {
+  function closeSpotify(enter3D = false) {
     if (spotifyOverlay) {
       spotifyOverlay.classList.remove('active');
     }
+    document.body.style.overflow = '';
     if (trackBoundaryTimer) {
       clearTimeout(trackBoundaryTimer);
       trackBoundaryTimer = null;
     }
+    if (window.spatialWorld && (enter3D || window.spatialWorld.isFull3DMode)) {
+      if (enter3D && !window.spatialWorld.isFull3DMode && typeof window.spatialWorld.toggleFull3DMode === 'function') {
+        window.spatialWorld.toggleFull3DMode();
+      }
+      if (typeof window.spatialWorld.navigateToZone === 'function') {
+        window.spatialWorld.navigateToZone('spotify');
+      }
+    }
   }
 
-  // Navigation button
-  if (navSpotifyBtn) {
-    navSpotifyBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openSpotify();
-    });
-  }
+  // Navigation triggers (desktop nav, hero dock, mobile drawer)
+  ['nav-spotify-btn', 'hero-spotify-dock-btn', 'mob-nav-spotify-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
+        openSpotify();
+      });
+    }
+  });
 
   if (spotifyCloseBtn) {
     spotifyCloseBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeSpotify();
+      closeSpotify(false);
     });
   }
 
   if (spotifyReturn3dBtn) {
     spotifyReturn3dBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeSpotify();
-      if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
-        window.spatialWorld.navigateToZone('hero');
-      }
+      closeSpotify(true);
     });
   }
 
@@ -317,7 +328,7 @@ function initSpotify() {
   if (journeyToContactBtn) {
     journeyToContactBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeSpotify();
+      closeSpotify(false);
       setTimeout(() => {
         if (typeof window.openContact === 'function') {
           window.openContact();

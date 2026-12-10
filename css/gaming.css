@@ -52,25 +52,6 @@
   width: 100%;
 }
 
-.gaming-controller-illustration {
-  position: absolute;
-  top: -1.5rem;
-  left: -2.5rem;
-  width: 90px;
-  height: 110px;
-  pointer-events: none;
-  opacity: 0.85;
-}
-
-.gaming-top-script-note {
-  position: absolute;
-  top: -1rem;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
 .gaming-title-block {
   text-align: center;
   margin-bottom: 2.5rem;

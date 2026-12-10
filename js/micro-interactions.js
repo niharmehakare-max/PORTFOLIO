@@ -130,7 +130,6 @@ function initMicroInteractions() {
         if (label) label.textContent = soundEnabled ? 'SFX ON' : 'SFX';
       });
       if (soundEnabled) playClickSound(560);
-      showHudOutput(soundEnabled ? 'Sound Synthesizer: ACTIVE' : 'Sound Synthesizer: MUTED');
     });
   });
 
@@ -207,11 +206,8 @@ function initMicroInteractions() {
     '.paper-card',
     '.paper-project-card',
     '.project-card-body-grid',
-    '.paper-skill-card',
     '.paper-lead-card',
     '.paper-edu-card',
-    '.character-container',
-    '.spotify-parchment-card',
     '.contact-right-hub',
     '.journey-next-card'
   ];
@@ -266,10 +262,11 @@ function initMicroInteractions() {
     document.getElementById('about-scroll'),
     document.getElementById('projects-scroll'),
     document.getElementById('experience-scroll'),
-    document.getElementById('contact-scroll')
+    document.getElementById('contact-scroll'),
+    document.getElementById('gaming-scroll'),
+    document.getElementById('spotify-scroll')
   ].filter(Boolean);
 
-  let accumulatedScroll = 0;
   let lastScrollTop = 0;
   let lastScrollTime = performance.now();
   let currentVelocity = 0;
@@ -277,8 +274,6 @@ function initMicroInteractions() {
   let isScrollDecaying = false;
 
   const globalProgress = document.getElementById('global-scroll-progress');
-  const navVelocity = document.getElementById('nav-velocity');
-  const rotatingBadge = document.getElementById('rotating-scroll-badge');
 
   function updateScrollPhysics(scrollTop, scrollHeight, clientHeight) {
     const now = performance.now();
@@ -286,8 +281,6 @@ function initMicroInteractions() {
     const delta = scrollTop - lastScrollTop;
 
     targetVelocity = (delta / dt) * 100; // px/sec equivalent
-    accumulatedScroll += Math.abs(delta);
-
     lastScrollTop = scrollTop;
     lastScrollTime = now;
 
@@ -296,11 +289,6 @@ function initMicroInteractions() {
       const progressPercent = Math.min(100, Math.max(0, (scrollTop / (scrollHeight - clientHeight)) * 100));
       globalProgress.style.width = `${progressPercent.toFixed(1)}%`;
       document.documentElement.style.setProperty('--scroll-progress', `${progressPercent.toFixed(1)}%`);
-    }
-
-    // Rotating Stamp Badge (Niccolò Miranda style)
-    if (rotatingBadge) {
-      rotatingBadge.style.transform = `rotate(${(accumulatedScroll * 0.28).toFixed(1)}deg)`;
     }
 
     if (!isScrollDecaying) {
@@ -318,20 +306,6 @@ function initMicroInteractions() {
     const skewDeg = Math.max(-1.4, Math.min(1.4, currentVelocity * 0.007));
     document.documentElement.style.setProperty('--scroll-velocity-skew', `${skewDeg.toFixed(2)}deg`);
 
-    // Update nav velocity readout
-    if (navVelocity) {
-      const displayVel = Math.abs(Math.round(currentVelocity * 10));
-      navVelocity.innerHTML = `<span class="telemetry-kanji">VEL</span> ${displayVel} px/s`;
-    }
-
-    // Accelerate calligraphic ribbon marquee with scroll velocity (Ollivere & Danilo style)
-    const ribbonTrack = document.querySelector('.ribbon-track');
-    if (ribbonTrack) {
-      const baseDuration = 32;
-      const speedMultiplier = Math.min(2.8, 1 + Math.abs(currentVelocity) * 0.06);
-      ribbonTrack.style.animationDuration = `${(baseDuration / speedMultiplier).toFixed(1)}s`;
-    }
-
     if (Math.abs(currentVelocity) > 0.05 || Math.abs(targetVelocity) > 0.05) {
       requestAnimationFrame(decayVelocity);
     } else {
@@ -339,8 +313,6 @@ function initMicroInteractions() {
       targetVelocity = 0;
       isScrollDecaying = false;
       document.documentElement.style.setProperty('--scroll-velocity-skew', '0deg');
-      if (navVelocity) navVelocity.innerHTML = '<span class="telemetry-kanji">VEL</span> 0 px/s';
-      if (ribbonTrack) ribbonTrack.style.animationDuration = '32s';
     }
   }
 
@@ -403,11 +375,12 @@ function initMicroInteractions() {
     requestAnimationFrame(renderPaperCursor);
 
     // Magnetic and Contextual Hover Events
+    const interactiveTargetSel = 'a, button, [role="button"], .paper-card, .paper-project-card, .paper-lead-card, .paper-edu-card, .journey-next-card, .radial-badge';
     document.addEventListener('mouseover', (e) => {
-      const target = e.target.closest('a, button, [role="button"], .paper-card, .paper-project-card, .paper-skill-card, .paper-lead-card, .paper-edu-card, .journey-next-card, .spotify-track-row, .radial-badge, .rotating-scroll-badge');
+      const target = e.target.closest(interactiveTargetSel);
       if (!target) return;
 
-      if (target.matches('.nav-cta a, .nav-logo, .paper-close, .sound-toggle, .timeline-nav-btn, .nav-kbd-hint')) {
+      if (target.matches('.nav-cta a, .nav-logo, .paper-close, .sound-toggle, .timeline-nav-btn')) {
         activeMagneticTarget = target;
       }
 
@@ -417,18 +390,12 @@ function initMicroInteractions() {
       } else if (target.closest('.journey-next-card')) {
         inkCircle.className = 'ink-cursor-circle link';
         if (inkIcon) inkIcon.textContent = 'TURN PAGE ↗';
-      } else if (target.closest('.spotify-parchment-card') || target.closest('.paper-spotify-section') || target.classList.contains('spotify-track-row')) {
+      } else if (target.closest('.parchment-spotify-overlay') || target.closest('.track-row') || target.closest('.rank-row')) {
         inkCircle.className = 'ink-cursor-circle spotify';
         if (inkIcon) inkIcon.textContent = 'LISTEN';
       } else if (target.closest('.paper-timeline-viewport')) {
         inkCircle.className = 'ink-cursor-circle drag';
         if (inkIcon) inkIcon.textContent = 'DRAG';
-      } else if (target.closest('.rotating-scroll-badge')) {
-        inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = 'DISPATCH';
-      } else if (target.closest('.paper-skill-card')) {
-        inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = 'LEDGER';
       } else if (target.closest('.paper-project-card, .project-card-body-grid')) {
         inkCircle.className = 'ink-cursor-circle active';
         if (inkIcon) inkIcon.textContent = '3D TILT';
@@ -439,7 +406,7 @@ function initMicroInteractions() {
     });
 
     document.addEventListener('mouseout', (e) => {
-      const target = e.target.closest('a, button, [role="button"], .paper-card, .paper-project-card, .paper-skill-card, .paper-lead-card, .paper-edu-card, .journey-next-card, .spotify-track-row, .radial-badge, .rotating-scroll-badge');
+      const target = e.target.closest(interactiveTargetSel);
       if (target) {
         activeMagneticTarget = null;
         inkCircle.className = 'ink-cursor-circle';
@@ -475,156 +442,13 @@ function initMicroInteractions() {
   }
 
   // ============================================
-  // 6. LIVE COMPUTATIONAL WORLD CLOCK (2xA Studio style)
+  // 6. KEYBOARD CHAPTER SHORTCUTS
   // ============================================
-  const navClock = document.getElementById('nav-clock');
-  function updateWorldClock() {
-    if (!navClock) return;
-    try {
-      const now = new Date();
-      // Formatted in Indian Standard Time (IST)
-      const options = {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-      };
-      const timeStr = new Intl.DateTimeFormat('en-GB', options).format(now);
-      const [hh, mm, ss] = timeStr.split(':');
-      navClock.innerHTML = `<span class="telemetry-kanji">IST</span> PUNE ${hh}<span class="clock-colon">:</span>${mm}<span class="clock-colon">:</span>${ss}`;
-    } catch (e) {
-      navClock.innerHTML = '<span class="telemetry-kanji">IST</span> PUNE 15:45';
-    }
-  }
-  if (navClock) {
-    updateWorldClock();
-    setInterval(updateWorldClock, 1000);
-  }
-
-  // ============================================
-  // 7. SCHOLAR'S DISPATCH & MANUSCRIPT HUD (Bleibtgleich style / Washi Theme)
-  // ============================================
-  const cmdHud = document.getElementById('quick-cmd-hud');
-  const cmdInput = document.getElementById('cmd-input');
-  const cmdOutput = document.getElementById('cmd-output');
-  const cmdBackdrop = document.getElementById('cmd-hud-backdrop');
-  const cmdTriggerBtn = document.getElementById('nav-cmd-trigger');
-
-  function openCommandHud() {
-    if (!cmdHud) return;
-    cmdHud.classList.add('active');
-    cmdHud.setAttribute('aria-hidden', 'false');
-    if (cmdInput) {
-      cmdInput.value = '';
-      setTimeout(() => cmdInput.focus(), 80);
-    }
-    playClickSound(520);
-  }
-
-  function closeCommandHud() {
-    if (!cmdHud) return;
-    cmdHud.classList.remove('active');
-    cmdHud.setAttribute('aria-hidden', 'true');
-    if (cmdInput) cmdInput.blur();
-  }
-
-  function showHudOutput(text) {
-    if (!cmdOutput) return;
-    cmdOutput.innerHTML = `<div><span style="color:#8c2a22; font-weight:700;">CMD -&gt;</span> ${text}</div>`;
-  }
-
-  function executeCommand(cmd) {
-    const raw = cmd.trim().toLowerCase();
-    playClickSound(480);
-
-    if (raw === '/about' || raw === 'about') {
-      closeCommandHud();
-      const btn = document.getElementById('nav-about-btn');
-      if (btn) btn.click();
-    } else if (raw === '/projects' || raw === 'projects') {
-      closeCommandHud();
-      const btn = document.getElementById('nav-projects-btn');
-      if (btn) btn.click();
-    } else if (raw === '/experience' || raw === 'experience') {
-      closeCommandHud();
-      const btn = document.getElementById('nav-experience-btn');
-      if (btn) btn.click();
-    } else if (raw === '/gaming' || raw === '/games' || raw === '/play' || raw === 'gaming') {
-      closeCommandHud();
-      if (typeof window.openGamingSection === 'function') window.openGamingSection();
-    } else if (raw === '/spotify' || raw === '/music' || raw === '/soundtrack' || raw === 'spotify') {
-      closeCommandHud();
-      if (typeof window.openSpotifySection === 'function') window.openSpotifySection();
-    } else if (raw === '/instagram' || raw === '/ig') {
-      closeCommandHud();
-      window.open('https://instagram.com/nhr_092', '_blank');
-    } else if (raw === '/telegram' || raw === '/tg') {
-      closeCommandHud();
-      window.open('https://t.me/nhr_091', '_blank');
-    } else if (raw === '/contact' || raw === 'contact') {
-      closeCommandHud();
-      const btn = document.getElementById('nav-contact-btn');
-      if (btn) btn.click();
-    } else if (raw === '/sound') {
-      const sToggle = document.getElementById('sound-toggle');
-      if (sToggle) sToggle.click();
-      showHudOutput(`Sound Synthesizer: ${soundEnabled ? 'ACTIVE' : 'MUTED'}`);
-    } else if (raw === '/matrix') {
-      showHudOutput('Text shimmer initiated across manuscript chapters.');
-      document.querySelectorAll('.text-scramble, [data-scramble]').forEach(el => {
-        scrambleElement(el, el.dataset.scramble || el.textContent.trim(), 1200);
-      });
-      setTimeout(closeCommandHud, 400);
-    } else if (raw.startsWith('/')) {
-      showHudOutput(`Unknown chapter "${raw}". Chapters available: /about, /projects, /experience, /gaming, /spotify, /contact, /instagram, /telegram, /sound, /matrix`);
-    } else if (raw.length > 0) {
-      showHudOutput(`Dispatch recorded: "${cmd}". Direct correspondence: nihar.mehakare24@vit.edu`);
-      if (cmdInput) cmdInput.value = '';
-    }
-  }
-
-  if (cmdTriggerBtn) {
-    cmdTriggerBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openCommandHud();
-    });
-  }
-
-  if (rotatingBadge) {
-    rotatingBadge.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openCommandHud();
-    });
-  }
-
-  if (cmdBackdrop) {
-    cmdBackdrop.addEventListener('click', closeCommandHud);
-  }
-
-  document.querySelectorAll('.cmd-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const c = chip.dataset.cmd;
-      if (c) executeCommand(c);
-    });
-  });
-
-  if (cmdInput) {
-    cmdInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        executeCommand(cmdInput.value);
-      } else if (e.key === 'Escape') {
-        closeCommandHud();
-      }
-    });
-  }
-
-  // Full Keyboard Shortcuts Deck (Bleibtgleich style)
   window.addEventListener('keydown', (e) => {
     // When in 3D exploration mode, NEVER intercept movement keys (WASD, arrows) or letters
     if (document.body.classList.contains('mode-3d-fullscreen')) {
       if (e.key === 'Escape') {
-        const activeCloseBtn = document.querySelector('.about-overlay.active .about-close, .projects-overlay.active .projects-close, .experience-overlay.active .experience-close, .contact-overlay.active .contact-close, #diegetic-close-btn, #minimap-close-btn');
+        const activeCloseBtn = document.querySelector('#diegetic-close-btn, #minimap-close-btn');
         if (activeCloseBtn) {
           playClickSound(420);
           activeCloseBtn.click();
@@ -633,19 +457,13 @@ function initMicroInteractions() {
       return;
     }
 
-    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
-      if (e.key === 'Escape' && cmdHud && cmdHud.classList.contains('active')) {
-        closeCommandHud();
-      }
+    if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
       return;
     }
 
     const key = e.key.toLowerCase();
 
-    if ((e.key === '/' || (e.ctrlKey && key === 'k')) && cmdHud) {
-      e.preventDefault();
-      openCommandHud();
-    } else if (key === '1') {
+    if (key === '1') {
       e.preventDefault();
       playShishiOdoshiSound();
       const btn = document.getElementById('nav-about-btn');
@@ -665,31 +483,20 @@ function initMicroInteractions() {
       playShishiOdoshiSound();
       const btn = document.getElementById('nav-contact-btn');
       if (btn) btn.click();
-    } else if (e.key === 'Escape') {
-      if (cmdHud && cmdHud.classList.contains('active')) {
-        closeCommandHud();
-      } else {
-        const activeCloseBtn = document.querySelector('.about-overlay.active .about-close, .projects-overlay.active .projects-close, .experience-overlay.active .experience-close, .contact-overlay.active .contact-close');
-        if (activeCloseBtn) {
-          playClickSound(420);
-          activeCloseBtn.click();
-        }
-      }
     }
   });
 
   // ============================================
-  // 8. HERO WHEEL SCROLL BRIDGE & JOURNEY NAVIGATION (Ollivere style)
+  // 7. HERO WHEEL SCROLL BRIDGE (Ollivere style)
   // ============================================
   const heroSection = document.getElementById('hero');
-  const scrollIndicator = document.querySelector('.scroll-indicator');
 
   if (heroSection) {
     // Wheel down on Hero transitions to About (strictly in 2D mode only)
     heroSection.addEventListener('wheel', (e) => {
       if (document.body.classList.contains('mode-3d-fullscreen')) return;
       if (e.deltaY > 60) {
-        const noActiveOverlay = !document.querySelector('.about-overlay.active, .projects-overlay.active, .experience-overlay.active, .contact-overlay.active');
+        const noActiveOverlay = !document.querySelector('.about-overlay.active, .manuscript-map-modal.active');
         if (noActiveOverlay) {
           playShishiOdoshiSound();
           const aboutBtn = document.getElementById('nav-about-btn');
@@ -699,54 +506,8 @@ function initMicroInteractions() {
     }, { passive: true });
   }
 
-  if (scrollIndicator) {
-    scrollIndicator.style.cursor = 'pointer';
-    scrollIndicator.addEventListener('click', () => {
-      playShishiOdoshiSound();
-      const aboutBtn = document.getElementById('nav-about-btn');
-      if (aboutBtn) aboutBtn.click();
-    });
-  }
-
-  // Section-to-section journey cards with Shishi-Odoshi acoustic chime
-  const journeyToProjects = document.getElementById('journey-to-projects');
-  if (journeyToProjects) {
-    journeyToProjects.addEventListener('click', () => {
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-projects-btn');
-      if (btn) btn.click();
-    });
-  }
-
-  const journeyToExp = document.getElementById('journey-to-experience');
-  if (journeyToExp) {
-    journeyToExp.addEventListener('click', () => {
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-experience-btn');
-      if (btn) btn.click();
-    });
-  }
-
-  const journeyToContact = document.getElementById('journey-to-contact');
-  if (journeyToContact) {
-    journeyToContact.addEventListener('click', () => {
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-contact-btn');
-      if (btn) btn.click();
-    });
-  }
-
-  const journeyToHero = document.getElementById('journey-to-hero');
-  if (journeyToHero) {
-    journeyToHero.addEventListener('click', () => {
-      playShishiOdoshiSound();
-      document.querySelectorAll('.about-overlay').forEach(ov => ov.classList.remove('active'));
-      document.body.style.overflow = '';
-    });
-  }
-
   // Bind acoustic chime to main navigation links
-  ['nav-about-btn', 'nav-projects-btn', 'nav-experience-btn', 'nav-contact-btn'].forEach(id => {
+  ['nav-about-btn', 'nav-projects-btn', 'nav-experience-btn', 'nav-contact-btn', 'nav-gaming-btn', 'nav-spotify-btn'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('click', () => {
@@ -756,7 +517,7 @@ function initMicroInteractions() {
   });
 
   // ============================================
-  // 9. ABOUT SECTION SPINE PROGRESS THREAD
+  // 8. ABOUT SECTION SPINE PROGRESS THREAD
   // ============================================
   const aboutScrollContainer = document.getElementById('about-scroll');
   const journalSections = document.querySelectorAll('.journal-section');
@@ -779,50 +540,7 @@ function initMicroInteractions() {
   }
 
   // ============================================
-  // 10. SKILLS SECTION TECHNICAL TERMINAL TOGGLE
-  // ============================================
-  const skillCards = document.querySelectorAll('.paper-skill-card');
-  const skillTerminalData = {
-    "Languages": { status: "FREQUENTLY USED", tags: ["Java", "Python", "SQL"], level: "● ● ● ● ●" },
-    "AI & Machine Learning": { status: "ACTIVELY BUILDING", tags: ["RAG", "LLMs", "Semantic Search", "NLP"], level: "● ● ● ● ○" },
-    "Backend Engineering": { status: "FREQUENTLY USED", tags: ["Spring Boot", "Flask", "REST APIs"], level: "● ● ● ● ○" },
-    "Frontend Development": { status: "USED IN PROJECTS", tags: ["React.js", "JavaScript", "HTML5"], level: "● ● ● ○ ○" },
-    "Databases & Cloud": { status: "FREQUENTLY USED", tags: ["MySQL", "PostgreSQL", "Firebase"], level: "● ● ● ● ○" },
-    "Tools & DevOps": { status: "USED IN PROJECTS", tags: ["Git", "GitHub", "Docker"], level: "● ● ● ○ ○" },
-    "Core Computer Science": { status: "ACADEMIC FOUNDATION", tags: ["DSA", "OOP", "DBMS", "OS"], level: "● ● ● ● ●" }
-  };
-
-  skillCards.forEach((card) => {
-    const titleEl = card.querySelector('.skill-cat-name');
-    if (!titleEl) return;
-    const catName = titleEl.textContent.trim();
-
-    card.addEventListener('click', () => {
-      const isTerminal = card.classList.toggle('terminal-mode');
-      let readoutBox = card.querySelector('.terminal-readout-box');
-
-      if (isTerminal) {
-        playClickSound(480);
-        if (!readoutBox) {
-          const data = skillTerminalData[catName] || { status: "ACTIVELY BUILDING", level: "● ● ● ● ○" };
-          readoutBox = document.createElement('div');
-          readoutBox.className = 'terminal-readout-box';
-          readoutBox.innerHTML = `
-            <div class="terminal-line"><span>PROFICIENCY</span> <span class="terminal-dots">${data.level}</span></div>
-            <div class="terminal-status-tag"><span>STATUS //</span> ${data.status}</div>
-          `;
-          card.appendChild(readoutBox);
-        } else {
-          readoutBox.style.display = 'flex';
-        }
-      } else {
-        if (readoutBox) readoutBox.style.display = 'none';
-      }
-    });
-  });
-
-  // ============================================
-  // 11. SPOTIFY PLAYER TOGGLE
+  // 9. SPOTIFY PLAYER TOGGLE
   // ============================================
   const spotifyPauseBtn = document.querySelector('.pause-btn');
   const spotifyWaveform = document.querySelector('.equalizer-waveform');
@@ -834,10 +552,10 @@ function initMicroInteractions() {
       playClickSound(600);
       if (isPlaying) {
         spotifyWaveform.classList.remove('paused');
-        spotifyPauseBtn.textContent = '⏸';
+        spotifyPauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
       } else {
         spotifyWaveform.classList.add('paused');
-        spotifyPauseBtn.textContent = '▶';
+        spotifyPauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
       }
     });
   }
@@ -846,5 +564,6 @@ function initMicroInteractions() {
   window.playPortfolioClick = playClickSound;
   window.playPortfolioHover = playHoverSound;
   window.playShishiOdoshi = playShishiOdoshiSound;
+  window.scrambleElement = scrambleElement;
 }
 

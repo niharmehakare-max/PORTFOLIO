@@ -20,11 +20,6 @@ function initBlueprintMap() {
     // Update active node state based on open overlays
     updateCurrentLocationNode();
 
-    // Trigger scholar achievement if available
-    if (window.achievementsManager) {
-      window.achievementsManager.unlock('scholar');
-    }
-
     if (window.playClickSound) window.playClickSound(480);
   }
 
@@ -32,7 +27,7 @@ function initBlueprintMap() {
     mapModal.classList.remove('active');
     mapModal.setAttribute('aria-hidden', 'true');
     // Only restore body scroll if no other overlay is open
-    const hasActiveOverlay = document.querySelector('.about-overlay.active, .quick-cmd-hud.active, .achievements-drawer.active');
+    const hasActiveOverlay = document.querySelector('.about-overlay.active');
     if (!hasActiveOverlay) {
       document.body.style.overflow = '';
     }
@@ -58,6 +53,10 @@ function initBlueprintMap() {
       activeId = 'experience';
     } else if (document.getElementById('contact-overlay')?.classList.contains('active')) {
       activeId = 'contact';
+    } else if (document.getElementById('gaming-overlay')?.classList.contains('active')) {
+      activeId = 'gaming';
+    } else if (document.getElementById('spotify-overlay')?.classList.contains('active')) {
+      activeId = 'spotify';
     }
 
     const currentCard = mapModal.querySelector(`[data-map-dest="${activeId}"]`);
@@ -147,12 +146,8 @@ function initBlueprintMap() {
             break;
         }
 
-        if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
+        if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
           window.spatialWorld.navigateToZone(dest);
-        }
-
-        if (window.achievementsManager) {
-          window.achievementsManager.unlock('explorer');
         }
       }, 250);
     });

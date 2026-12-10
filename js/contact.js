@@ -25,7 +25,7 @@ function initContact() {
     contactOverlay.classList.add('active');
     document.body.style.overflow = 'hidden';
     if (contactScroll) contactScroll.scrollTop = 0;
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
+    if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
       window.spatialWorld.navigateToZone('contact');
     }
 
@@ -36,13 +36,17 @@ function initContact() {
     }
   }
 
-  function closeContact() {
+  function closeContact(enter3D = false) {
     if (!contactOverlay) return;
     contactOverlay.classList.remove('active');
     document.body.style.overflow = '';
-    // Return seamlessly to 3D Ocean Dock zone!
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
-      window.spatialWorld.navigateToZone('contact');
+    if (window.spatialWorld && (enter3D || window.spatialWorld.isFull3DMode)) {
+      if (enter3D && !window.spatialWorld.isFull3DMode && typeof window.spatialWorld.toggleFull3DMode === 'function') {
+        window.spatialWorld.toggleFull3DMode();
+      }
+      if (typeof window.spatialWorld.navigateToZone === 'function') {
+        window.spatialWorld.navigateToZone('contact');
+      }
       if (window.spatialWorld.audioEngine) {
         window.spatialWorld.audioEngine.playTempleGong(160);
       }
@@ -51,19 +55,9 @@ function initContact() {
 
   window.openContact = openContact;
   window.closeContact = closeContact;
-  window.toggleContactPopup = openContact; // Alias for backward compatibility
 
   if (contactBtn && contactOverlay) {
     contactBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openContact();
-    });
-  }
-
-  const heroContactQuickBtn = document.getElementById('hero-contact-quick-btn');
-  if (heroContactQuickBtn && contactOverlay) {
-    heroContactQuickBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       openContact();
@@ -84,7 +78,7 @@ function initContact() {
   if (contactClose) {
     contactClose.addEventListener('click', (e) => {
       e.preventDefault();
-      closeContact();
+      closeContact(false);
     });
   }
 
@@ -92,20 +86,20 @@ function initContact() {
   if (contactReturnBtn) {
     contactReturnBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeContact();
+      closeContact(true);
     });
   }
 
   if (journeyToHero) {
     journeyToHero.addEventListener('click', (e) => {
       e.preventDefault();
-      closeContact();
+      closeContact(false);
     });
   }
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && contactOverlay && contactOverlay.classList.contains('active')) {
-      closeContact();
+      closeContact(false);
     }
   });
 

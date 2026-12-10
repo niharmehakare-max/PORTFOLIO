@@ -85,13 +85,15 @@ function initExperience() {
     const itemCount = experiencesData.length;
     const startX = 140;
     const spacingX = 340; // Horizontal spacing between nodes
-    const trackHeight = 850; // Full track height
-    const centerY = 420; // Baseline centerline for the wave
-    const amplitude = 120; // Height of wave peaks and valleys
+    const trackHeight = 760; // Full track height matched across SVG and DOM container
+    const centerY = 380; // Baseline centerline for the wave
+    const amplitude = 110; // Height of wave peaks and valleys
 
-    // Calculate total track width dynamically
+    // Calculate total track dimensions dynamically so SVG coordinates match card px coordinates
     const totalWidth = startX + (itemCount + 1) * spacingX + 260;
     expTrack.style.width = totalWidth + 'px';
+    expTrack.style.height = trackHeight + 'px';
+    expTrack.style.minHeight = trackHeight + 'px';
     expSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${trackHeight}`);
 
     // Build Node Coordinates Array
@@ -215,8 +217,7 @@ function initExperience() {
       if (node.type === 'top' || node.type === 'bottom') {
         const item = node.data;
         const isTop = node.type === 'top';
-
-        const cardTopY = isTop ? (node.y - 200) : (node.y + 45);
+        const cardW = window.innerWidth <= 480 ? 195 : (window.innerWidth <= 768 ? 220 : 245);
         const dashedLineY2 = isTop ? (node.y - 38) : (node.y + 38);
 
         // Dashed Connector Line
@@ -230,11 +231,17 @@ function initExperience() {
         dashedLine.setAttribute('stroke-width', '1.2');
         expSvg.appendChild(dashedLine);
 
-        // Create Compact Card HTML Element
+        // Create Compact Card HTML Element anchored to exact connector tip
         const cardEl = document.createElement('div');
         cardEl.className = `paper-card ${isTop ? 'top' : 'bottom'}`;
-        cardEl.style.left = `${node.x - 120}px`;
-        cardEl.style.top = `${cardTopY}px`;
+        cardEl.style.left = `${node.x - cardW / 2}px`;
+        if (isTop) {
+          cardEl.style.top = 'auto';
+          cardEl.style.bottom = `${trackHeight - dashedLineY2}px`;
+        } else {
+          cardEl.style.top = `${dashedLineY2}px`;
+          cardEl.style.bottom = 'auto';
+        }
         cardEl.style.opacity = '0';
         cardEl.style.transform = 'translateY(12px)';
         cardEl.style.transition = 'opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
@@ -329,37 +336,6 @@ function initExperience() {
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeExpModal);
   if (modalBackdrop) modalBackdrop.addEventListener('click', closeExpModal);
 
-  // Clash of Clans Cloud Matchmaking Transition Controller (3.5s Slow Cloud Sweep)
-  const cocCloudOverlay = document.getElementById('coc-cloud-overlay');
-  let isCloudAnimating = false;
-
-  function triggerCloudTransition(onScreenSwitch) {
-    if (!cocCloudOverlay || isCloudAnimating) {
-      if (onScreenSwitch) onScreenSwitch();
-      return;
-    }
-    isCloudAnimating = true;
-
-    // Step 1: Roll clouds over screen (1.4s)
-    cocCloudOverlay.classList.add('animating', 'clouds-closed');
-
-    // Step 2: Switch screen at peak cloud cover (1.4s)
-    setTimeout(() => {
-      if (onScreenSwitch) onScreenSwitch();
-    }, 1400);
-
-    // Step 3: Part clouds away (2.1s)
-    setTimeout(() => {
-      cocCloudOverlay.classList.remove('clouds-closed');
-    }, 2100);
-
-    // Step 4: Complete transition (3.5s)
-    setTimeout(() => {
-      cocCloudOverlay.classList.remove('animating');
-      isCloudAnimating = false;
-    }, 3500);
-  }
-
   // Interactivity — Navigation & Drag Scrolling
   function openExperience() {
     if (aboutOverlay) aboutOverlay.classList.remove('active');
@@ -374,17 +350,21 @@ function initExperience() {
     document.body.style.overflow = 'hidden';
     renderPaperTimeline();
     if (expViewport) expViewport.scrollLeft = 0;
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
+    if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
       window.spatialWorld.navigateToZone('experience');
     }
   }
 
-  function closeExperience() {
+  function closeExperience(enter3D = false) {
     experienceOverlay.classList.remove('active');
     document.body.style.overflow = '';
-    // Return seamlessly to 3D Chronicle Garden zone!
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
-      window.spatialWorld.navigateToZone('experience');
+    if (window.spatialWorld && (enter3D || window.spatialWorld.isFull3DMode)) {
+      if (enter3D && !window.spatialWorld.isFull3DMode && typeof window.spatialWorld.toggleFull3DMode === 'function') {
+        window.spatialWorld.toggleFull3DMode();
+      }
+      if (typeof window.spatialWorld.navigateToZone === 'function') {
+        window.spatialWorld.navigateToZone('experience');
+      }
       if (window.spatialWorld.audioEngine) {
         window.spatialWorld.audioEngine.playTempleGong(140);
       }
@@ -404,7 +384,7 @@ function initExperience() {
     if (experienceClose) {
       experienceClose.addEventListener('click', (e) => {
         e.preventDefault();
-        closeExperience();
+        closeExperience(false);
       });
     }
 
@@ -412,7 +392,7 @@ function initExperience() {
     if (expReturnBtn) {
       expReturnBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        closeExperience();
+        closeExperience(true);
       });
     }
 

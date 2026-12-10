@@ -7,7 +7,6 @@ function initGaming() {
   const gamingOverlay = document.getElementById('gaming-overlay');
   const gamingCloseBtn = document.getElementById('gaming-close');
   const gamingReturn3dBtn = document.getElementById('gaming-return-3d');
-  const navGamingBtn = document.getElementById('nav-gaming-btn');
   const journeyToSpotifyBtn = document.getElementById('journey-to-spotify');
 
   function openGaming() {
@@ -27,6 +26,7 @@ function initGaming() {
 
     if (gamingOverlay) {
       gamingOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
       gamingOverlay.scrollTop = 0;
       const scrollCont = document.getElementById('gaming-scroll');
       if (scrollCont) scrollCont.scrollTop = 0;
@@ -38,41 +38,47 @@ function initGaming() {
     } else if (typeof window.playFurinChime === 'function') {
       window.playFurinChime();
     }
-
-    // Unlock achievement if available
-    if (window.achievementsManager && typeof window.achievementsManager.unlock === 'function') {
-      window.achievementsManager.unlock('gamer');
-    }
   }
 
-  function closeGaming() {
+  function closeGaming(enter3D = false) {
     if (gamingOverlay) {
       gamingOverlay.classList.remove('active');
     }
+    document.body.style.overflow = '';
+    if (window.spatialWorld && (enter3D || window.spatialWorld.isFull3DMode)) {
+      if (enter3D && !window.spatialWorld.isFull3DMode && typeof window.spatialWorld.toggleFull3DMode === 'function') {
+        window.spatialWorld.toggleFull3DMode();
+      }
+      if (typeof window.spatialWorld.navigateToZone === 'function') {
+        window.spatialWorld.navigateToZone('gaming');
+      }
+    }
   }
 
-  // Wire up button handlers
-  if (navGamingBtn) {
-    navGamingBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openGaming();
-    });
-  }
+  // Wire up desktop nav, hero dock, and mobile drawer triggers
+  ['nav-gaming-btn', 'hero-gaming-dock-btn', 'mob-nav-gaming-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
+        openGaming();
+      });
+    }
+  });
 
   if (gamingCloseBtn) {
     gamingCloseBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeGaming();
+      closeGaming(false);
     });
   }
 
   if (gamingReturn3dBtn) {
     gamingReturn3dBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeGaming();
-      if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
-        window.spatialWorld.navigateToZone('hero');
-      }
+      closeGaming(true);
     });
   }
 
@@ -80,7 +86,7 @@ function initGaming() {
   if (journeyToSpotifyBtn) {
     journeyToSpotifyBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      closeGaming();
+      closeGaming(false);
       setTimeout(() => {
         if (typeof window.openSpotifyOverlay === 'function') {
           window.openSpotifyOverlay();
@@ -92,7 +98,7 @@ function initGaming() {
   // Keyboard shortcut (ESC)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && gamingOverlay && gamingOverlay.classList.contains('active')) {
-      closeGaming();
+      closeGaming(false);
     }
   });
 

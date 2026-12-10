@@ -125,11 +125,19 @@
   // Intercept 3D trigger buttons so they trigger on-demand loading
   function bind3DTriggers() {
     const triggerSelectors = [
-      '#nav-3d-toggle',
       '#mob-nav-3d-btn',
       '#hero-3d-enter-btn',
       '.return-to-3d-btn'
     ];
+
+    const zoneMap = {
+      'about-return-3d': 'about',
+      'projects-return-3d': 'projects',
+      'experience-return-3d': 'experience',
+      'contact-return-3d': 'contact',
+      'gaming-return-3d': 'gaming',
+      'spotify-return-3d': 'spotify'
+    };
 
     document.addEventListener(
       'click',
@@ -141,28 +149,16 @@
           e.preventDefault();
           e.stopPropagation();
 
+          if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
+          document.querySelectorAll('.about-overlay.active').forEach(ov => ov.classList.remove('active'));
+          document.body.style.overflow = '';
+
           window.loadSpatial3DEngine((world) => {
             if (world) {
-              if (target.id === 'about-return-3d') {
-                world.toggleFull3DMode();
-                world.navigateToZone('about');
-              } else if (target.id === 'projects-return-3d') {
-                world.toggleFull3DMode();
-                world.navigateToZone('projects');
-              } else if (target.id === 'experience-return-3d') {
-                world.toggleFull3DMode();
-                world.navigateToZone('experience');
-              } else if (target.id === 'contact-return-3d') {
-                world.toggleFull3DMode();
-                world.navigateToZone('contact');
-              } else if (target.id === 'gaming-return-3d') {
-                world.toggleFull3DMode();
-                world.navigateToZone('gaming');
-              } else if (target.id === 'spotify-return-3d') {
-                world.toggleFull3DMode();
-                world.navigateToZone('spotify');
-              } else {
-                world.toggleFull3DMode();
+              world.toggleFull3DMode();
+              const zone = zoneMap[target.id];
+              if (zone) {
+                world.navigateToZone(zone);
               }
             }
           });

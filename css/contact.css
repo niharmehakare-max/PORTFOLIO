@@ -237,17 +237,6 @@
   overflow: visible;
 }
 
-.radial-lines-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.85 !important;
-}
-
 .ink-splatter-wrapper {
   position: relative;
   width: 440px;
@@ -258,16 +247,6 @@
   transform: scale(1) !important;
   opacity: 1 !important;
   z-index: 5;
-}
-
-.ink-splatter-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  filter: contrast(1.6) brightness(1.15);
-  opacity: 0.92;
-  pointer-events: none;
 }
 
 #contact-overlay.active .ink-splatter-wrapper {
@@ -510,10 +489,6 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 0.8rem;
     position: relative;
-  }
-
-  .radial-lines-layer {
-    display: none;
   }
 
   .ink-splatter-wrapper {

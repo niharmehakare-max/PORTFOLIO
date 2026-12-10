@@ -8,7 +8,6 @@ function initProjects() {
   const projectsOverlay = document.getElementById('projects-overlay');
   const projectsClose = document.getElementById('projects-close');
   const projectsScroll = document.getElementById('projects-scroll');
-  const projectsHeaderBg = document.getElementById('projects-header-bg');
   const aboutOverlay = document.getElementById('about-overlay');
   const experienceOverlay = document.getElementById('experience-overlay');
   const contactOverlay = document.getElementById('contact-overlay');
@@ -25,21 +24,23 @@ function initProjects() {
     projectsOverlay.classList.add('active');
     document.body.style.overflow = 'hidden';
     if (projectsScroll) projectsScroll.scrollTop = 0;
-    const projectsReturn3D = document.getElementById('projects-return-3d');
 
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
+    if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
       window.spatialWorld.navigateToZone('projects');
     }
   }
 
-  function closeProjects() {
+  function closeProjects(enter3D = false) {
     if (!projectsOverlay) return;
     projectsOverlay.classList.remove('active');
     document.body.style.overflow = '';
-    if (projectsHeaderBg) projectsHeaderBg.classList.remove('visible');
-    // Return seamlessly to 3D Clothesline Gallery zone!
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
-      window.spatialWorld.navigateToZone('projects');
+    if (window.spatialWorld && (enter3D || window.spatialWorld.isFull3DMode)) {
+      if (enter3D && !window.spatialWorld.isFull3DMode && typeof window.spatialWorld.toggleFull3DMode === 'function') {
+        window.spatialWorld.toggleFull3DMode();
+      }
+      if (typeof window.spatialWorld.navigateToZone === 'function') {
+        window.spatialWorld.navigateToZone('projects');
+      }
       if (window.spatialWorld.audioEngine) {
         window.spatialWorld.audioEngine.playTempleGong(150);
       }
@@ -68,7 +69,7 @@ function initProjects() {
     if (projectsClose) {
       projectsClose.addEventListener('click', (e) => {
         e.preventDefault();
-        closeProjects();
+        closeProjects(false);
       });
     }
 
@@ -76,7 +77,7 @@ function initProjects() {
     if (prjReturnBtn) {
       prjReturnBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        closeProjects();
+        closeProjects(true);
       });
     }
 
@@ -94,7 +95,7 @@ function initProjects() {
     if (journeyToExperience) {
       journeyToExperience.addEventListener('click', (e) => {
         e.preventDefault();
-        closeProjects();
+        closeProjects(false);
         if (typeof window.openExperience === 'function') {
           window.openExperience();
         } else {
@@ -106,18 +107,8 @@ function initProjects() {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && projectsOverlay.classList.contains('active')) {
-        closeProjects();
+        closeProjects(false);
       }
     });
-
-    if (projectsScroll && projectsHeaderBg) {
-      projectsScroll.addEventListener('scroll', () => {
-        if (projectsScroll.scrollTop > 50) {
-          projectsHeaderBg.classList.add('visible');
-        } else {
-          projectsHeaderBg.classList.remove('visible');
-        }
-      });
-    }
   }
 }

@@ -10145,7 +10145,6 @@ class SpatialWorld3D {
       this.audioEngine.playPaperRustle();
       this.audioEngine.playTempleGong(110);
     }
-    if (window.achievementsManager) window.achievementsManager.unlock('explorer');
 
     // Switch to full 3D mode immediately so the 2D UI fades out
     if (!this.isFull3DMode) {
@@ -10286,10 +10285,6 @@ class SpatialWorld3D {
         btn.classList.remove('active');
       }
     });
-
-    if (window.achievementsManager) {
-      window.achievementsManager.unlock('wanderer');
-    }
   }
 
   stepZone(direction) {
@@ -10407,10 +10402,6 @@ class SpatialWorld3D {
       if (this.isMobile || !this.isHeroInView) {
         this.pauseAnimation();
       }
-    }
-
-    if (window.achievementsManager) {
-      window.achievementsManager.unlock('director');
     }
   }
 
@@ -10643,7 +10634,7 @@ class SpatialWorld3D {
         return; // Orbit drag, not a deliberate object click
       }
 
-      if (e.target.closest('#main-nav, .about-overlay, .projects-overlay, .experience-overlay, .contact-overlay, .manuscript-map-modal, .achievements-drawer, .quick-cmd-hud, .webgl-diegetic-modal, .webgl-minimap-modal')) {
+      if (e.target.closest('#main-nav, .about-overlay, .manuscript-map-modal, .webgl-diegetic-modal, .webgl-minimap-modal')) {
         return;
       }
 
@@ -10771,7 +10762,6 @@ class SpatialWorld3D {
                 break;
             }
           }
-          if (window.achievementsManager) window.achievementsManager.unlock('explorer');
         }
       }
     });

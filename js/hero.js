@@ -28,13 +28,7 @@ function initHero() {
   // DYNAMIC INK SPLATTER SYSTEM
   // ============================================
   const inkSystem = document.getElementById('ink-system');
-  const heroRight = document.querySelector('.hero-right');
   let inkReady = false;
-
-  // Utility: get the right panel's bounding box relative to viewport
-  function getRightBounds() {
-    return heroRight.getBoundingClientRect();
-  }
 
   // ---- 1. Ink Blobs (organic floating shapes) ----
   function createInkBlobs() {
@@ -191,39 +185,9 @@ function initHero() {
     spawnRing();
   }
 
-  // ---- 7. Mouse-reactive Ink Drops ----
-  let lastInkDrop = 0;
-  document.addEventListener('mousemove', (e) => {
-    if (!inkReady) return;
-    const now = Date.now();
-    if (now - lastInkDrop < 120) return; // Throttle
-
-    const charImg = document.getElementById('character-img');
-    if (!charImg) return;
-    const bounds = charImg.getBoundingClientRect();
-
-    // Only spawn when mouse is over or near the character image cutout
-    if (e.clientX < bounds.left - 40 || e.clientX > bounds.right + 40) return;
-    if (e.clientY < bounds.top - 40 || e.clientY > bounds.bottom + 40) return;
-
-    lastInkDrop = now;
-
-    const drop = document.createElement('div');
-    drop.className = 'ink-mouse-drop';
-    const size = 3 + Math.random() * 6;
-    drop.style.width = size + 'px';
-    drop.style.height = size + 'px';
-    drop.style.left = e.clientX + 'px';
-    drop.style.top = e.clientY + 'px';
-    drop.style.transform = 'translate(-50%, -50%)';
-    drop.style.animation = `mouse-drop-fade ${0.8 + Math.random() * 0.6}s ease-out forwards`;
-
-    inkSystem.appendChild(drop);
-    setTimeout(() => drop.remove(), 1600);
-  });
-
   // ---- Master ink init (called from intro sequence) ----
   function initInkSystem() {
+    if (!inkSystem) return;
     inkReady = true;
     createInkBlobs();
     createInkBurst();
@@ -247,25 +211,6 @@ function initHero() {
         slice.style.transformOrigin = i % 2 === 0 ? 'top' : 'bottom';
       }, i * 120);
     });
-
-    // Center divider
-    setTimeout(() => {
-      const divider = document.querySelector('.center-divider');
-      if (divider) {
-        divider.style.transition = 'transform 1s cubic-bezier(0.16, 1, 0.3, 1)';
-        divider.style.transform = 'scaleY(1)';
-      }
-    }, 400);
-
-    // Cross decorations
-    setTimeout(() => {
-      document.querySelectorAll('.cross-deco').forEach((c, i) => {
-        setTimeout(() => {
-          c.style.transition = 'opacity 0.5s ease';
-          c.style.opacity = '1';
-        }, i * 100);
-      });
-    }, 800);
 
     // Navigation
     setTimeout(() => {
@@ -296,36 +241,6 @@ function initHero() {
       }
     }, 900);
 
-    // Character Dossier Card
-    setTimeout(() => {
-      const card = document.getElementById('character-card');
-      if (card) {
-        card.style.transition = 'opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.4s cubic-bezier(0.16, 1, 0.3, 1)';
-        card.style.opacity = '1';
-        card.style.transform = 'translateY(0)';
-      }
-    }, 600);
-
-    // HUD corners
-    setTimeout(() => {
-      document.querySelectorAll('.hud-corner').forEach((c, i) => {
-        setTimeout(() => {
-          c.style.transition = 'opacity 0.5s ease';
-          c.style.opacity = '1';
-        }, i * 100);
-      });
-    }, 1000);
-
-    // Role tag (top eyebrow)
-    setTimeout(() => {
-      const tag = document.querySelector('.role-tag');
-      if (tag) {
-        tag.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-        tag.style.opacity = '1';
-        tag.style.transform = 'translateY(0)';
-      }
-    }, 700);
-
     // Title lines
     setTimeout(() => {
       document.querySelectorAll('.hero-title .line-inner').forEach((line, i) => {
@@ -336,15 +251,6 @@ function initHero() {
       });
     }, 850);
 
-    // JP accent
-    setTimeout(() => {
-      const jp = document.querySelector('.jp-accent');
-      if (jp) {
-        jp.style.transition = 'opacity 1.5s ease';
-        jp.style.opacity = '1';
-      }
-    }, 1050);
-
     // Subtitle
     setTimeout(() => {
       const sub = document.querySelector('.hero-subtitle');
@@ -354,79 +260,6 @@ function initHero() {
         sub.style.transform = 'translateY(0)';
       }
     }, 1150);
-
-    // Stats
-    setTimeout(() => {
-      document.querySelectorAll('.stat-item').forEach((item, i) => {
-        setTimeout(() => {
-          item.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-          item.style.opacity = '1';
-          item.style.transform = 'translateY(0)';
-          const numEl = item.querySelector('.stat-number');
-          if (numEl) {
-            const target = parseFloat(numEl.dataset.target);
-            animateNumber(numEl, target);
-          }
-        }, i * 150);
-      });
-    }, 1250);
-
-    // Vertical label
-    setTimeout(() => {
-      const vl = document.querySelector('.vertical-label');
-      if (vl) {
-        vl.style.transition = 'opacity 1s ease';
-        vl.style.opacity = '1';
-      }
-    }, 1400);
-
-    // BG text
-    setTimeout(() => {
-      const bg = document.querySelector('.bg-text');
-      if (bg) {
-        bg.style.transition = 'opacity 1.5s ease';
-        bg.style.opacity = '0.04';
-      }
-    }, 1200);
-
-    // Character data overlay
-    setTimeout(() => {
-      const overlay = document.querySelector('.char-data-overlay');
-      if (overlay) {
-        overlay.style.transition = 'opacity 0.8s ease';
-        overlay.style.opacity = '1';
-
-        setTimeout(() => {
-          document.querySelectorAll('.skill-bar-fill').forEach(bar => {
-            bar.style.width = bar.dataset.width;
-          });
-        }, 300);
-      }
-    }, 1600);
-
-    // Scan line
-    setTimeout(() => {
-      startScanLine();
-    }, 2000);
-
-    // Scroll indicator
-    setTimeout(() => {
-      const si = document.querySelector('.scroll-indicator');
-      if (si) {
-        si.style.transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-        si.style.opacity = '1';
-        si.style.transform = 'translateY(0)';
-      }
-    }, 1600);
-
-    // Year marker
-    setTimeout(() => {
-      const ym = document.querySelector('.year-marker');
-      if (ym) {
-        ym.style.transition = 'opacity 0.8s ease';
-        ym.style.opacity = '1';
-      }
-    }, 1600);
 
     // Sound toggle
     setTimeout(() => {
@@ -446,7 +279,7 @@ function initHero() {
       }
     }, 1500);
 
-    // *** DYNAMIC INK SYSTEM — launch with character reveal ***
+    // Dynamic ink system
     setTimeout(() => {
       initInkSystem();
     }, 800);
@@ -457,117 +290,11 @@ function initHero() {
       if (cf) cf.classList.add('active');
     }, 1500);
 
-    // Particles
-    setTimeout(() => {
-      initParticles();
-    }, 1200);
-
     // Glitch effect
     setTimeout(() => {
       const title = document.querySelector('.hero-title');
       if (title) title.classList.add('glitch-active');
     }, 2500);
-
-    // Typing effect for subtitle
-    setTimeout(() => {
-      initTypingEffect();
-    }, 1800);
-  }
-
-  // ---------- Number Animation ----------
-  function animateNumber(el, target) {
-    const isFloat = String(target).includes('.');
-    const duration = 1400;
-    const start = performance.now();
-    const plusSpan = el.querySelector('.plus');
-    const prefix = plusSpan ? plusSpan.outerHTML : '';
-
-    function update(now) {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      const val = isFloat ? (eased * target).toFixed(2) : Math.floor(eased * target);
-
-      el.innerHTML = `${prefix}${val}`;
-
-      if (progress < 1) {
-        requestAnimationFrame(update);
-      }
-    }
-    requestAnimationFrame(update);
-  }
-
-  // ---------- Scan Line Effect ----------
-  function startScanLine() {
-    const scanLine = document.querySelector('.scan-line');
-    if (!scanLine) return;
-    scanLine.style.opacity = '1';
-
-    function runScan() {
-      const heroR = document.querySelector('.hero-right');
-      if (!heroR) return;
-      const height = heroR.offsetHeight;
-
-      scanLine.style.transition = 'none';
-      scanLine.style.top = '0';
-
-      requestAnimationFrame(() => {
-        scanLine.style.transition = `top 3s linear, opacity 0.3s ease`;
-        scanLine.style.top = height + 'px';
-
-        setTimeout(() => {
-          scanLine.style.opacity = '0';
-          setTimeout(() => {
-            scanLine.style.opacity = '1';
-            runScan();
-          }, 2000 + Math.random() * 4000);
-        }, 3000);
-      });
-    }
-
-    runScan();
-  }
-
-  // ---------- Particles ----------
-  function initParticles() {
-    const container = document.querySelector('.particles');
-    if (!container) return;
-    const count = 20;
-
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement('div');
-      p.className = 'particle';
-      const size = Math.random() * 3 + 1;
-      p.style.width = size + 'px';
-      p.style.height = size + 'px';
-      p.style.left = (50 + Math.random() * 50) + '%';
-      p.style.top = Math.random() * 100 + '%';
-      container.appendChild(p);
-
-      animateParticle(p);
-    }
-  }
-
-  function animateParticle(p) {
-    const duration = 3000 + Math.random() * 5000;
-    const delay = Math.random() * 2000;
-
-    setTimeout(() => {
-      p.style.transition = `opacity ${duration}ms ease, transform ${duration}ms ease`;
-      p.style.opacity = (Math.random() * 0.3 + 0.1).toFixed(2);
-      p.style.transform = `translate(${(Math.random() - 0.5) * 50}px, ${-Math.random() * 80 - 20}px)`;
-
-      setTimeout(() => {
-        p.style.opacity = '0';
-        p.style.transform = 'translate(0, 0)';
-
-        setTimeout(() => {
-          p.style.top = Math.random() * 100 + '%';
-          p.style.left = (50 + Math.random() * 50) + '%';
-          animateParticle(p);
-        }, 500);
-      }, duration);
-    }, delay);
   }
 
   // ---------- Mobile Navigation Drawer Controller ----------
@@ -575,9 +302,7 @@ function initHero() {
   const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
   const mobileNavBackdrop = document.getElementById('mobile-nav-backdrop');
   const mobNavAbout = document.getElementById('mob-nav-about-btn');
-  const mobNavProjects = document.getElementById('mob-nav-projects-btn');
   const mobNavExperience = document.getElementById('mob-nav-experience-btn');
-  const mobNavContact = document.getElementById('mob-nav-contact-btn');
 
   function openMobileNav() {
     if (navMobileToggle && mobileNavDrawer) {
@@ -595,7 +320,7 @@ function initHero() {
       navMobileToggle.setAttribute('aria-expanded', 'false');
       mobileNavDrawer.classList.remove('active');
       mobileNavDrawer.setAttribute('aria-hidden', 'true');
-      if (!document.querySelector('.about-overlay.active, .parchment-projects-overlay.active, .parchment-experience-overlay.active')) {
+      if (!document.querySelector('.about-overlay.active')) {
         document.body.style.overflow = '';
       }
     }
@@ -616,7 +341,7 @@ function initHero() {
     mobileNavBackdrop.addEventListener('click', closeMobileNav);
   }
 
-  // Hook mobile drawer buttons to trigger their respective overlays
+  // Hook mobile drawer buttons whose modules don't bind mob-* directly
   if (mobNavAbout) {
     mobNavAbout.addEventListener('click', (e) => {
       e.preventDefault();
@@ -626,30 +351,12 @@ function initHero() {
     });
   }
 
-  if (mobNavProjects) {
-    mobNavProjects.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeMobileNav();
-      const projBtn = document.getElementById('nav-projects-btn');
-      if (projBtn) projBtn.click();
-    });
-  }
-
   if (mobNavExperience) {
     mobNavExperience.addEventListener('click', (e) => {
       e.preventDefault();
       closeMobileNav();
       const expBtn = document.getElementById('nav-experience-btn');
       if (expBtn) expBtn.click();
-    });
-  }
-
-  if (mobNavContact) {
-    mobNavContact.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeMobileNav();
-      const contactBtn = document.getElementById('nav-contact-btn');
-      if (contactBtn) contactBtn.click();
     });
   }
 
@@ -665,38 +372,6 @@ function initHero() {
   }
 
   window.closeMobileNav = closeMobileNav;
-
-  // ---------- Mobile Quick Realm Buttons ----------
-  const mobRealmProjects = document.getElementById('mob-realm-projects');
-  if (mobRealmProjects) {
-    mobRealmProjects.addEventListener('click', (e) => {
-      e.preventDefault();
-      const projBtn = document.getElementById('nav-projects-btn');
-      if (projBtn) projBtn.click();
-    });
-  }
-
-  const mobRealmExperience = document.getElementById('mob-realm-experience');
-  if (mobRealmExperience) {
-    mobRealmExperience.addEventListener('click', (e) => {
-      e.preventDefault();
-      const expBtn = document.getElementById('nav-experience-btn');
-      if (expBtn) expBtn.click();
-    });
-  }
-
-  const mobRealmLounges = document.getElementById('mob-realm-lounges');
-  if (mobRealmLounges) {
-    mobRealmLounges.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (typeof window.openGamingOverlay === 'function') {
-        window.openGamingOverlay();
-      } else {
-        const gamingBtn = document.getElementById('nav-gaming-btn');
-        if (gamingBtn) gamingBtn.click();
-      }
-    });
-  }
 
   // ---------- Mouse Follower ----------
   const follower = document.querySelector('.cursor-follower');
@@ -720,7 +395,7 @@ function initHero() {
     }
     updateFollower();
 
-    document.querySelectorAll('a, button, .stat-item, .role-tag').forEach(el => {
+    document.querySelectorAll('a, button').forEach(el => {
       el.addEventListener('mouseenter', () => follower && follower.classList.add('hovering'));
       el.addEventListener('mouseleave', () => follower && follower.classList.remove('hovering'));
     });
@@ -733,21 +408,6 @@ function initHero() {
     const cx = (e.clientX / window.innerWidth - 0.5) * 2;
     const cy = (e.clientY / window.innerHeight - 0.5) * 2;
 
-    const charCard = document.getElementById('character-card');
-    if (charCard && window.innerWidth > 1024) {
-      charCard.style.transform = `perspective(1000px) rotateY(${cx * 3}deg) rotateX(${-cy * 3}deg) translate(${cx * 6}px, ${cy * 4}px)`;
-    }
-
-    const jpAccent = document.querySelector('.jp-accent');
-    if (jpAccent) {
-      jpAccent.style.transform = `translate(${cx * -15}px, ${cy * -10}px)`;
-    }
-
-    const bgText = document.querySelector('.bg-text');
-    if (bgText) {
-      bgText.style.transform = `translateX(-50%) translate(${cx * 12}px, ${cy * 6}px)`;
-    }
-
     // Parallax ink blobs slightly
     document.querySelectorAll('.ink-blob').forEach((blob, i) => {
       const factor = (i % 2 === 0 ? 1 : -1) * (3 + i);
@@ -755,27 +415,6 @@ function initHero() {
       blob.style.marginTop = (cy * factor * 0.6) + 'px';
     });
   });
-
-  // ---------- Typing Effect for Role Tag ----------
-  function initTypingEffect() {
-    const roleText = document.querySelector('.role-tag-text');
-    if (!roleText) return;
-    const originalText = roleText.dataset.text || roleText.textContent;
-    roleText.textContent = '';
-    roleText.style.borderRight = '1px solid var(--gray-400)';
-
-    let i = 0;
-    const interval = setInterval(() => {
-      roleText.textContent += originalText[i];
-      i++;
-      if (i >= originalText.length) {
-        clearInterval(interval);
-        setTimeout(() => {
-          roleText.style.borderRight = 'none';
-        }, 2000);
-      }
-    }, 60);
-  }
 
   // ---------- Subtle Title Hover Distortion ----------
   const heroTitle = document.querySelector('.hero-title');
@@ -788,15 +427,4 @@ function initHero() {
       heroTitle.style.letterSpacing = '-0.025em';
     });
   }
-
-  // ---------- Stat hover micro-interactions ----------
-  document.querySelectorAll('.stat-item').forEach(item => {
-    item.addEventListener('mouseenter', () => {
-      item.style.transition = 'transform 0.3s ease';
-      item.style.transform = 'translateY(-3px)';
-    });
-    item.addEventListener('mouseleave', () => {
-      item.style.transform = 'translateY(0)';
-    });
-  });
 }

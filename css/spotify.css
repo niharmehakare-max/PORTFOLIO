@@ -50,16 +50,6 @@
   width: 100%;
 }
 
-.music-headphones-illustration {
-  position: absolute;
-  top: -1.5rem;
-  left: -2.5rem;
-  width: 90px;
-  height: 110px;
-  pointer-events: none;
-  opacity: 0.9;
-}
-
 .music-top-script-note {
   position: absolute;
   top: -1rem;
@@ -106,7 +96,6 @@
 }
 
 /* Dual Parchment Cards Grid */
-.music-dual-cards-grid,
 .music-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -206,14 +195,12 @@
   stroke: #6e6659;
 }
 
-.card-header-dropdown,
 .paper-dropdown-wrapper {
   position: relative;
   display: inline-block;
   flex-shrink: 0;
 }
 
-.dropdown-trigger-btn,
 .paper-dropdown-btn {
   display: inline-flex;
   align-items: center;
@@ -234,7 +221,6 @@
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.dropdown-trigger-btn:hover,
 .paper-dropdown-btn:hover,
 .paper-dropdown-wrapper.active .paper-dropdown-btn {
   background: rgba(255, 255, 255, 0.92);
@@ -242,7 +228,6 @@
   color: #1c1a17;
 }
 
-.dropdown-chevron,
 .dropdown-arrow {
   display: inline-flex;
   align-items: center;
@@ -250,12 +235,10 @@
   transition: transform 0.2s ease;
 }
 
-.card-header-dropdown.active .dropdown-chevron,
 .paper-dropdown-wrapper.active .dropdown-arrow {
   transform: rotate(180deg);
 }
 
-.dropdown-menu-list,
 .paper-dropdown-menu {
   position: absolute;
   top: calc(100% + 6px);
@@ -474,36 +457,6 @@
   transform: scale(1.2);
 }
 
-.music-card-footer {
-  margin-top: 1.4rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid rgba(60, 50, 40, 0.08);
-}
-
-.spotify-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #1c1a17;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.spotify-link:hover {
-  color: #1DB954;
-}
-
-.spotify-link.simple-link {
-  color: #4a433a;
-}
-
-.spotify-link.simple-link:hover {
-  color: #1c1a17;
-}
-
 /* Currently Listening Live Player Bar */
 .currently-listening-bar {
   display: flex;
@@ -696,19 +649,6 @@
   margin-bottom: 0.25rem;
 }
 
-#spotify-overlay .journey-ch-badge {
-  font-size: 0.66rem;
-  color: #7c6f60;
-}
-
-#spotify-overlay .hanko-seal-mini {
-  background: rgba(60, 50, 40, 0.06);
-  border-color: rgba(60, 50, 40, 0.24);
-  color: #4a4238;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-}
-
 #spotify-overlay .journey-arrow {
   font-size: 0.78rem;
   color: #6b5f52;
@@ -743,7 +683,6 @@
 /* Mobile & Tablet Responsive Enhancements */
 @media (max-width: 1024px) {
 
-  .music-dual-cards-grid,
   .music-cards-grid {
     grid-template-columns: 1fr;
     gap: 1.2rem;
@@ -755,16 +694,6 @@
     margin-top: 0.3rem;
     margin-bottom: 1.4rem;
     position: relative;
-  }
-
-  .music-headphones-illustration {
-    display: block;
-    position: absolute;
-    top: -0.8rem;
-    left: -0.2rem;
-    width: 36px;
-    height: 44px;
-    opacity: 0.75;
   }
 
   .music-top-script-note {

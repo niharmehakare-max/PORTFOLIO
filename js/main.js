@@ -25,13 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof initStudioLab === 'function') initStudioLab();
   }
 
-  // Pre-emptively initialize if user taps any nav trigger before idle fires
+  // Pre-emptively initialize if user taps any nav or hero dock trigger before idle fires
   const navTriggers = [
     '#nav-projects-btn', '#mob-nav-projects-btn',
     '#nav-experience-btn', '#mob-nav-experience-btn',
     '#nav-contact-btn', '#mob-nav-contact-btn',
-    '#nav-gaming-btn', '#nav-spotify-btn',
-    '#nav-map-btn', '#nav-studio-btn'
+    '#nav-gaming-btn', '#mob-nav-gaming-btn', '#hero-gaming-dock-btn',
+    '#nav-spotify-btn', '#mob-nav-spotify-btn', '#hero-spotify-dock-btn',
+    '#nav-map-btn', '#mob-nav-map-btn'
   ];
 
   function onFirstNavInteraction(e) {

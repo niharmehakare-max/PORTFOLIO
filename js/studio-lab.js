@@ -36,7 +36,6 @@ function initStudioLab() {
     prevBtn.addEventListener('click', (e) => {
       e.preventDefault();
       updateCarousel(currentRotation + anglePerPanel);
-      if (window.achievementsManager) window.achievementsManager.unlock('director');
       if (window.playClickSound) window.playClickSound(380);
     });
   }
@@ -45,7 +44,6 @@ function initStudioLab() {
     nextBtn.addEventListener('click', (e) => {
       e.preventDefault();
       updateCarousel(currentRotation - anglePerPanel);
-      if (window.achievementsManager) window.achievementsManager.unlock('director');
       if (window.playClickSound) window.playClickSound(440);
     });
   }
@@ -64,9 +62,6 @@ function initStudioLab() {
       const deltaX = clientX - startX;
       const sensitivity = 0.45;
       updateCarousel(startRotation + (deltaX * sensitivity));
-      if (Math.abs(deltaX) > 40 && window.achievementsManager) {
-        window.achievementsManager.unlock('director');
-      }
     };
 
     const onPointerUp = () => {
@@ -143,9 +138,6 @@ function initStudioLab() {
           if (i === lines.length - 1) {
             btn.disabled = false;
             btn.textContent = 'RE-RUN TEST ↺';
-            if (window.achievementsManager) {
-              window.achievementsManager.unlock('director');
-            }
           }
         }, (i + 1) * 450);
       });
@@ -179,9 +171,6 @@ function initStudioLab() {
           targetEl.classList.add('highlight-pulse');
           setTimeout(() => targetEl.classList.remove('highlight-pulse'), 1800);
         }
-      }
-      if (window.achievementsManager) {
-        window.achievementsManager.unlock('art_critic');
       }
     });
   });

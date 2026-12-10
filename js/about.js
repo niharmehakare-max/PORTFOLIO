@@ -42,7 +42,7 @@ function initAbout() {
       }
 
       if (window.playShishiOdoshi) window.playShishiOdoshi();
-      if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
+      if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
         window.spatialWorld.navigateToZone('about');
       }
       animateMilestones();
@@ -62,81 +62,26 @@ function initAbout() {
     });
   }
 
-  function closeAbout() {
+  function closeAbout(enter3D = false) {
     if (aboutOverlay) {
       aboutOverlay.classList.remove('active');
     }
     document.body.style.overflow = '';
-    // Return seamlessly to the 3D Atelier desk zone where user was exploring!
-    if (window.spatialWorld && typeof window.spatialWorld.navigateToZone === 'function') {
-      window.spatialWorld.navigateToZone('about');
+    if (window.spatialWorld && (enter3D || window.spatialWorld.isFull3DMode)) {
+      if (enter3D && !window.spatialWorld.isFull3DMode && typeof window.spatialWorld.toggleFull3DMode === 'function') {
+        window.spatialWorld.toggleFull3DMode();
+      }
+      if (typeof window.spatialWorld.navigateToZone === 'function') {
+        window.spatialWorld.navigateToZone('about');
+      }
       if (window.spatialWorld.audioEngine) {
         window.spatialWorld.audioEngine.playTempleGong(130);
       }
     }
   }
 
-  function openGamingSection() {
-    const sec = document.getElementById('journal-sec-6');
-    const wasClosed = !aboutOverlay || !aboutOverlay.classList.contains('active');
-    if (wasClosed) {
-      openAbout();
-    }
-    setTimeout(() => {
-      const target = document.getElementById('journal-sec-6');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        target.classList.add('highlight-pulse');
-        setTimeout(() => target.classList.remove('highlight-pulse'), 2500);
-      }
-    }, wasClosed ? 350 : 60);
-  }
-
-  function openSpotifySection() {
-    const sec = document.getElementById('journal-sec-7');
-    const wasClosed = !aboutOverlay || !aboutOverlay.classList.contains('active');
-    if (wasClosed) {
-      openAbout();
-    }
-    setTimeout(() => {
-      const target = document.getElementById('journal-sec-7');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        target.classList.add('highlight-pulse');
-        setTimeout(() => target.classList.remove('highlight-pulse'), 2500);
-      }
-    }, wasClosed ? 350 : 60);
-  }
-
   window.openAbout = openAbout;
   window.closeAbout = closeAbout;
-  window.openGamingSection = openGamingSection;
-  window.openSpotifySection = openSpotifySection;
-
-  // Wire Direct Gaming & Spotify Navigation Buttons
-  ['nav-gaming-btn', 'hero-gaming-dock-btn', 'mob-nav-gaming-btn'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
-        openGamingSection();
-      });
-    }
-  });
-
-  ['nav-spotify-btn', 'hero-spotify-dock-btn', 'mob-nav-spotify-btn'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
-        openSpotifySection();
-      });
-    }
-  });
 
   if (aboutBtn && aboutOverlay) {
     aboutBtn.addEventListener('click', (e) => {
@@ -149,7 +94,7 @@ function initAbout() {
       aboutClose.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        closeAbout();
+        closeAbout(false);
       });
     }
 
@@ -157,7 +102,7 @@ function initAbout() {
       aboutReturn3D.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        closeAbout();
+        closeAbout(true);
       });
     }
 
@@ -495,6 +440,5 @@ function initAbout() {
 
   window.openAbout = openAbout;
   window.closeAbout = closeAbout;
-  window.openAboutWithPageFlip = openAbout;
 }
 

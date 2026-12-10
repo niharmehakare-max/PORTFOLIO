@@ -207,38 +207,6 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   pointer-events: auto;
 }
 
-/* Controls Hint */
-.webgl-controls-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.9rem;
-  background: rgba(247, 245, 240, 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(26, 26, 26, 0.1);
-  border-radius: 999px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  color: var(--gray-700, #404040);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-.webgl-controls-hint .hint-key {
-  display: inline-block;
-  padding: 0.12rem 0.45rem;
-  background: var(--black, #0a0a0a);
-  color: var(--white, #ffffff);
-  border-radius: 4px;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-.webgl-controls-hint .hint-desc {
-  letter-spacing: 0.04em;
-}
-
 /* 3D Room Quick Teleport Rail (Inside HUD) - Line Art with Shades */
 .webgl-room-rail {
   display: flex;
@@ -559,71 +527,6 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   color: #c8102e;
   transform: translateX(3px);
   box-shadow: none;
-}
-
-.hero-3d-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
-  color: var(--gray-500, #808080);
-}
-
-.hero-cta-button-row {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  flex-wrap: wrap;
-}
-
-.hero-contact-quick-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.72rem 1.25rem;
-  background: rgba(247, 245, 240, 0.94);
-  color: #1a1a1a;
-  border: 1px solid rgba(26, 26, 26, 0.18);
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero-contact-quick-btn:hover {
-  background: #ffffff;
-  border-color: var(--accent, #c8102e);
-  color: var(--accent, #c8102e);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(200, 16, 46, 0.14);
-}
-
-.hero-contact-quick-btn .contact-btn-kanji {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 6px;
-  background: rgba(200, 16, 46, 0.08);
-  color: var(--accent, #c8102e);
-  border-radius: 3px;
-  font-family: var(--font-jp, serif);
-  font-size: 0.72rem;
-}
-
-.hero-3d-hint .kbd-pill {
-  padding: 0.1rem 0.35rem;
-  background: rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 3px;
-  color: var(--gray-700, #404040);
-  font-weight: 700;
-  font-size: 0.6rem;
 }
 
 /* 4. Nav 3D Mode Toggle Button */

@@ -288,19 +288,6 @@
   overflow: hidden;
 }
 
-.code-snippet-tag {
-  position: absolute;
-  bottom: 0.5rem;
-  right: 0.5rem;
-  background: rgba(244, 238, 226, 0.95);
-  border: 1px solid rgba(60, 50, 40, 0.2);
-  border-radius: 6px;
-  padding: 0.3rem 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: #3b352e;
-}
-
 .panel-insights-box {
   display: flex;
   flex-direction: column;
@@ -315,40 +302,6 @@
   font-weight: 700;
   text-transform: uppercase;
   margin-bottom: 0.2rem;
-}
-
-.insight-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  font-family: var(--font-serif);
-  font-size: 0.88rem;
-  color: #3b352e;
-}
-
-.insight-bar {
-  flex: 1;
-  height: 6px;
-  background: rgba(60, 50, 40, 0.1);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.insight-bar .bar-fill {
-  display: block;
-  height: 100%;
-  background: #3a342c;
-  border-radius: 3px;
-}
-
-.insight-val {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: #6e6659;
-  font-weight: 600;
-  min-width: 50px;
-  text-align: right;
 }
 
 .architecture-diagram-box {
