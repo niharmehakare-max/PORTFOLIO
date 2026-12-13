@@ -4,6 +4,8 @@
   "description": "",
   "main": "dev-server.js",
   "scripts": {
+    "start": "node dev-server.js",
+    "dev": "npm start",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

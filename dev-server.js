@@ -31,7 +31,7 @@ const mimeTypes = {
 };
 
 const server = http.createServer(async (req, res) => {
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost:3000'}`);
+  const parsedUrl = new URL(req.url, 'http://localhost');
   const pathname = parsedUrl.pathname;
   req.query = Object.fromEntries(parsedUrl.searchParams);
 
@@ -48,7 +48,12 @@ const server = http.createServer(async (req, res) => {
     return spotifyHandler(req, mockRes);
   }
 
-  let filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
+  // Only serve the public site files, keeping .env.local and project metadata private.
+  if (pathname !== '/' && pathname !== '/index.html' && !/^\/(assets|css|js)\//.test(pathname)) {
+    res.writeHead(404);
+    return res.end('Not Found');
+  }
+  const filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
   const ext = path.extname(filePath).toLowerCase();
 
   fs.readFile(filePath, (err, data) => {
@@ -65,11 +70,18 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-const PORT = 3000;
-server.listen(PORT, () => {
+const host = '127.0.0.1';
+let port = Number(process.env.PORT || 3002);
+server.on('error', (error) => {
+  if (error.code !== 'EADDRINUSE' || process.env.PORT || port >= 3010) throw error;
+  server.listen(++port, host);
+});
+server.on('listening', () => {
+  const url = `http://${host}:${server.address().port}`;
   console.log('\n=========================================');
   console.log('  Portfolio Local Dev Server Running!');
-  console.log(`  Local URL: http://localhost:${PORT}`);
-  console.log(`  Test Spotify API: http://localhost:${PORT}/api/spotify`);
+  console.log(`  Local URL: ${url}`);
+  console.log(`  Test Spotify API: ${url}/api/spotify`);
   console.log('=========================================\n');
 });
+server.listen(port, host);

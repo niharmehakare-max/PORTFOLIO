@@ -93,9 +93,9 @@
     window.__3dEngineStatus = 'loading';
     showLoadingIndicator(true);
 
-    // Sequentially load Three.js -> OrbitControls -> world3d.js
+    // Load the camera tools only when the 3D world is requested.
     loadScript('js/three.min.js')
-      .then(() => loadScript('js/OrbitControls.js'))
+      .then(() => Promise.all([loadScript('js/OrbitControls.js'), loadScript('js/photo-mode.js')]))
       .then(() => loadScript('js/world3d.js'))
       .then(() => {
         window.__3dEngineStatus = 'loaded';

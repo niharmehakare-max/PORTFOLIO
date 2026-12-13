@@ -5,10 +5,9 @@
 
 /* 1. WebGL Container & Canvas */
 .webgl-container {
+  /* Let the fixed inset follow the visible viewport as browser bars change. */
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
@@ -58,51 +57,132 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   padding-top: calc(1.15rem + var(--sat, 0px));
 }
 
-/* Top / Zone Indicator Pill */
+/* A single soft fade keeps the HUD readable as the sky changes. */
 .webgl-hud-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  width: 100%;
+  gap: 12px;
+  color: #faf9f6;
+  font: 400 13px/1.4 var(--font-display, sans-serif);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.webgl-hud-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(115px + var(--sat, 0px));
+  background: linear-gradient(rgba(12, 18, 28, 0.68), rgba(12, 18, 28, 0.6) 36%, transparent);
+  pointer-events: none;
+}
+
+.webgl-zone-pill,
+.webgl-hud-top-right,
+.webgl-compass,
+.webgl-spatial-shortcuts summary,
+.webgl-exit-3d-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .webgl-zone-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.38rem 0.85rem;
-  background: rgba(255, 253, 248, 0.94);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+
+.webgl-zone-pill svg {
+  flex: none;
+  opacity: 0.8;
+}
+
+.webgl-hud-top-right {
+  flex: none;
+  gap: 10px;
+}
+
+.webgl-compass {
+  margin-right: 6px;
+  font: 400 12px var(--font-mono, monospace);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.webgl-spatial-shortcuts {
+  position: relative;
+  pointer-events: auto;
+}
+
+.webgl-spatial-shortcuts summary,
+.webgl-exit-3d-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.18s ease;
+}
+
+.webgl-spatial-shortcuts summary {
+  list-style: none;
+}
+
+.webgl-spatial-shortcuts summary::-webkit-details-marker {
+  display: none;
+}
+
+.webgl-exit-3d-btn {
+  background: rgba(12, 18, 28, 0.16);
+}
+
+.webgl-exit-3d-btn .exit-btn-icon {
+  display: flex;
+}
+
+.webgl-spatial-shortcuts summary:hover,
+.webgl-spatial-shortcuts[open] summary,
+.webgl-exit-3d-btn:hover {
+  background: rgba(12, 18, 28, 0.34);
+}
+
+.webgl-spatial-shortcuts summary:focus-visible,
+.webgl-exit-3d-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.webgl-shortcut-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(16, 21, 29, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1.2px solid rgba(44, 38, 32, 0.35);
-  border-radius: 999px;
-  box-shadow: 0 6px 20px -2px rgba(45, 35, 25, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  color: #2c2520;
-  white-space: nowrap;
-  flex-shrink: 0;
-  pointer-events: auto;
-  transition: all 0.4s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  display: grid;
+  gap: 12px;
 }
 
-.webgl-zone-pill:hover {
-  background: #ffffff;
-  border-color: rgba(200, 16, 46, 0.45);
-  box-shadow: 0 8px 24px rgba(200, 16, 46, 0.15), inset 0 1px 0 rgba(255, 255, 255, 1);
+.webgl-shortcut-list span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.webgl-zone-pill .pill-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent, #c8102e);
-  box-shadow: 0 0 8px rgba(200, 16, 46, 0.6);
-  animation: pulseDot 2.2s infinite ease-in-out;
+.webgl-shortcut-list kbd {
+  font: 400 11px var(--font-mono, monospace);
+  color: #d1d6dd;
 }
+
 
 @keyframes pulseDot {
 
@@ -116,18 +196,6 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
     transform: scale(1.3);
     opacity: 0.5;
   }
-}
-
-.webgl-zone-pill .zone-label {
-  font-size: 0.65rem;
-  color: var(--gray-500, #808080);
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.webgl-zone-pill .zone-name {
-  font-weight: 700;
-  color: var(--black, #0a0a0a);
 }
 
 /* Bottom Controls & Navigation Bar (Collapsible Drawer) */
@@ -320,98 +388,6 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   transform: rotate(180deg);
 }
 
-/* Spatial Navigation Shortcuts Pills */
-.webgl-spatial-shortcuts {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  pointer-events: auto;
-}
-
-.spatial-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.24rem 0.52rem;
-  background: rgba(255, 253, 248, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.2px solid rgba(44, 38, 32, 0.3);
-  border-radius: 999px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.58rem;
-  font-weight: 600;
-  color: #2c2520;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-}
-
-.spatial-badge kbd {
-  background: rgba(255, 255, 255, 0.9);
-  color: #1a1614;
-  padding: 0.1rem 0.35rem;
-  border-radius: 3px;
-  border: 1px solid rgba(44, 38, 32, 0.35);
-  font-size: 0.58rem;
-  font-weight: 700;
-  box-shadow: 0 1px 3px rgba(45, 35, 25, 0.08), inset 0 -1px 0 rgba(44, 38, 32, 0.12);
-}
-
-.webgl-exit-3d-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.38rem 0.88rem;
-  background: rgba(255, 253, 248, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(200, 16, 46, 0.5);
-  border-radius: 999px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent, #c8102e);
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(200, 16, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: auto;
-}
-
-.webgl-exit-3d-btn:hover {
-  background: #c8102e;
-  color: #ffffff;
-  border-color: #c8102e;
-  box-shadow: 0 6px 20px rgba(200, 16, 46, 0.35);
-  transform: translateY(-1px);
-}
-
-.webgl-exit-3d-btn .exit-btn-icon {
-  font-size: 0.75rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.webgl-exit-3d-btn .exit-btn-kbd {
-  display: inline-block;
-  padding: 0.08rem 0.35rem;
-  background: rgba(200, 16, 46, 0.08);
-  border: 1px solid rgba(200, 16, 46, 0.3);
-  border-radius: 3px;
-  font-size: 0.58rem;
-  font-family: var(--font-mono, monospace);
-  font-weight: 700;
-  color: inherit;
-  transition: all 0.25s ease;
-}
-
-.webgl-exit-3d-btn:hover .exit-btn-kbd {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #ffffff;
-}
-
 /* 3. Hero 3D Enter CTA Button */
 .hero-3d-enter-wrapper {
   margin-top: clamp(1.15rem, 2.4vh, 1.55rem);
@@ -596,7 +572,7 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-kanji {
 }
 
 /* 6. Responsive Tuning */
-@media (max-width: 1380px) and (min-width: 901px) {
+@media (max-width: 1540px) and (min-width: 901px) {
   .webgl-hud-bottom {
     flex-wrap: wrap;
     justify-content: center;
@@ -665,7 +641,7 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-kanji {
   .webgl-hud-actions-dock {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 0.35rem;
     pointer-events: auto;
     max-width: 100%;
@@ -686,17 +662,206 @@ body.doors-opened .hero-3d-enter-btn .enter-btn-kanji {
     flex-shrink: 0;
   }
 
-  .webgl-touch-controls {
-    bottom: calc(6.2rem + var(--sab, 0px));
-    left: 0.85rem;
-  }
-
   .hero-3d-enter-btn .enter-btn-label {
     font-size: 0.7rem;
   }
 
-  .webgl-spatial-shortcuts {
+  .webgl-spatial-shortcuts,
+  .webgl-compass {
     display: none;
+  }
+
+  .webgl-hud-top {
+    font-size: 12px;
+  }
+
+  .webgl-hud-top::before {
+    height: calc(90px + var(--sat, 0px));
+  }
+}
+
+/* Camera controls stay outside the WebGL canvas and never enter the photo. */
+body.photo-active .webgl-hud-overlay,
+body.photo-active .webgl-interaction-reticle,
+body.photo-active .webgl-touch-controls,
+body.photo-active .webgl-touch-actions,
+body.photo-active .ink-cursor-dot,
+body.photo-active .ink-cursor-circle,
+.photo-mode [hidden] {
+  display: none !important;
+}
+
+.photo-mode {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  color: #fffdf8;
+  font: 500 13px/1.4 var(--font-display, sans-serif);
+  pointer-events: none;
+  user-select: none;
+}
+
+.photo-grid {
+  position: absolute;
+  inset: 33.333%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+.photo-grid::before,
+.photo-grid::after {
+  content: '';
+  position: absolute;
+  border: solid rgba(255, 255, 255, 0.55);
+}
+
+.photo-grid::before {
+  inset: -100% -1px;
+  border-width: 0 1px;
+}
+
+.photo-grid::after {
+  inset: -1px -100%;
+  border-width: 1px 0;
+}
+
+.photo-preview {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #101216;
+  pointer-events: auto;
+}
+
+.photo-header,
+.photo-footer {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  text-shadow: 0 1px 4px #0008;
+}
+
+.photo-header {
+  top: 0;
+  justify-content: space-between;
+  padding: calc(12px + var(--sat)) calc(16px + var(--sar)) 28px calc(20px + var(--sal));
+  background: linear-gradient(#09101c99, transparent);
+  letter-spacing: 0.04em;
+}
+
+.photo-footer {
+  bottom: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 32px 8px calc(18px + var(--sab));
+  background: linear-gradient(transparent, #09101cb3 70%);
+}
+
+#photo-status {
+  max-width: 100%;
+  text-align: center;
+  font-size: 12px;
+}
+
+.photo-bar,
+#photo-looks,
+#photo-close {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid #ffffff38;
+  border-radius: 48px;
+  background: rgba(17, 21, 27, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.photo-mode button,
+.photo-mode a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.photo-mode :is(button, a):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.photo-mode :is(button, a):hover {
+  background-color: #ffffff20;
+}
+
+#photo-tools [aria-pressed] {
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  width: 62px;
+}
+
+#photo-tools [aria-pressed="true"] {
+  background-color: #ffffff24;
+}
+
+#photo-looks {
+  gap: 2px;
+  padding: 3px;
+}
+
+#photo-looks button {
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+#photo-looks [aria-pressed="true"] {
+  background: #fffdf8;
+  color: #191c21;
+}
+
+#photo-shutter {
+  width: 60px;
+  height: 60px;
+  border: 3px solid #fffdf8;
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 4px #20242a;
+  transition: transform 0.12s;
+}
+
+#photo-shutter:active {
+  transform: scale(0.92);
+}
+
+#photo-shutter:disabled {
+  opacity: 0.55;
+}
+
+#photo-save {
+  background: #fffdf8;
+  color: #191c21;
+}
+
+@media (max-height: 480px) {
+  .photo-footer {
+    padding-bottom: calc(6px + var(--sab));
+    gap: 4px;
+  }
+  #photo-shutter {
+    width: 48px;
+    height: 48px;
   }
 }
 
@@ -785,110 +950,6 @@ body.mode-3d-fullscreen.mode-3d-freelook .webgl-interaction-reticle:not(.visible
   color: var(--black, #0a0a0a);
   white-space: nowrap;
   text-transform: uppercase;
-}
-
-/* 8. Top Right HUD Strip with Compass & Shortcuts */
-.webgl-hud-top-right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  max-width: 100%;
-  pointer-events: auto;
-}
-
-@media (max-width: 1180px) {
-  .webgl-spatial-shortcuts {
-    display: none;
-  }
-}
-
-/* 9. Spatial Compass Rose (方位磁石) - Line Art with Paper Shades */
-.webgl-compass {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.32rem 0.75rem;
-  background: rgba(255, 253, 248, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1.2px solid rgba(44, 38, 32, 0.32);
-  border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(45, 35, 25, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  user-select: none;
-}
-
-.compass-dial {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.2px solid rgba(44, 38, 32, 0.35);
-  position: relative;
-  background: radial-gradient(circle, #ffffff 0%, #f6f1e8 100%);
-  box-shadow: inset 0 1px 2px rgba(45, 35, 25, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.compass-cardinal {
-  position: absolute;
-  font-family: var(--font-jp, serif);
-  font-size: 0.45rem;
-  font-weight: 700;
-  color: #6b6055;
-  line-height: 1;
-}
-
-.compass-cardinal.n {
-  top: 1px;
-  color: var(--accent, #c8102e);
-}
-
-.compass-cardinal.e {
-  right: 2px;
-}
-
-.compass-cardinal.s {
-  bottom: 1px;
-}
-
-.compass-cardinal.w {
-  left: 2px;
-}
-
-.compass-needle {
-  width: 2px;
-  height: 18px;
-  position: absolute;
-  top: 5px;
-  left: 13px;
-  background: linear-gradient(to bottom, #c8102e 50%, #2c2520 50%);
-  border-radius: 1px;
-  transform-origin: center center;
-  transition: transform 0.1s linear;
-}
-
-.compass-readout {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.compass-deg {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #1a1614;
-  letter-spacing: 0.06em;
-}
-
-.compass-sub {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.5rem;
-  color: #8a7e72;
-  letter-spacing: 0.1em;
 }
 
 /* 10. HUD Action Buttons Dock & Line-Art Buttons */
@@ -1292,12 +1353,6 @@ body.mode-3d-fullscreen.mode-3d-freelook .webgl-interaction-reticle:not(.visible
   flex-shrink: 0;
 }
 
-@media (max-width: 900px) {
-  .webgl-compass {
-    display: none;
-  }
-}
-
 /* ==========================================================================
    RETURN TO 3D SANCTUARY FLOATING BRIDGING BUTTON
    Allows instant, direct return from any overlay to the exact 3D spatial zone
@@ -1480,40 +1535,63 @@ body.mode-3d-fullscreen.mode-3d-freelook .webgl-interaction-reticle:not(.visible
 /* ==========================================================================
    MOBILE TOUCH VIRTUAL JOYSTICK & MOVEMENT CONTROLS
    ========================================================================== */
-.webgl-touch-controls {
-  position: absolute;
-  bottom: calc(1.5rem + var(--sab, 0px));
-  left: 1.25rem;
+.webgl-touch-controls,
+.webgl-touch-actions {
+  position: fixed;
+  bottom: calc(1.15rem + var(--sab, 0px));
   z-index: 40;
   display: none;
-  align-items: flex-end;
-  gap: 0.75rem;
-  pointer-events: auto;
+  transition: bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
 }
 
-body.mode-3d-fullscreen .webgl-touch-controls {
-  display: flex;
+.webgl-touch-controls {
+  left: calc(0.9rem + var(--sal, 0px));
 }
 
-/* Hide on desktop devices with fine mouse pointer unless <= 900px */
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  body.mode-3d-fullscreen .webgl-touch-controls {
-    display: none;
+.webgl-touch-actions {
+  right: calc(0.9rem + var(--sar, 0px));
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+@media (max-width: 900px), (any-pointer: coarse) {
+  /* The overlay padding already accounts for the bottom safe area. */
+  .webgl-hud-bottom {
+    margin-bottom: 2.7rem;
+  }
+
+  body.mode-3d-fullscreen .webgl-touch-controls,
+  body.mode-3d-fullscreen .webgl-touch-actions {
+    display: flex;
+  }
+
+  .webgl-hud-overlay.hud-dock-open ~ .webgl-touch-controls,
+  .webgl-hud-overlay.hud-dock-open ~ .webgl-touch-actions {
+    bottom: calc(9.5rem + var(--sab, 0px));
+  }
+}
+
+@media (max-width: 359px) {
+  .webgl-hud-dock-toggle {
+    left: calc(50% + 1.5rem);
+    padding-inline: 0.55rem;
   }
 }
 
 .joystick-base {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: clamp(92px, 26vmin, 116px);
+  aspect-ratio: 1;
+  pointer-events: auto;
   border-radius: 50%;
-  background: rgba(24, 21, 18, 0.24);
+  background: rgba(24, 21, 18, 0.65);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  border: 2px solid rgba(255, 253, 248, 0.82);
   box-shadow: 0 8px 26px rgba(15, 12, 10, 0.16), inset 0 0 18px rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
@@ -1523,54 +1601,27 @@ body.mode-3d-fullscreen .webgl-touch-controls {
   cursor: grab;
 }
 
-.joystick-base::before,
-.joystick-base::after {
-  content: '';
+.joystick-directions {
   position: absolute;
-  background: rgba(255, 255, 255, 0.22);
+  width: 92%;
+  height: 92%;
+  color: #fffdf8;
   pointer-events: none;
 }
 
-.joystick-base::before {
-  width: 1px;
-  height: 76%;
-}
-
-.joystick-base::after {
-  height: 1px;
-  width: 76%;
-}
-
 .joystick-base.touch-active {
-  background: rgba(24, 21, 18, 0.36);
-  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(24, 21, 18, 0.76);
+  border-color: #fffdf8;
   box-shadow: 0 8px 28px rgba(200, 16, 46, 0.22), inset 0 0 14px rgba(200, 16, 46, 0.12);
   cursor: grabbing;
-}
-
-.joystick-guide-arrow.down {
-  bottom: 7px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.joystick-guide-arrow.left {
-  left: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.joystick-guide-arrow.right {
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .joystick-stick {
   position: relative;
   z-index: 2;
-  width: 38px;
-  height: 38px;
+  width: 46%;
+  aspect-ratio: 1;
+  font: 700 clamp(10px, 2.6vmin, 12px) var(--font-mono, monospace);
   border-radius: 50%;
   background: rgba(255, 253, 248, 0.94);
   border: 1px solid rgba(24, 21, 18, 0.18);
@@ -1620,7 +1671,7 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 
 .touch-sprint-btn .sprint-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.46rem;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -1634,32 +1685,6 @@ body.mode-3d-fullscreen .webgl-touch-controls {
   color: #ffffff;
   box-shadow: 0 6px 20px rgba(200, 16, 46, 0.38);
   transform: scale(1.06);
-}
-
-/* Mobile Action Buttons Cluster (Jump + Run) */
-.webgl-touch-actions {
-  display: none;
-  position: fixed;
-  bottom: calc(1.15rem + var(--sab, 0px));
-  right: 0.9rem;
-  z-index: 40;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
-  pointer-events: none;
-  transition: bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (max-width: 900px),
-(hover: none) and (pointer: coarse) {
-  body.mode-3d-fullscreen .webgl-touch-actions {
-    display: flex;
-  }
-
-  body.mode-3d-fullscreen .webgl-hud-overlay.hud-dock-open~.webgl-touch-controls,
-  body.mode-3d-fullscreen .webgl-hud-overlay.hud-dock-open~.webgl-touch-actions {
-    bottom: calc(8.4rem + var(--sab, 0px)) !important;
-  }
 }
 
 .touch-jump-btn {
@@ -1693,7 +1718,7 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 
 .touch-jump-btn .jump-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.46rem;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -1712,22 +1737,6 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 @media (max-width: 900px) {
   .webgl-hud-overlay {
     padding: calc(0.75rem + var(--sat, 0px)) 0.75rem calc(0.75rem + var(--sab, 0px)) 0.75rem !important;
-  }
-
-  .webgl-zone-pill .zone-label,
-  .webgl-exit-3d-btn .exit-btn-kbd {
-    display: none !important;
-  }
-
-  .webgl-zone-pill {
-    padding: 0.34rem 0.68rem !important;
-    font-size: 0.58rem !important;
-  }
-
-  .webgl-exit-3d-btn {
-    padding: 0.34rem 0.68rem !important;
-    font-size: 0.58rem !important;
-    gap: 0.3rem !important;
   }
 
   .webgl-hud-bottom {
@@ -1783,36 +1792,6 @@ body.mode-3d-fullscreen .webgl-touch-controls {
 
   .webgl-room-rail::-webkit-scrollbar {
     display: none;
-  }
-
-  body.mode-3d-fullscreen .webgl-touch-controls,
-  .webgl-touch-controls {
-    bottom: calc(1.15rem + var(--sab, 0px)) !important;
-    left: 0.9rem !important;
-    transition: bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  body.mode-3d-fullscreen .webgl-touch-actions {
-    bottom: calc(1.15rem + var(--sab, 0px)) !important;
-    right: 0.9rem !important;
-  }
-
-  body.mode-3d-fullscreen .webgl-hud-overlay.hud-dock-open~.webgl-touch-controls {
-    bottom: calc(8.6rem + var(--sab, 0px)) !important;
-  }
-
-  body.mode-3d-fullscreen .webgl-hud-overlay.hud-dock-open~.webgl-touch-actions {
-    bottom: calc(8.6rem + var(--sab, 0px)) !important;
-  }
-
-  .joystick-base {
-    width: 84px !important;
-    height: 84px !important;
-  }
-
-  .joystick-stick {
-    width: 36px !important;
-    height: 36px !important;
   }
 
   .spatial-lazy-indicator {

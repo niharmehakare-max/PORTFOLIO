@@ -286,34 +286,42 @@
     <div class="webgl-hud-overlay" id="webgl-hud-overlay">
       <div class="webgl-hud-top">
         <div class="webgl-zone-pill" id="webgl-zone-pill">
-          <span class="pill-dot"></span>
-          <span class="zone-label">ZONE:</span>
-          <span class="zone-name">ENTRANCE</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.6" />
+          </svg>
+          <span class="zone-name">Entrance</span>
         </div>
 
         <div class="webgl-hud-top-right">
-          <!-- Spatial Compass Rose -->
-          <div class="webgl-compass" id="webgl-compass" title="Spatial Compass & Azimuth Heading">
-            <div class="compass-dial" id="compass-dial">
-              <span class="compass-cardinal n">N</span>
-              <span class="compass-cardinal e">E</span>
-              <span class="compass-cardinal s">S</span>
-              <span class="compass-cardinal w">W</span>
-              <div class="compass-needle" id="compass-needle"></div>
-            </div>
-            <div class="compass-readout">
-              <span class="compass-deg" id="compass-deg">000°</span>
-              <span class="compass-sub">HEADING</span>
-            </div>
+          <div class="webgl-compass" id="webgl-compass" title="Compass heading">
+            <svg id="compass-needle" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" opacity=".55" />
+              <path d="M10 3.5 13 12 10 10.5 7 12Z" fill="currentColor" />
+            </svg>
+            <span id="compass-deg">000°</span>
           </div>
 
-          <div class="webgl-spatial-shortcuts">
-            <span class="spatial-badge"><kbd>WASD / Arrows</kbd> Walk</span>
-            <span class="spatial-badge"><kbd>Space</kbd> Jump</span>
-            <span class="spatial-badge"><kbd>Drag / Q E</kbd> Look</span>
-            <span class="spatial-badge"><kbd>L</kbd> Free Look</span>
-            <span class="spatial-badge"><kbd>Shift</kbd> Sprint</span>
-          </div>
+          <details class="webgl-spatial-shortcuts" id="webgl-shortcuts">
+            <summary>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <rect x="1.5" y="5" width="21" height="14" rx="3" />
+                <path d="M5.5 9h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M5.5 12h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15h8" />
+              </svg>
+              Controls
+            </summary>
+            <div class="webgl-shortcut-list">
+              <span>Walk <kbd>WASD / Arrows</kbd></span>
+              <span>Jump <kbd>Space</kbd></span>
+              <span>Look <kbd>Drag / Q E</kbd></span>
+              <span>Free look <kbd>L</kbd></span>
+              <span>Sprint <kbd>Shift</kbd></span>
+              <span>Photo mode <kbd>P</kbd></span>
+              <span>Exit 3D <kbd>Esc</kbd></span>
+            </div>
+          </details>
 
           <!-- Exit 3D Viewport Button -->
           <button class="webgl-exit-3d-btn" id="webgl-exit-3d-btn" title="Exit 3D Mode &amp; Return to Manuscript (Esc)"
@@ -325,8 +333,7 @@
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </span>
-            <span class="exit-btn-label">EXIT 3D</span>
-            <kbd class="exit-btn-kbd">ESC</kbd>
+            <span class="exit-btn-label">Exit 3D</span>
           </button>
         </div>
       </div>
@@ -435,6 +442,14 @@
         </div>
 
         <div class="webgl-hud-actions-dock" id="webgl-hud-actions-dock">
+          <button class="webgl-hud-btn" id="webgl-photo-btn" title="Photo mode (P)" aria-label="Photo mode" aria-keyshortcuts="P">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            PHOTO
+          </button>
+
           <!-- Architectural Minimap Toggle -->
           <button class="webgl-hud-btn" id="webgl-minimap-btn" title="Toggle Sanctuary Architectural Map"
             aria-label="Toggle Sanctuary Map">
@@ -525,19 +540,54 @@
       </div>
     </div>
 
+    <section class="photo-mode" id="photo-mode" aria-label="Photo mode" hidden>
+      <div class="photo-grid" aria-hidden="true" hidden></div>
+      <img class="photo-preview" alt="Your captured sanctuary photo" hidden>
+      <div class="photo-header">
+        <span id="photo-title">Photo mode</span>
+        <div id="photo-looks" role="group" aria-label="Photo style" hidden>
+          <button data-look="original" aria-pressed="false">Original</button>
+          <button data-look="cinematic" aria-pressed="true">Cinematic</button>
+        </div>
+        <button id="photo-close" aria-label="Exit photo mode" title="Exit photo mode (Esc)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5 5l14 14M5 19 19 5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="photo-footer">
+        <span role="status" id="photo-status"></span>
+        <div class="photo-bar" id="photo-tools">
+          <button id="photo-avatar" aria-pressed="true" title="Show avatar">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+              <circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/>
+            </svg>
+            Avatar
+          </button>
+          <button id="photo-shutter" aria-label="Take photo" title="Take photo (Space)"></button>
+          <button id="photo-grid" aria-pressed="false" title="Show framing grid">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="3"/><path d="M9 2v20M15 2v20M2 9h20M2 15h20"/>
+            </svg>
+            Grid
+          </button>
+        </div>
+        <div class="photo-bar" id="photo-actions" hidden>
+          <button id="photo-retake">Retake</button>
+          <a id="photo-save" download>Save PNG</a>
+          <button id="photo-share" hidden>Share</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Mobile Touch Virtual Movement Joystick Controller -->
     <div class="webgl-touch-controls" id="webgl-touch-controls" aria-label="Mobile Movement Joystick">
       <div class="joystick-base" id="joystick-base">
-        <div class="joystick-stick" id="joystick-stick">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round">
-            <circle cx="12" cy="12" r="2.5" />
-            <line x1="12" y1="3" x2="12" y2="6.5" />
-            <line x1="12" y1="17.5" x2="12" y2="21" />
-            <line x1="3" y1="12" x2="6.5" y2="12" />
-            <line x1="17.5" y1="12" x2="21" y2="12" />
-          </svg>
-        </div>
+        <svg class="joystick-directions" viewBox="0 0 100 100" fill="none" stroke="currentColor"
+          stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M44 11l6-6 6 6 M44 89l6 6 6-6 M11 44l-6 6 6 6 M89 44l6 6-6 6" />
+        </svg>
+        <div class="joystick-stick" id="joystick-stick">MOVE</div>
       </div>
     </div>
 

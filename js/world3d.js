@@ -460,7 +460,7 @@ class SpatialWorld3D {
     // Mobile Virtual Touch Movement Joystick
     this.touchJoystick = {
       active: false,
-      touchId: null,
+      pointerId: null,
       x: 0,
       y: 0,
       sprint: false
@@ -469,14 +469,14 @@ class SpatialWorld3D {
     // Spatial Zones & Waypoints
     this.zoneOrder = ['hero', 'about', 'projects', 'gaming', 'studio', 'spotify', 'experience', 'contact'];
     this.waypoints = {
-      hero: { pos: new THREE.Vector3(0, 1.85, 18), look: new THREE.Vector3(0, 1.65, 0), zone: 'SANCTUARY TIMELINE' },
-      about: { pos: new THREE.Vector3(-22, 1.85, -12), look: new THREE.Vector3(-28, 1.65, -16), zone: 'ATELIER DESK' },
-      projects: { pos: new THREE.Vector3(22, 1.85, -12), look: new THREE.Vector3(28, 1.65, -16), zone: 'PROJECT GALLERY' },
-      gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'CYBER SANCTUARY' },
-      studio: { pos: new THREE.Vector3(30, 1.85, -42), look: new THREE.Vector3(36, 1.65, -48), zone: 'CRT STUDIO LAB' },
-      spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'SOUND PAVILION' },
-      experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'CHRONICLE GARDEN' },
-      contact: { pos: new THREE.Vector3(0, 1.85, -81.2), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'OCEAN DOCK' }
+      hero: { pos: new THREE.Vector3(0, 1.85, 18), look: new THREE.Vector3(0, 1.65, 0), zone: 'Sanctuary Timeline' },
+      about: { pos: new THREE.Vector3(-22, 1.85, -12), look: new THREE.Vector3(-28, 1.65, -16), zone: 'Atelier Desk' },
+      projects: { pos: new THREE.Vector3(22, 1.85, -12), look: new THREE.Vector3(28, 1.65, -16), zone: 'Project Gallery' },
+      gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'Cyber Sanctuary' },
+      studio: { pos: new THREE.Vector3(30, 1.85, -42), look: new THREE.Vector3(36, 1.65, -48), zone: 'CRT Studio Lab' },
+      spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'Sound Pavilion' },
+      experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'Chronicle Garden' },
+      contact: { pos: new THREE.Vector3(0, 1.85, -81.2), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'Ocean Dock' }
     };
 
     this.currentZone = 'hero';
@@ -653,6 +653,7 @@ class SpatialWorld3D {
     this.buildPathEnergyBeacons();
     this.prepareSceneBudget();
 
+    this.photoMode = new PhotoMode(this);
     this.bindEvents();
     this.isPaused = this.isMobile && !this.isFull3DMode;
     if (!this.isPaused) this.animate();
@@ -1578,8 +1579,11 @@ class SpatialWorld3D {
     const material = new THREE.MeshStandardMaterial({
       color: new THREE.Color(color).multiply(new THREE.Color(tint)),
       map: this.getGardenTexture(scan, repeatX, repeatY),
-      bumpMap: this.getGardenTexture(scan + '-height', repeatX, repeatY),
-      bumpScale, roughness, envMapIntensity: 0.42
+      // Half-precision derivatives can produce black patches on tiled surfaces.
+      bumpMap: this.renderer.capabilities.precision === 'highp'
+        ? this.getGardenTexture(scan + '-height', repeatX, repeatY) : null,
+      bumpScale: this.isMobile ? bumpScale * 0.55 : bumpScale,
+      roughness, envMapIntensity: 0.42
     });
     material.name = surface;
     this.procTextures[key] = material;
@@ -1648,7 +1652,11 @@ class SpatialWorld3D {
       reflection.generateMipmaps = false;
       this.procTextures['reflection-' + mode] = reflection;
     }
-    this.skyDome.material.color.setHex(0xffffff);
+    // The sky bypasses tone mapping, so balance it separately from the lights.
+    const sky = this.skyDome.material.color;
+    if (mode === 'day') sky.setRGB(1.12, 1.2, 1.26);
+    else if (mode === 'night') sky.setScalar(0.78);
+    else sky.setScalar(1);
     this.skyDome.material.map = this.procTextures[key];
     this.skyDome.material.needsUpdate = true;
     this.scene.environment = this.procTextures['reflection-' + mode];
@@ -2021,7 +2029,8 @@ class SpatialWorld3D {
       antialias: !this.isMobile,
       alpha: true,
       powerPreference: this.isMobile ? 'default' : 'high-performance',
-      precision: this.isMobile ? 'mediump' : 'highp'
+      // Preserve texture coordinates and lighting gradients on mobile GPUs.
+      precision: 'highp'
     });
     this.renderer.setSize(width, height);
     this.setRenderResolution();
@@ -2053,16 +2062,25 @@ class SpatialWorld3D {
     this.setGardenSky('day');
   }
 
+  applyDaylight() {
+    this.ambientLight.color.setHex(0xe1efff);
+    this.ambientLight.groundColor.setHex(0xa2977e);
+    this.ambientLight.intensity = 0.68;
+    this.sunLight.position.set(38, 66, -84);
+    this.sunLight.color.setHex(0xffeed0);
+    // Keep highlights softer on mobile where the garden has no shadow map.
+    this.sunLight.intensity = this.renderer.shadowMap.enabled ? 1.5 : 1.21;
+  }
+
   setupLights() {
-    // Cool skylight above, warm reflected light below the eaves.
-    this.ambientLight = new THREE.HemisphereLight(0xe1ebf6, 0xa2977e, 0.62);
+    this.ambientLight = new THREE.HemisphereLight();
     this.scene.add(this.ambientLight);
 
     // 2. Sunlight with Optimized Soft Shadows over Full Estate
-    this.sunLight = new THREE.DirectionalLight(0xffefd7, 1.36);
+    this.sunLight = new THREE.DirectionalLight();
+    this.applyDaylight();
     this.sunLight.target.position.set(0, 0, -37);
     this.scene.add(this.sunLight.target);
-    this.sunLight.position.set(38, 66, -84);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.width = 1024;
     this.sunLight.shadow.mapSize.height = 1024;
@@ -9227,16 +9245,7 @@ class SpatialWorld3D {
 
     if (mode === 'day') {
       this.scene.fog.color.setHex(0xd5dce0);
-      if (this.ambientLight) {
-        this.ambientLight.color.setHex(0xe1ebf6);
-        this.ambientLight.groundColor.setHex(0xa2977e);
-        this.ambientLight.intensity = 0.62;
-      }
-      if (this.sunLight) {
-        this.sunLight.position.set(38, 66, -84);
-        this.sunLight.color.setHex(0xffefd7);
-        this.sunLight.intensity = 1.36;
-      }
+      this.applyDaylight();
       this.candleLights.forEach(l => l.intensity = 1.0);
     } else if (mode === 'dusk') {
       this.scene.fog.color.setHex(0xe8b892);
@@ -9252,16 +9261,16 @@ class SpatialWorld3D {
       }
       this.candleLights.forEach(l => l.intensity = 1.8);
     } else if (mode === 'night') {
-      this.scene.fog.color.setHex(0x18243c);
+      this.scene.fog.color.setHex(0x141e33);
       if (this.ambientLight) {
         this.ambientLight.color.setHex(0x738bad);
         this.ambientLight.groundColor.setHex(0x413e43);
-        this.ambientLight.intensity = 0.42;
+        this.ambientLight.intensity = 0.36;
       }
       if (this.sunLight) {
         this.sunLight.position.set(24, 51, -97);
         this.sunLight.color.setHex(0x99b7df);
-        this.sunLight.intensity = 0.62;
+        this.sunLight.intensity = 0.52;
       }
       this.candleLights.forEach(l => l.intensity = 2.4);
     }
@@ -9744,7 +9753,7 @@ class SpatialWorld3D {
     const zonePill = document.getElementById('webgl-zone-pill');
     if (zonePill) {
       const zoneNameEl = zonePill.querySelector('.zone-name');
-      if (zoneNameEl) zoneNameEl.textContent = 'SANCTUARY GATE // CHRONOLOGY';
+      if (zoneNameEl) zoneNameEl.textContent = 'Sanctuary Gate / Chronology';
     }
 
     document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
@@ -9770,7 +9779,7 @@ class SpatialWorld3D {
         requestAnimationFrame(animateDoors);
       } else {
         // Lock 3rd-person camera target cleanly onto Nihar avatar at gate
-        if (this.isFull3DMode && this.controls) {
+        if (this.isFull3DMode && this.controls && !this.photoMode.active) {
           this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
           this.controls.update();
         }
@@ -9786,7 +9795,7 @@ class SpatialWorld3D {
       if (this.isFull3DMode && this.doorsOpen) {
         targetPos = new THREE.Vector3(0, 1.85, 3.5);
         targetLook = new THREE.Vector3(0, 1.65, -15);
-        zoneName = 'SANCTUARY GATE // CHRONOLOGY';
+        zoneName = 'Sanctuary Gate / Chronology';
       } else {
         targetPos = this.waypoints.hero.pos;
         targetLook = this.waypoints.hero.look;
@@ -9889,6 +9898,7 @@ class SpatialWorld3D {
   }
 
   toggleFull3DMode() {
+    if (this.photoMode.active) this.photoMode.close();
     this.isFull3DMode = !this.isFull3DMode;
     const container = document.getElementById('webgl-container');
     const toggleBtn = document.getElementById('nav-3d-toggle');
@@ -9941,6 +9951,8 @@ class SpatialWorld3D {
         this.controls.update();
       }
     } else {
+      this.resetJoystick?.();
+      document.getElementById('webgl-shortcuts')?.removeAttribute('open');
       if (this.playerAvatar) this.playerAvatar.visible = false;
       if (this.renderer && !this.isMobile) {
         this.setRenderResolution();
@@ -10068,6 +10080,7 @@ class SpatialWorld3D {
     });
 
     window.addEventListener('mousemove', (e) => {
+      if (this.photoMode.active) return;
       const isLocked = !!(this.canvas && document.pointerLockElement === this.canvas);
       if (isLocked && this.isFull3DMode) {
         this.mouse.set(0, 0);
@@ -10133,9 +10146,13 @@ class SpatialWorld3D {
       }
     });
 
+    const shortcuts = document.getElementById('webgl-shortcuts');
+    shortcuts?.addEventListener('click', (event) => event.stopPropagation());
+
     // Track pointerdown to distinguish deliberate clicks from orbit camera drags
     this.pointerDownPos = { x: 0, y: 0, time: 0 };
     window.addEventListener('pointerdown', (e) => {
+      if (shortcuts?.open && !shortcuts.contains(e.target)) shortcuts.open = false;
       this.pointerDownPos.x = e.clientX;
       this.pointerDownPos.y = e.clientY;
       this.pointerDownPos.time = performance.now();
@@ -10143,6 +10160,23 @@ class SpatialWorld3D {
 
     // WASD & Arrow Key Ground Movement + Q/E Orbit + L Free Look + ESC to exit 3D mode
     window.addEventListener('keydown', (e) => {
+      if (this.isFull3DMode && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+          !e.target.closest?.('input, textarea, [contenteditable]')) {
+        if (!e.repeat) this.photoMode.active ? this.photoMode.close() : this.photoMode.open();
+        return;
+      }
+      if (this.photoMode.active) {
+        if (e.key === 'Escape' && !e.repeat) {
+          if (this.photoMode.file) this.photoMode.retake();
+          else this.photoMode.close();
+        }
+        return;
+      }
+      if (shortcuts?.open && e.key === 'Escape') {
+        shortcuts.open = false;
+        return;
+      }
+      if (e.target.closest?.('summary, #webgl-photo-btn') && (e.key === 'Enter' || e.code === 'Space')) return;
       if (e.key === 'Escape') {
         if ((this.canvas && document.pointerLockElement === this.canvas) || (performance.now() - this._lastPointerLockExitAt < 300)) {
           return;
@@ -10198,7 +10232,7 @@ class SpatialWorld3D {
     // Click Raycaster for 3D Objects with Diegetic In-Scene Inspection
     window.addEventListener('click', (e) => {
       // Strict Isolation: Clicks in 2D mode must NEVER raycast or trigger 3D actions!
-      if (!this.isFull3DMode) return;
+      if (!this.isFull3DMode || this.photoMode.active) return;
 
       // Filter out camera orbit rotations / drags
       const dragDist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
@@ -10474,109 +10508,53 @@ class SpatialWorld3D {
     const jumpBtn = document.getElementById('touch-jump-btn');
     if (!base || !stick) return;
 
-    let activeTouchId = null;
-    let baseRect = null;
-    const getMaxRadius = () => {
-      const w = baseRect ? baseRect.width : (base.clientWidth || 84);
-      return Math.max(24, Math.min(36, Math.round(w * 0.34)));
+    const joystick = this.touchJoystick;
+    let centerX, centerY, radius;
+
+    const updateStick = (event) => {
+      if (event.pointerId !== joystick.pointerId) return;
+      const dx = event.clientX - centerX;
+      const dy = event.clientY - centerY;
+      const distance = Math.max(radius, Math.hypot(dx, dy));
+      joystick.x = dx / distance;
+      joystick.y = -dy / distance;
+      stick.style.transform = `translate(${joystick.x * radius}px, ${-joystick.y * radius}px)`;
     };
 
-    const updateStick = (clientX, clientY) => {
-      if (!baseRect) baseRect = base.getBoundingClientRect();
-      const maxRadius = getMaxRadius();
-      const centerX = baseRect.left + baseRect.width / 2;
-      const centerY = baseRect.top + baseRect.height / 2;
-
-      let dx = clientX - centerX;
-      let dy = clientY - centerY;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist > maxRadius) {
-        dx = (dx / dist) * maxRadius;
-        dy = (dy / dist) * maxRadius;
-      }
-
-      stick.style.transform = `translate(${dx}px, ${dy}px)`;
-
-      // Normalized coordinates (-1 to 1)
-      this.touchJoystick.x = dx / maxRadius;
-      this.touchJoystick.y = -dy / maxRadius; // negative dy = forward (+Z direction)
-      this.touchJoystick.active = true;
-    };
-
-    const resetStick = () => {
-      activeTouchId = null;
-      stick.style.transform = 'translate(0px, 0px)';
-      this.touchJoystick.x = 0;
-      this.touchJoystick.y = 0;
-      this.touchJoystick.active = false;
-      baseRect = null;
+    this.resetJoystick = () => {
+      if (!joystick.active) return;
+      if (base.hasPointerCapture(joystick.pointerId)) base.releasePointerCapture(joystick.pointerId);
+      joystick.pointerId = null;
+      joystick.active = false;
+      joystick.x = joystick.y = 0;
+      stick.style.transform = '';
       base.classList.remove('touch-active');
     };
 
-    // Native Touch Events
-    base.addEventListener('touchstart', (e) => {
-      if (!this.isFull3DMode) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const touch = e.changedTouches[0];
-      activeTouchId = touch.identifier;
-      baseRect = base.getBoundingClientRect();
+    // Keep the movement thumb separate from camera drags and action buttons.
+    base.addEventListener('pointerdown', (event) => {
+      if (!this.isFull3DMode || joystick.active || event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      base.setPointerCapture(event.pointerId);
+      joystick.pointerId = event.pointerId;
+      joystick.active = true;
+      const rect = base.getBoundingClientRect();
+      centerX = rect.left + rect.width / 2;
+      centerY = rect.top + rect.height / 2;
+      radius = Math.max(1, (base.clientWidth - stick.offsetWidth) / 2);
       base.classList.add('touch-active');
-      updateStick(touch.clientX, touch.clientY);
-    }, { passive: false });
-
-    window.addEventListener('touchmove', (e) => {
-      if (activeTouchId === null) return;
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === activeTouchId) {
-          e.preventDefault();
-          e.stopPropagation();
-          updateStick(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
-          break;
-        }
-      }
-    }, { passive: false });
-
-    window.addEventListener('touchend', (e) => {
-      if (activeTouchId === null) return;
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === activeTouchId) {
-          resetStick();
-          break;
-        }
-      }
-    }, { passive: false });
-
-    window.addEventListener('touchcancel', () => {
-      resetStick();
+      updateStick(event);
     });
-
-    // Pointer / Mouse fallback for desktop browser testing / touch simulation
-    let isPointerDragging = false;
-    base.addEventListener('pointerdown', (e) => {
-      if (!this.isFull3DMode || e.pointerType === 'touch') return;
-      isPointerDragging = true;
-      baseRect = base.getBoundingClientRect();
-      base.classList.add('touch-active');
-      updateStick(e.clientX, e.clientY);
-      e.preventDefault();
-      e.stopPropagation();
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isPointerDragging) return;
-      e.preventDefault();
-      e.stopPropagation();
-      updateStick(e.clientX, e.clientY);
-    });
-
-    window.addEventListener('pointerup', () => {
-      if (isPointerDragging) {
-        isPointerDragging = false;
-        resetStick();
-      }
-    });
+    base.addEventListener('pointermove', updateStick);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      base.addEventListener(type, (event) => {
+        if (event.pointerId === joystick.pointerId) this.resetJoystick();
+      });
+    }
+    base.addEventListener('click', (event) => event.stopPropagation());
+    window.addEventListener('blur', this.resetJoystick);
+    window.addEventListener('resize', this.resetJoystick);
 
     // Mobile Run / Sprint Toggle Button
     if (sprintBtn) {
@@ -10818,6 +10796,7 @@ class SpatialWorld3D {
     }
     this.animationFrameId = requestAnimationFrame(this.nextFrame);
 
+    if (this.photoMode.file) return;
     const interval = this.isFull3DMode ? (this.isMobile ? 1000 / 30 : 1000 / 60) : 1000 / 20;
     if (nowMs + 0.8 < this.nextRenderAt) return;
     // Retain the sampling cadence through ordinary rAF jitter and discard backlog after a stall.
@@ -10831,7 +10810,9 @@ class SpatialWorld3D {
     this.camera.getWorldDirection(forward);
 
     // 1. Camera Navigation & 2D Parallax
-    if (this.isTransitioning) {
+    if (this.photoMode.active) {
+      this.controls.update();
+    } else if (this.isTransitioning) {
       this.transitionProgress += delta * 1.8;
       const t = Math.min(this.transitionProgress, 1.0);
 
@@ -10869,7 +10850,7 @@ class SpatialWorld3D {
     }
 
     // 2. 3rd-Person Roblox Character Controller, Elevation & Follow Camera (Active Only in 3D Mode)
-    if (this.isFull3DMode) {
+    if (this.isFull3DMode && !this.photoMode.active) {
       const isSprint = (this.keys.ShiftLeft || this.keys.ShiftRight || (this.touchJoystick && this.touchJoystick.sprint));
       const sprint = isSprint ? 1.45 : 1.0;
       const moveSpeed = 4.6 * sprint * delta;
@@ -10990,7 +10971,7 @@ class SpatialWorld3D {
     }
 
     // 4. Auto-Tour Flythrough Engine
-    if (this.autoTourActive && !this.isTransitioning) {
+    if (this.autoTourActive && !this.isTransitioning && !this.photoMode.active) {
       this.autoTourTimer += delta;
       if (this.autoTourTimer > 4.2) {
         this.autoTourTimer = 0;
