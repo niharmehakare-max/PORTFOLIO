@@ -10255,14 +10255,6 @@ class SpatialWorld3D {
               case 'spotify':
                 if (window.openSpotifyOverlay) window.openSpotifyOverlay();
                 break;
-              case 'studio':
-                if (window.openProjects) {
-                  window.openProjects();
-                  setTimeout(() => {
-                    document.getElementById('studio-lab-section')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 300);
-                }
-                break;
               case 'experience':
                 if (window.openExperience) window.openExperience();
                 break;

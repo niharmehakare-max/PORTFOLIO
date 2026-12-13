@@ -41,14 +41,7 @@ function initBlueprintMap() {
     if (document.getElementById('about-overlay')?.classList.contains('active')) {
       activeId = 'about';
     } else if (document.getElementById('projects-overlay')?.classList.contains('active')) {
-      // Check if studio lab section is visible or in view
-      const studioSec = document.getElementById('studio-lab-section');
-      const projectsScroll = document.getElementById('projects-scroll');
-      if (studioSec && projectsScroll && projectsScroll.scrollTop > studioSec.offsetTop - 200) {
-        activeId = 'studio';
-      } else {
-        activeId = 'projects';
-      }
+      activeId = 'projects';
     } else if (document.getElementById('experience-overlay')?.classList.contains('active')) {
       activeId = 'experience';
     } else if (document.getElementById('contact-overlay')?.classList.contains('active')) {
@@ -118,17 +111,6 @@ function initBlueprintMap() {
             break;
           case 'projects':
             if (typeof window.openProjects === 'function') window.openProjects();
-            break;
-          case 'studio':
-            if (typeof window.openProjects === 'function') {
-              window.openProjects();
-              setTimeout(() => {
-                const studioEl = document.getElementById('studio-lab-section');
-                if (studioEl) {
-                  studioEl.scrollIntoView({ behavior: 'smooth' });
-                }
-              }, 300);
-            }
             break;
           case 'experience':
             if (typeof window.openExperience === 'function') window.openExperience();

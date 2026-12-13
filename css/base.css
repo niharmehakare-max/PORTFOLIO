@@ -45,9 +45,6 @@
   --expo-ease-out: cubic-bezier(0.19, 1, 0.22, 1);
   --spring-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 
-  --scroll-velocity-skew: 0deg;
-  --scroll-progress: 0%;
-
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
@@ -105,22 +102,35 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  will-change: transform;
+  transform: scaleX(0);
   height: 2.5px;
   background: linear-gradient(90deg, #8c2a22 0%, #b82e24 40%, #c8102e 80%, #3a342c 100%);
   z-index: 99999;
   pointer-events: none;
-  transition: width 0.08s ease-out;
   opacity: 0.92;
 }
 
-/* Dynamic Skew Physics Class applied to scrollable content */
-.scroll-skew-target {
-  transform: skewY(var(--scroll-velocity-skew, 0deg));
-  transform-origin: center center;
-  will-change: transform;
-  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Bind the progress line to just the open chapter. */
+@supports (timeline-scope: --chapter) and (animation-timeline: scroll()) {
+  body { timeline-scope: --chapter; }
+  .about-overlay.active .parchment-scroll-container { scroll-timeline-name: --chapter; }
+  .global-scroll-progress {
+    animation: reading-progress linear;
+    animation-timeline: scroll(root);
+  }
+  body:has(.about-overlay.active) .global-scroll-progress { animation-timeline: --chapter; }
+  @keyframes reading-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
 }
+
+/* Avoid repainting the full-screen texture over moving text. */
+body:has(.about-overlay.active) .washi-grain-overlay { display: none; }
+.about-overlay:not(.active) * { animation-play-state: paused; }
 
 /* ============================================
    ORGANIC WASHI PAPER FIBER GRAIN (Niccolò Miranda / Danilo De Marco)

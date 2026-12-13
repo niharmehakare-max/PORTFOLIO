@@ -172,16 +172,32 @@
     bind3DTriggers();
   }
 
-  // Desktop idle background prefetch:
-  // On desktop, load in background after page is fully idle so hero 2.5D works seamlessly
-  // On mobile, NEVER load in background to save battery, GPU, and cellular data!
+  // An idle callback can run mid-scroll. Only build the desktop scene
+  // when its hero is visible. Explicit 3D buttons still load immediately.
   if (!isMobile) {
-    window.addEventListener('load', () => {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(() => window.loadSpatial3DEngine(), { timeout: 3500 });
-      } else {
-        setTimeout(() => window.loadSpatial3DEngine(), 2500);
+    function prefetchWhenVisible() {
+      if (window.__3dEngineStatus !== 'idle') return;
+      if (!document.querySelector('.about-overlay.active')) {
+        window.loadSpatial3DEngine();
+        return;
       }
-    });
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('.about-overlay.active')) return;
+        observer.disconnect();
+        schedulePrefetch();
+      });
+      document.querySelectorAll('.about-overlay').forEach(chapter => {
+        observer.observe(chapter, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
+
+    function schedulePrefetch() {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(prefetchWhenVisible, { timeout: 3500 });
+      } else {
+        setTimeout(prefetchWhenVisible, 2500);
+      }
+    }
+    window.addEventListener('load', schedulePrefetch);
   }
 })();

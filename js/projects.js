@@ -12,6 +12,20 @@ function initProjects() {
   const experienceOverlay = document.getElementById('experience-overlay');
   const contactOverlay = document.getElementById('contact-overlay');
 
+  // Keep shortcuts within the scrollable chapter without changing the page URL.
+  projectsScroll?.querySelectorAll('.clothesline-item').forEach(link => {
+    link.addEventListener('click', event => {
+      const project = document.getElementById(link.hash.slice(1));
+      if (!project) return;
+      event.preventDefault();
+      project.focus({ preventScroll: true });
+      project.scrollIntoView({
+        block: 'start',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      });
+    });
+  });
+
   function openProjects() {
     if (!projectsOverlay) return;
     if (aboutOverlay) aboutOverlay.classList.remove('active');

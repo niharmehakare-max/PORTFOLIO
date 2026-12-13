@@ -22,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof initGaming === 'function') initGaming();
     if (typeof initSpotify === 'function') initSpotify();
     if (typeof initBlueprintMap === 'function') initBlueprintMap();
-    if (typeof initStudioLab === 'function') initStudioLab();
   }
 
   // Pre-emptively initialize if user taps any nav or hero dock trigger before idle fires

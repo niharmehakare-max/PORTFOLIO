@@ -179,7 +179,7 @@ function initMicroInteractions() {
     requestAnimationFrame(updateFrame);
   }
 
-  // IntersectionObserver to automatically trigger text scramble on scroll entry
+  // Keep chapter headings stable as they enter the viewport.
   const scrambleObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -191,7 +191,9 @@ function initMicroInteractions() {
   }, { threshold: 0.2 });
 
   document.querySelectorAll('.text-scramble, [data-scramble]').forEach(el => {
-    scrambleObserver.observe(el);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el.closest('.about-overlay')) scrambleObserver.observe(el);
+    if (el.children.length || !matchMedia('(hover: hover)').matches) return;
     // Also scramble on hover for an interactive micro-delight
     el.addEventListener('mouseenter', () => {
       scrambleElement(el, el.dataset.scramble || el.textContent.trim(), 450);
@@ -204,15 +206,14 @@ function initMicroInteractions() {
   // ============================================
   const tiltSelectors = [
     '.paper-card',
-    '.paper-project-card',
-    '.project-card-body-grid',
     '.paper-lead-card',
     '.paper-edu-card',
-    '.contact-right-hub',
     '.journey-next-card'
   ];
 
-  const tiltCards = document.querySelectorAll(tiltSelectors.join(', '));
+  const tiltCards = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+    ? document.querySelectorAll(tiltSelectors.join(', '))
+    : [];
 
   tiltCards.forEach(card => {
     card.classList.add('has-glare');
@@ -255,82 +256,31 @@ function initMicroInteractions() {
   });
 
   // ============================================
-  // 4. SCROLL-VELOCITY PHYSICS & INERTIA SKEW (Niccolò Miranda style)
+  // 4. Update only the progress bar, once per frame, for the visible chapter.
   // ============================================
-  const scrollContainers = [
-    window,
-    document.getElementById('about-scroll'),
-    document.getElementById('projects-scroll'),
-    document.getElementById('experience-scroll'),
-    document.getElementById('contact-scroll'),
-    document.getElementById('gaming-scroll'),
-    document.getElementById('spotify-scroll')
-  ].filter(Boolean);
-
-  let lastScrollTop = 0;
-  let lastScrollTime = performance.now();
-  let currentVelocity = 0;
-  let targetVelocity = 0;
-  let isScrollDecaying = false;
-
-  const globalProgress = document.getElementById('global-scroll-progress');
-
-  function updateScrollPhysics(scrollTop, scrollHeight, clientHeight) {
-    const now = performance.now();
-    const dt = Math.max(10, now - lastScrollTime);
-    const delta = scrollTop - lastScrollTop;
-
-    targetVelocity = (delta / dt) * 100; // px/sec equivalent
-    lastScrollTop = scrollTop;
-    lastScrollTime = now;
-
-    // Progress bar calculation
-    if (scrollHeight > clientHeight && globalProgress) {
-      const progressPercent = Math.min(100, Math.max(0, (scrollTop / (scrollHeight - clientHeight)) * 100));
-      globalProgress.style.width = `${progressPercent.toFixed(1)}%`;
-      document.documentElement.style.setProperty('--scroll-progress', `${progressPercent.toFixed(1)}%`);
+  const progress = document.getElementById('global-scroll-progress');
+  if (progress && !CSS.supports('(timeline-scope: --chapter) and (animation-timeline: scroll())')) {
+    let frame = 0;
+    function updateProgress() {
+      frame = 0;
+      const scroller = document.querySelector('.about-overlay.active .parchment-scroll-container')
+        || document.scrollingElement;
+      const range = scroller.scrollHeight - scroller.clientHeight;
+      const ratio = range > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / range)) : 0;
+      progress.style.transform = 'scaleX(' + ratio + ')';
     }
-
-    if (!isScrollDecaying) {
-      isScrollDecaying = true;
-      requestAnimationFrame(decayVelocity);
+    function scheduleProgress() {
+      if (!frame) frame = requestAnimationFrame(updateProgress);
     }
+    const chapters = new MutationObserver(scheduleProgress);
+    document.querySelectorAll('.about-overlay').forEach(overlay => {
+      chapters.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+      overlay.querySelector('.parchment-scroll-container')?.addEventListener('scroll', scheduleProgress, { passive: true });
+    });
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress);
+    scheduleProgress();
   }
-
-  function decayVelocity() {
-    // Lerp velocity toward 0
-    currentVelocity += (targetVelocity - currentVelocity) * 0.18;
-    targetVelocity *= 0.88;
-
-    // Clamp skew degrees (-1.4deg to +1.4deg)
-    const skewDeg = Math.max(-1.4, Math.min(1.4, currentVelocity * 0.007));
-    document.documentElement.style.setProperty('--scroll-velocity-skew', `${skewDeg.toFixed(2)}deg`);
-
-    if (Math.abs(currentVelocity) > 0.05 || Math.abs(targetVelocity) > 0.05) {
-      requestAnimationFrame(decayVelocity);
-    } else {
-      currentVelocity = 0;
-      targetVelocity = 0;
-      isScrollDecaying = false;
-      document.documentElement.style.setProperty('--scroll-velocity-skew', '0deg');
-    }
-  }
-
-  // Bind scroll listeners
-  scrollContainers.forEach(container => {
-    if (container === window) {
-      window.addEventListener('scroll', () => {
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const scrollHeight = document.documentElement.scrollHeight;
-        const clientHeight = window.innerHeight;
-        updateScrollPhysics(scrollTop, scrollHeight, clientHeight);
-      }, { passive: true });
-    } else {
-      container.addEventListener('scroll', () => {
-        updateScrollPhysics(container.scrollTop, container.scrollHeight, container.clientHeight);
-      }, { passive: true });
-    }
-  });
 
   // ============================================
   // 5. GLOBAL ADAPTIVE INK CURSOR (Miranda / Bleibtgleich style)
@@ -513,29 +463,6 @@ function initMicroInteractions() {
       });
     }
   });
-
-  // ============================================
-  // 8. ABOUT SECTION SPINE PROGRESS THREAD
-  // ============================================
-  const aboutScrollContainer = document.getElementById('about-scroll');
-  const journalSections = document.querySelectorAll('.journal-section');
-
-  if (aboutScrollContainer && journalSections.length > 0) {
-    aboutScrollContainer.addEventListener('scroll', () => {
-      const containerTop = aboutScrollContainer.getBoundingClientRect().top;
-
-      journalSections.forEach((section) => {
-        const secRect = section.getBoundingClientRect();
-        const secRelativeTop = secRect.top - containerTop;
-
-        if (secRelativeTop >= -100 && secRelativeTop <= 350) {
-          section.classList.add('active-spine-sec');
-        } else {
-          section.classList.remove('active-spine-sec');
-        }
-      });
-    }, { passive: true });
-  }
 
   // ============================================
   // 9. SPOTIFY PLAYER TOGGLE

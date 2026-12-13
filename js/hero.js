@@ -397,7 +397,7 @@ function initHero() {
 
   // ---------- Subtle Parallax on Mouse Move ----------
   document.addEventListener('mousemove', (e) => {
-    if (document.body.classList.contains('mode-3d-fullscreen') ||
+    if (document.body.classList.contains('mode-3d-fullscreen') || e.target.closest('.about-overlay') ||
         !window.matchMedia('(pointer: fine)').matches || window.innerWidth <= 1024) return;
 
     const cx = (e.clientX / window.innerWidth - 0.5) * 2;

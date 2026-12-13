@@ -215,35 +215,9 @@
 }
 
 /* ============================================
-   9. SCROLL VELOCITY SKEW & INERTIA (Niccolò Miranda style)
+   10. Card glare for fine pointers
    ============================================ */
-.parchment-scroll-container {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-.paper-project-card,
-.project-card-body-grid,
-.paper-lead-card,
-.paper-edu-card,
-.paper-timeline-viewport,
-.journal-section {
-  transform: skewY(var(--scroll-velocity-skew, 0deg));
-  transform-origin: center center;
-  will-change: transform;
-  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* ============================================
-   10. 3D CARD PERSPECTIVE TILT & SPECULAR GLARE (Thibaut Crépelle style)
-   ============================================ */
-.paper-project-card,
-.project-card-body-grid,
-.paper-lead-card,
-.paper-edu-card,
-.contact-right-hub {
-  transform-style: preserve-3d;
-  perspective: 1000px;
+.has-glare:not(.paper-card) {
   position: relative;
   overflow: hidden;
 }
@@ -357,46 +331,6 @@
    ============================================ */
 .text-scramble {
   font-feature-settings: "tnum" 1, "ss01" 1;
-}
-
-/* ============================================
-   16. TRUE MULTI-LAYER 3D Z-DEPTH PARALLAX (Thibaut Crépelle style)
-   ============================================ */
-.paper-card *,
-.paper-project-card *,
-.paper-lead-card *,
-.paper-edu-card * {
-  transform-style: preserve-3d;
-}
-
-.paper-project-card:hover .project-card-badge,
-.paper-project-card:hover .project-num-badge {
-  transform: translateZ(32px);
-  transition: transform 0.28s var(--ease-out-expo);
-}
-
-.paper-project-card:hover .project-card-title,
-.paper-card:hover .paper-card-title {
-  transform: translateZ(22px);
-  transition: transform 0.28s var(--ease-out-expo);
-}
-
-.paper-project-card:hover .project-arch-diagram-wrapper,
-.paper-project-card:hover .arch-diagram-box,
-.paper-project-card:hover .character-portrait {
-  transform: translateZ(26px);
-  transition: transform 0.28s var(--ease-out-expo);
-}
-
-.paper-project-card:hover .paper-card-tags {
-  transform: translateZ(16px);
-  transition: transform 0.28s var(--ease-out-expo);
-}
-
-.paper-project-card:hover .project-card-desc,
-.paper-card:hover .paper-card-desc {
-  transform: translateZ(12px);
-  transition: transform 0.28s var(--ease-out-expo);
 }
 
 /* ============================================
@@ -772,26 +706,10 @@
   }
 }
 
-/* ============================================
-   TACTILE SECTION HIGHLIGHT PULSE
-   ============================================ */
-@keyframes sectionHighlightPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(140, 42, 34, 0.4);
-    background-color: rgba(140, 42, 34, 0.04);
-  }
-  40% {
-    box-shadow: 0 0 40px 10px rgba(140, 42, 34, 0.16);
-    background-color: rgba(140, 42, 34, 0.08);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(140, 42, 34, 0);
-    background-color: transparent;
-  }
-}
-
-.highlight-pulse {
-  animation: sectionHighlightPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+/* Focused blueprint destination */
+.paper-project-card-wrapper:focus-visible {
+  outline: 2px solid #8c2a22;
+  outline-offset: 4px;
   border-radius: 12px;
 }
 
