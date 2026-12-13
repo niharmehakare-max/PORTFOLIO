@@ -9491,7 +9491,7 @@ class SpatialWorld3D {
       timeline_2022: {
         seal: 'VIT', code: 'ACADEMICS // B.TECH CSE (AI & ML)',
         title: 'VIT Pune · B.Tech in AI & ML',
-        desc: 'Pursuing B.Tech CSE (AI & ML) at Vishwakarma Institute of Technology, Pune — Expected April 2028, alongside Coursera DeFi (Duke) & IBM Full Stack courses.',
+        desc: 'I’m pursuing a B.Tech in CSE (AI & ML) at VIT Pune, with graduation expected in April 2028. I completed Duke’s DeFi Infrastructure and IBM’s Full Stack Software Development courses on Coursera.',
         metrics: [
           { val: 'Exp. 04/28', lbl: 'Graduation' },
           { val: '9.13 CGPA', lbl: 'Academic Merit' },

@@ -45,21 +45,7 @@ function initAbout() {
       if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
         window.spatialWorld.navigateToZone('about');
       }
-      animateMilestones();
     }
-  }
-
-  function animateMilestones() {
-    const milestoneCards = document.querySelectorAll('.milestone-card');
-    milestoneCards.forEach((card, idx) => {
-      card.style.opacity = '0';
-      card.style.transform = 'translateY(16px)';
-      card.style.transition = 'opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)';
-      setTimeout(() => {
-        card.style.opacity = '1';
-        card.style.transform = 'translateY(0)';
-      }, 400 + idx * 120);
-    });
   }
 
   function closeAbout(enter3D = false) {
@@ -363,15 +349,9 @@ function initAbout() {
     if (sheetSubtitleEl) sheetSubtitleEl.textContent = data.subtitle;
 
     if (sheetCardsGridEl) {
-      sheetCardsGridEl.style.opacity = '0';
-      sheetCardsGridEl.style.transform = 'translateY(8px)';
-      sheetCardsGridEl.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-
-      setTimeout(() => {
-        sheetCardsGridEl.innerHTML = data.skills.map(skill => `
+      sheetCardsGridEl.innerHTML = data.skills.map(skill => `
           <div class="tech-detail-card">
             <div class="tech-icon-blob-wrapper">
-              <div class="tech-watercolor-blob"></div>
               ${skill.icon}
             </div>
             <h5 class="tech-name">${skill.name}</h5>
@@ -379,10 +359,6 @@ function initAbout() {
             <p class="tech-desc">${skill.desc}</p>
           </div>
         `).join('');
-
-        sheetCardsGridEl.style.opacity = '1';
-        sheetCardsGridEl.style.transform = 'translateY(0)';
-      }, 150);
     }
   }
 
@@ -391,23 +367,15 @@ function initAbout() {
 
   // Tab button click events with audio feedback
   skillTabBtns.forEach(btn => {
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     btn.addEventListener('click', () => {
       if (window.playPortfolioClick) window.playPortfolioClick(580);
-      skillTabBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      skillTabBtns.forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
       const cat = btn.getAttribute('data-cat');
       renderCategory(cat);
-    });
-  });
-
-  // Interactive cards audio and 3D tilts in About Section
-  const interactiveAboutCards = document.querySelectorAll('.milestone-card, .method-card, .endorsement-card');
-  interactiveAboutCards.forEach(card => {
-    card.addEventListener('mouseenter', () => {
-      if (window.playPortfolioHover) window.playPortfolioHover();
-    });
-    card.addEventListener('click', () => {
-      if (window.playPortfolioClick) window.playPortfolioClick(640);
     });
   });
 

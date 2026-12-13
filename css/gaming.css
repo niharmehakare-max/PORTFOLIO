@@ -1,465 +1,68 @@
-/* ============================================
-   GAMING DOJO VINTAGE PARCHMENT OVERLAY (SEC 06)
-   Japanese Vintage Aesthetic · Sumi-e Elements
-   ============================================ */
-
-.parchment-gaming-overlay {
-  background: #f5f0e6 !important;
-  background-image: radial-gradient(ellipse at center, #fcf9f2 0%, #ebe3d2 100%) !important;
-  color: #1c1a17 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateX(100%);
-  box-shadow: -15px 0 50px rgba(35, 30, 24, 0.25);
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease, visibility 0.55s ease !important;
-}
-
-.parchment-gaming-overlay.active {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-  transform: translateX(0) !important;
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.05s ease, visibility 0s !important;
-}
-
-.parchment-gaming-overlay .parchment-scroll-container {
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  box-sizing: border-box;
-}
-
-.paper-gaming-layout {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 5.5rem 2rem 6rem 2rem;
-  position: relative;
-}
-
-/* Header & Decorative Calligraphy */
-.gaming-header-decorations {
-  position: relative;
-  width: 100%;
-}
-
-.gaming-title-block {
-  text-align: center;
-  margin-bottom: 2.5rem;
-  margin-top: 1rem;
-}
-
-.gaming-main-heading {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 3rem;
-  font-weight: 500;
-  color: #1c1a17;
-  letter-spacing: -0.01em;
-  margin: 0.2rem 0;
-}
-
-.gaming-subtitle-script {
-  font-family: var(--font-handwriting, "Caveat", cursive);
-  font-size: 1.6rem;
-  color: #5c5448;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 0.2rem;
-}
-
-/* Gaming Stats Ribbon */
-.gaming-stats-ribbon {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.2rem;
-  margin-bottom: 2.8rem;
-  padding: 1.2rem 1.5rem;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px dashed rgba(60, 50, 40, 0.22);
-  border-radius: 6px;
-  box-shadow: 0 4px 18px rgba(35, 28, 20, 0.03);
-}
-
-.gaming-stat-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 0.4rem 0.6rem;
-  border-right: 1px solid rgba(60, 50, 40, 0.12);
-}
-
-.gaming-stat-card:last-child {
-  border-right: none;
-}
-
-.gaming-stat-value {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1.65rem;
-  font-weight: 700;
-  color: #8c2a22;
-  letter-spacing: -0.02em;
-}
-
-.gaming-stat-label {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #5a5246;
+/* A single selectable game spread rather than a grid of cover tiles. */
+#gaming-overlay .chapter-intro h2 { font-size: clamp(62px,7.9vw,112px); }
+#gaming-overlay .chapter-intro em { display: block; }
+.game-library { display: grid; grid-template-columns: 31% minmax(0,1fr); gap: 6%; }
+.game-index h3 {
+  font: 600 12px var(--code);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-top: 0.2rem;
+  letter-spacing: .14em;
+  color: var(--print);
+  margin: 0 0 20px;
 }
-
-/* Games Grid (1 Flagship Spotlight + 6 Arena Cards) */
-.gaming-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.55rem;
-  margin-bottom: 2.5rem;
-}
-
-.game-parchment-card {
-  background: rgba(251, 248, 241, 0.9);
-  border: 1px solid rgba(60, 50, 40, 0.16);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(35, 28, 20, 0.04);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-  position: relative;
+.game-select { counter-reset: game; }
+.game-select button {
+  counter-increment: game;
   display: flex;
-  flex-direction: column;
-}
-
-.game-card--featured {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  min-height: 250px;
-}
-
-.game-card--featured .game-card-media {
-  width: 44%;
-  height: auto;
-  min-height: 250px;
-  flex-shrink: 0;
-}
-
-.game-card--featured .game-card-body {
-  padding: 1.65rem 1.8rem;
-}
-
-.game-card--featured .game-title {
-  font-size: 1.65rem;
-}
-
-.game-telemetry-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.95rem;
-}
-
-.game-tele-pill {
-  display: inline-flex;
+  gap: 15px;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.28rem 0.62rem;
-  background: rgba(242, 235, 220, 0.72);
-  border: 1px solid rgba(60, 50, 40, 0.16);
-  border-radius: 6px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.66rem;
-}
-
-.tele-key {
-  font-weight: 700;
-  color: #8c2a22;
-  letter-spacing: 0.06em;
-}
-
-.tele-val {
-  color: #4a433a;
-  font-weight: 600;
-}
-
-/* Subtle Manuscript Chapter Bridge inside Gaming Overlay */
-#gaming-overlay .journey-next-card {
-  margin-top: 2rem;
-  padding: 1.05rem 1.35rem;
-  background: rgba(242, 235, 220, 0.42);
-  border: 1px solid rgba(60, 50, 40, 0.13);
-  border-radius: 10px;
-  box-shadow: none;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-}
-
-#gaming-overlay .journey-next-card::before {
-  display: none;
-}
-
-#gaming-overlay .journey-next-card:hover {
-  background: rgba(248, 243, 233, 0.78);
-  border-color: rgba(60, 50, 40, 0.24);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(35, 28, 20, 0.05);
-}
-
-#gaming-overlay .journey-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: #26221d;
-  margin-bottom: 0.2rem;
-}
-
-#gaming-overlay .journey-desc {
-  font-size: 0.82rem;
-  color: #6e6355;
-  margin: 0;
-}
-
-#gaming-overlay .journey-cursive-note {
-  font-size: 0.96rem;
-  color: #7d6d5c;
-  margin-top: 0.35rem;
-  opacity: 0.75;
-  transform: none;
-}
-
-.game-parchment-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 34px rgba(35, 28, 20, 0.12);
-  border-color: rgba(140, 42, 34, 0.35);
-}
-
-.game-card-media {
-  position: relative;
+  text-align: left;
   width: 100%;
-  height: 190px;
-  overflow: hidden;
-  background: #231c14;
+  padding: 14px 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  font: 500 clamp(16px,1.5vw,22px)/1.25 var(--body);
 }
-
+.game-select button::before { content: counter(game, decimal-leading-zero); font: 400 12px var(--code); }
+.game-select button[aria-pressed=true], .game-select button:hover { color: var(--print); }
+.game-select button[aria-pressed=true]::after { content: '→'; margin-left: auto; }
+.game-card-media { position: relative; isolation: isolate; }
 .game-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
-  filter: contrast(1.05) saturate(1.1);
-}
-
-.game-parchment-card:hover .game-card-media img {
-  transform: scale(1.06);
-}
-
-.game-platform-badge {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.25rem 0.65rem;
-  background: rgba(28, 26, 23, 0.88);
-  backdrop-filter: blur(6px);
-  color: #f7f5f0;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.62rem;
-  font-weight: 700;
-  border-radius: 3px;
-  letter-spacing: 0.08em;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.game-status-stamp {
-  position: absolute;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.6rem;
-  background: rgba(247, 245, 240, 0.94);
-  border: 1px solid rgba(140, 42, 34, 0.4);
-  border-radius: 3px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #8c2a22;
-}
-
-.game-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8c2a22;
-  box-shadow: 0 0 6px rgba(140, 42, 34, 0.6);
-  animation: pulseDot 2s infinite ease-in-out;
-}
-
-.game-card-body {
-  padding: 1.4rem;
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-
-.game-card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.game-title {
-  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: #1c1a17;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-
-.game-playtime {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #5c5448;
-  white-space: nowrap;
-  background: rgba(60, 50, 40, 0.08);
-  padding: 0.15rem 0.45rem;
-  border-radius: 3px;
-}
-
-.game-genre-tag {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
-  color: #8c7f70;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.8rem;
-}
-
-.game-synopsis {
-  font-family: var(--font-body, "Newsreader", Georgia, serif);
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: #4a433a;
-  margin-bottom: 1rem;
-  flex-grow: 1;
-}
-
-.game-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px dashed rgba(60, 50, 40, 0.15);
-  padding-top: 0.85rem;
-  margin-top: auto;
-}
-
-.game-rating-seal {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #8c2a22;
-}
-
-.game-critic-note {
-  font-family: var(--font-handwriting, "Caveat", cursive);
-  font-size: 1.15rem;
-  color: #6a6052;
-}
-
-@media (max-width: 1024px) {
-  .gaming-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .game-card--featured {
-    flex-direction: column;
-  }
-  .game-card--featured .game-card-media {
-    width: 100%;
-    height: 210px;
-    min-height: 0;
-  }
-}
-
-/* Responsive adjustments */
-@media (max-width: 860px) {
-  .gaming-stats-ribbon {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .gaming-stat-card:nth-child(2) {
-    border-right: none;
-  }
-
-  .gaming-stat-card:nth-child(3) {
-    border-right: 1px solid rgba(60, 50, 40, 0.12);
-    border-top: 1px dashed rgba(60, 50, 40, 0.15);
-    padding-top: 0.8rem;
-  }
-
-  .gaming-stat-card:nth-child(4) {
-    border-top: 1px dashed rgba(60, 50, 40, 0.15);
-    padding-top: 0.8rem;
-  }
-
-  .gaming-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .gaming-main-heading {
-    font-size: 2.3rem;
-  }
-}
-
-.parchment-gaming-overlay .paper-close {
-  position: fixed;
-  top: calc(1.5rem + var(--sat, 0px));
-  right: calc(1.5rem + var(--sar, 0px));
-  z-index: 2100;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: transform 0.25s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.parchment-gaming-overlay .paper-close svg {
-  width: 18px;
-  height: 18px;
   display: block;
+  width: 100%;
+  aspect-ratio: 2.35;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: saturate(.78);
+  clip-path: polygon(2.5% 0,100% 0,100% 94%,97.5% 100%,0 100%,0 6%);
 }
-
-.parchment-gaming-overlay .paper-close:hover,
-.parchment-gaming-overlay .paper-close:active {
-  background: #1c1a17 !important;
-  color: #f5f0e6 !important;
-  border-color: #1c1a17 !important;
-  transform: rotate(90deg);
+.game-card-media::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 0;
+  width: 90px;
+  height: 14px;
+  background: repeating-linear-gradient(-50deg, var(--print) 0 4px, transparent 4px 8px);
 }
+.game-platform-badge { display: block; position: absolute; bottom: 14px; right: 20px; background: #27231fed; color: #fff9e8; padding: 5px 9px; font: 600 11px var(--code); }
+.game-card-header { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin: 24px 0 8px; }
+.game-title { font: bold clamp(32px,3.5vw,52px)/1 var(--display); letter-spacing: -.04em; }
+.game-playtime { font: 700 12px var(--code); color: var(--print); }
+.game-synopsis { font: 400 16px/1.55 var(--body); color: var(--muted); }
+.game-critic-note { font: 500 25px/1.3 var(--font-handwriting); margin-top: 10px; color: var(--print); }
 
-@media (max-width: 768px) {
-  .parchment-gaming-overlay .paper-close {
-    top: calc(0.9rem + var(--sat, 0px));
-    right: calc(0.9rem + var(--sar, 0px));
-    width: 38px;
-    height: 38px;
-  }
+@media (max-width: 760px) {
+  #gaming-overlay .chapter-intro h2 { font-size: clamp(50px,14vw,84px); }
+  .game-library { display: block; }
+  .game-index h3 { margin-bottom: 6px; }
+  .game-select { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-bottom: 18px; }
+  .game-select button { font-size: 14px; gap: 7px; min-height: 44px; padding: 8px 0; }
+  .game-select button::before { font-size: 10px; }
+  .game-select button[aria-pressed=true] { border-color: var(--print); font-weight: 700; }
+  .game-select button[aria-pressed=true]::after { content: none; }
+  .game-card-media img { aspect-ratio: 1.7; }
+  .game-platform-badge { font-size: 10px; right: 10px; }
 }

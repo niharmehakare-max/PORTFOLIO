@@ -202,60 +202,6 @@ function initMicroInteractions() {
   });
 
   // ============================================
-  // 3. 3D CARD PERSPECTIVE TILT & SPECULAR GLARE (Thibaut Crépelle style)
-  // ============================================
-  const tiltSelectors = [
-    '.paper-card',
-    '.paper-lead-card',
-    '.paper-edu-card',
-    '.journey-next-card'
-  ];
-
-  const tiltCards = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches
-    ? document.querySelectorAll(tiltSelectors.join(', '))
-    : [];
-
-  tiltCards.forEach(card => {
-    card.classList.add('has-glare');
-    if (!card.querySelector('.specular-glare')) {
-      const glare = document.createElement('div');
-      glare.className = 'specular-glare';
-      card.appendChild(glare);
-    }
-
-    let isHovered = false;
-
-    card.addEventListener('mouseenter', () => {
-      isHovered = true;
-      card.style.transition = 'transform 0.1s ease-out, box-shadow 0.25s ease';
-      playHoverSound();
-    });
-
-    card.addEventListener('mousemove', (e) => {
-      if (!isHovered || window.innerWidth <= 1024) return;
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-
-      const tiltX = -y * 9; // degrees
-      const tiltY = x * 9;
-
-      card.style.transform = `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateZ(4px)`;
-
-      const glareX = ((x + 0.5) * 100).toFixed(1);
-      const glareY = ((y + 0.5) * 100).toFixed(1);
-      card.style.setProperty('--glare-x', `${glareX}%`);
-      card.style.setProperty('--glare-y', `${glareY}%`);
-    });
-
-    card.addEventListener('mouseleave', () => {
-      isHovered = false;
-      card.style.transition = 'transform 0.5s var(--power-2-ease-out), box-shadow 0.3s ease';
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
-    });
-  });
-
-  // ============================================
   // 4. Update only the progress bar, once per frame, for the visible chapter.
   // ============================================
   const progress = document.getElementById('global-scroll-progress');
@@ -300,6 +246,7 @@ function initMicroInteractions() {
     }
 
     window.addEventListener('mousemove', (e) => {
+      if (e.target.closest('.about-overlay, dialog')) return;
       mouseX = e.clientX;
       mouseY = e.clientY;
 
@@ -330,10 +277,10 @@ function initMicroInteractions() {
     scheduleCursor();
 
     // Magnetic and Contextual Hover Events
-    const interactiveTargetSel = 'a, button, [role="button"], .paper-card, .paper-project-card, .paper-lead-card, .paper-edu-card, .journey-next-card, .radial-badge';
+    const interactiveTargetSel = 'a, button, [role="button"], .radial-badge';
     document.addEventListener('mouseover', (e) => {
       const target = e.target.closest(interactiveTargetSel);
-      if (!target) return;
+      if (!target || target.closest('.about-overlay, dialog')) return;
 
       if (target.matches('.nav-cta a, .nav-logo, .paper-close, .sound-toggle, .timeline-nav-btn')) {
         activeMagneticTarget = target;
@@ -343,18 +290,6 @@ function initMicroInteractions() {
       if (target.classList.contains('project-ext-link') || target.tagName === 'A' && target.target === '_blank') {
         inkCircle.className = 'ink-cursor-circle link';
         if (inkIcon) inkIcon.textContent = 'EXPLORE ↗';
-      } else if (target.closest('.journey-next-card')) {
-        inkCircle.className = 'ink-cursor-circle link';
-        if (inkIcon) inkIcon.textContent = 'TURN PAGE ↗';
-      } else if (target.closest('.parchment-spotify-overlay') || target.closest('.track-row') || target.closest('.rank-row')) {
-        inkCircle.className = 'ink-cursor-circle spotify';
-        if (inkIcon) inkIcon.textContent = 'LISTEN';
-      } else if (target.closest('.paper-timeline-viewport')) {
-        inkCircle.className = 'ink-cursor-circle drag';
-        if (inkIcon) inkIcon.textContent = 'DRAG';
-      } else if (target.closest('.paper-project-card, .project-card-body-grid')) {
-        inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = '3D TILT';
       } else {
         inkCircle.className = 'ink-cursor-circle active';
         if (inkIcon) inkIcon.textContent = '';
@@ -371,9 +306,10 @@ function initMicroInteractions() {
       }
     });
 
-    // Japanese Hanko Vermilion Ink Click Ripple
+    // Ink ripple on the cover
     window.addEventListener('click', (e) => {
       playClickSound(480);
+      if (e.target.closest('.about-overlay, dialog') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const ripple = document.createElement('div');
       ripple.className = 'ink-click-ripple';
       ripple.style.position = 'fixed';
@@ -405,7 +341,7 @@ function initMicroInteractions() {
     // When in 3D exploration mode, NEVER intercept movement keys (WASD, arrows) or letters
     if (document.body.classList.contains('mode-3d-fullscreen')) return;
 
-    if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    if (document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select')) {
       return;
     }
 
@@ -444,7 +380,7 @@ function initMicroInteractions() {
     heroSection.addEventListener('wheel', (e) => {
       if (document.body.classList.contains('mode-3d-fullscreen')) return;
       if (e.deltaY > 60) {
-        const noActiveOverlay = !document.querySelector('.about-overlay.active, .manuscript-map-modal.active');
+        const noActiveOverlay = !document.querySelector('.about-overlay.active, .manuscript-map-modal[open]');
         if (noActiveOverlay) {
           playShishiOdoshiSound();
           const aboutBtn = document.getElementById('nav-about-btn');
@@ -465,26 +401,6 @@ function initMicroInteractions() {
   });
 
   // ============================================
-  // 9. SPOTIFY PLAYER TOGGLE
-  // ============================================
-  const spotifyPauseBtn = document.querySelector('.pause-btn');
-  const spotifyWaveform = document.querySelector('.equalizer-waveform');
-
-  if (spotifyPauseBtn && spotifyWaveform) {
-    let isPlaying = true;
-    spotifyPauseBtn.addEventListener('click', () => {
-      isPlaying = !isPlaying;
-      playClickSound(600);
-      if (isPlaying) {
-        spotifyWaveform.classList.remove('paused');
-        spotifyPauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
-      } else {
-        spotifyWaveform.classList.add('paused');
-        spotifyPauseBtn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-      }
-    });
-  }
-
   // Global Audio Bridge for Overlays & Cards
   window.playPortfolioClick = playClickSound;
   window.playPortfolioHover = playHoverSound;

@@ -1,13 +1,39 @@
-/* ============================================
-   GAMING DOJO OVERLAY MODULE (js/gaming.js)
-   Standalone Parchment Overlay for Chapter 06
-   ============================================ */
-
+// Game library
 function initGaming() {
   const gamingOverlay = document.getElementById('gaming-overlay');
   const gamingCloseBtn = document.getElementById('gaming-close');
   const gamingReturn3dBtn = document.getElementById('gaming-return-3d');
-  const journeyToSpotifyBtn = document.getElementById('journey-to-spotify');
+
+  const selector = gamingOverlay.querySelector('.game-select');
+  const games = [...gamingOverlay.querySelectorAll('[data-game-id]')];
+  let selectedGame = 0;
+  function selectGame(index) {
+    selectedGame = index;
+    games.forEach((game, i) => {
+      game.hidden = i !== index;
+      selector.children[i].setAttribute('aria-pressed', i === index);
+    });
+    const image = games[index].querySelector('img');
+    if (image.dataset.src) {
+      image.src = image.dataset.src;
+      image.removeAttribute('data-src');
+    }
+  }
+  games.forEach((game, index) => {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.textContent = game.querySelector('.game-title').textContent;
+    choice.addEventListener('click', () => selectGame(index));
+    choice.addEventListener('keydown', event => {
+      const delta = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const next = (index + delta + games.length) % games.length;
+      selectGame(next);
+      selector.children[next].focus();
+    });
+    selector.append(choice);
+  });
 
   function openGaming() {
     // Close other overlays first for seamless transition
@@ -25,10 +51,7 @@ function initGaming() {
     });
 
     if (gamingOverlay) {
-      gamingOverlay.querySelectorAll('img[data-src]').forEach(image => {
-        image.src = image.dataset.src;
-        image.removeAttribute('data-src');
-      });
+      selectGame(selectedGame);
       gamingOverlay.classList.add('active');
       document.body.style.overflow = 'hidden';
       gamingOverlay.scrollTop = 0;
@@ -83,19 +106,6 @@ function initGaming() {
     gamingReturn3dBtn.addEventListener('click', (e) => {
       e.preventDefault();
       closeGaming(true);
-    });
-  }
-
-  // Journey bridge to Spotify
-  if (journeyToSpotifyBtn) {
-    journeyToSpotifyBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeGaming(false);
-      setTimeout(() => {
-        if (typeof window.openSpotifyOverlay === 'function') {
-          window.openSpotifyOverlay();
-        }
-      }, 200);
     });
   }
 

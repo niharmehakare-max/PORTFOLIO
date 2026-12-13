@@ -1,7 +1,4 @@
-/* ============================================
-   CONTACT - Chapter 04 Parchment Overlay & Radial Hub
-   ============================================ */
-
+// Contact links and return to the cover
 function initContact() {
   const contactBtn = document.getElementById('nav-contact-btn');
   const mobNavContact = document.getElementById('mob-nav-contact-btn');
@@ -29,11 +26,6 @@ function initContact() {
       window.spatialWorld.navigateToZone('contact');
     }
 
-    // Trigger title scramble effect if available
-    const mainTitle = contactOverlay.querySelector('.contact-main-title');
-    if (mainTitle && window.scrambleElement) {
-      window.scrambleElement(mainTitle, mainTitle.dataset.scramble || mainTitle.textContent.trim(), 700);
-    }
   }
 
   function closeContact(enter3D = false) {
@@ -103,15 +95,4 @@ function initContact() {
     }
   });
 
-  // Micro-interaction hover magnetic wobble on radial nodes
-  const radialBadges = contactOverlay ? contactOverlay.querySelectorAll('.radial-badge') : [];
-  radialBadges.forEach(badge => {
-    badge.addEventListener('mouseenter', () => {
-      badge.style.transform = 'scale(1.12)';
-      badge.style.transition = 'transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-    });
-    badge.addEventListener('mouseleave', () => {
-      badge.style.transform = '';
-    });
-  });
 }

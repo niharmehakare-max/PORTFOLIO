@@ -13,7 +13,7 @@ function initProjects() {
   const contactOverlay = document.getElementById('contact-overlay');
 
   // Keep shortcuts within the scrollable chapter without changing the page URL.
-  projectsScroll?.querySelectorAll('.clothesline-item').forEach(link => {
+  projectsScroll?.querySelectorAll('.project-index a').forEach(link => {
     link.addEventListener('click', event => {
       const project = document.getElementById(link.hash.slice(1));
       if (!project) return;
@@ -92,30 +92,6 @@ function initProjects() {
       prjReturnBtn.addEventListener('click', (e) => {
         e.preventDefault();
         closeProjects(true);
-      });
-    }
-
-    // Journey Next Button: About -> Projects
-    const journeyToProjects = document.getElementById('journey-to-projects');
-    if (journeyToProjects) {
-      journeyToProjects.addEventListener('click', (e) => {
-        e.preventDefault();
-        openProjects();
-      });
-    }
-
-    // Journey Next Button: Projects -> Experience
-    const journeyToExperience = document.getElementById('journey-to-experience');
-    if (journeyToExperience) {
-      journeyToExperience.addEventListener('click', (e) => {
-        e.preventDefault();
-        closeProjects(false);
-        if (typeof window.openExperience === 'function') {
-          window.openExperience();
-        } else {
-          const expBtn = document.getElementById('nav-experience-btn');
-          if (expBtn) expBtn.click();
-        }
       });
     }
 

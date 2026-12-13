@@ -1,22 +1,13 @@
-/* ============================================
-   SPOTIFY SOUND PAVILION OVERLAY MODULE (js/spotify.js)
-   Standalone Parchment Overlay for Chapter 07
-   Live Spotify Integration with Visibility Polling
-   ============================================ */
-
+// Listening room and live Spotify polling
 function initSpotify() {
   const spotifyOverlay = document.getElementById('spotify-overlay');
   const spotifyCloseBtn = document.getElementById('spotify-close');
   const spotifyReturn3dBtn = document.getElementById('spotify-return-3d');
-  const journeyToContactBtn = document.getElementById('journey-to-contact-from-spotify');
 
   const recentlyPlayedList = document.getElementById('spotify-recently-played');
   const topSongsList = document.getElementById('spotify-top-songs');
   const nowPlayingBar = document.getElementById('spotify-now-playing');
-  const rangeDropdown = document.getElementById('spotify-range-dropdown');
-  const rangeBtn = document.getElementById('spotify-range-btn');
-  const rangeLabel = document.getElementById('spotify-range-label');
-  const rangeOptions = document.querySelectorAll('.dropdown-option-item');
+  const period = document.getElementById('spotify-period');
 
   const LIVE_POLL_MS = 5000;
   const TOP_REFRESH_MS = 60000;
@@ -31,44 +22,78 @@ function initSpotify() {
   let lastRecentSig = '';
   let lastTopSig = '';
 
-  function escapeHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function trackUrl(track) {
+    return track.url?.startsWith('https://open.spotify.com/') ? track.url
+      : 'https://open.spotify.com/search/' + encodeURIComponent(track.title + ' ' + track.artist);
   }
 
-  function renderTopTracks(tracks, range = currentRange) {
-    if (!topSongsList || !tracks || tracks.length === 0) return;
-    const nextSig = `${range}|${tracks.map(t => `${t.rank}:${t.title}:${t.artist}:${t.duration}:${t.cover}`).join('|')}`;
-    if (nextSig === lastTopSig) return;
-    lastTopSig = nextSig;
+  const cover = nowPlayingBar.querySelector('.now-playing-cover');
+  cover.onload = () => { cover.hidden = false; };
+  cover.onerror = () => { cover.hidden = true; };
 
-    topSongsList.style.opacity = '0';
-    topSongsList.style.transform = 'translateY(6px)';
-    topSongsList.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+  function renderNowPlaying(track, isLive) {
+    const url = trackUrl(track);
+    const signature = JSON.stringify([isLive, track.title, track.artist, track.cover, url]);
+    if (signature === lastNowSig) return;
+    lastNowSig = signature;
 
-    setTimeout(() => {
-      topSongsList.innerHTML = tracks.map(item => `
-        <div class="rank-row">
-          <span class="rank-num">${escapeHtml(item.rank)}</span>
-          <div class="rank-track-info">
-            <img src="${escapeHtml(item.cover || 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=120')}" alt="${escapeHtml(item.title)}" class="rank-cover">
-            <div class="rank-meta">
-              <h5 class="rank-title">${escapeHtml(item.title)}</h5>
-              <span class="rank-artist">${escapeHtml(item.artist)}</span>
-            </div>
-          </div>
-          <span class="rank-duration">${escapeHtml(item.duration)}</span>
-          <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="rank-heart-btn" aria-label="Open track on Spotify" style="text-decoration:none; color:inherit;">↗</a>
-        </div>
-      `).join('');
+    // Never leave the previous track's artwork visible while a new cover loads.
+    if (cover.getAttribute('src') !== (track.cover || null)) {
+      cover.hidden = true;
+      if (track.cover) cover.src = track.cover;
+      else cover.removeAttribute('src');
+    }
+    nowPlayingBar.querySelector('.record-info').href = url;
+    nowPlayingBar.querySelector('.now-playing-title').textContent = track.title;
+    nowPlayingBar.querySelector('.now-playing-artist').textContent = track.artist;
+    nowPlayingBar.querySelector('.currently-script').textContent = isLive ? 'Now playing' : 'Last played';
+    nowPlayingBar.classList.toggle('is-live', isLive);
+  }
 
-      topSongsList.style.opacity = '1';
-      topSongsList.style.transform = 'translateY(0)';
-    }, 150);
+  function renderTracks(list, tracks) {
+    list.replaceChildren(...tracks.map((item, i) => {
+      const link = document.createElement('a');
+      link.className = 'track-row';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.href = trackUrl(item);
+      link.innerHTML = '<span class="track-no"></span><span class="track-meta"><strong></strong><span></span></span>' +
+        '<small></small><span aria-hidden="true">↗</span>';
+      const number = link.firstElementChild;
+      number.textContent = String(i + 1).padStart(2, '0');
+      if (item.cover) {
+        const cover = new Image();
+        cover.alt = '';
+        cover.onload = () => number.replaceChildren(cover);
+        cover.src = item.cover;
+      }
+      link.querySelector('strong').textContent = item.title;
+      link.querySelector('.track-meta span').textContent = item.artist;
+      link.querySelector('small').textContent = item.timeAgo || item.duration || '';
+      return link;
+    }));
+  }
+
+  // The original track selection doubles as a collection when live data is unavailable.
+  renderTracks(recentlyPlayedList, [
+    { title: 'Paranoid Android', artist: 'Radiohead' },
+    { title: 'Resonance', artist: 'HOME' },
+    { title: 'Midnight City', artist: 'M83' }
+  ]);
+  renderTracks(topSongsList, [
+    { title: 'Weird Fishes / Arpeggi', artist: 'Radiohead', duration: '5:18' },
+    { title: 'After Dark', artist: 'Mr. Kitty', duration: '4:17' },
+    { title: 'Ylang Ylang', artist: 'FKJ', duration: '3:42' }
+  ]);
+
+  function renderTopTracks(tracks, range) {
+    const sig = range + JSON.stringify(tracks);
+    if (sig === lastTopSig || range !== currentRange) return;
+    lastTopSig = sig;
+    period.hidden = false;
+    document.getElementById('side-b').hidden = true;
+    document.getElementById('top-heading').textContent = 'Top tracks';
+    renderTracks(topSongsList, tracks);
   }
 
   function shouldAutoPoll() {
@@ -121,103 +146,36 @@ function initSpotify() {
           lastTopFetchAt = lastFetchAt;
         }
 
-        // 1. Update Currently Playing & Sync 3D Listening Lounge Board
-        let displayInfo = null;
-        if (data.currentlyPlaying && data.currentlyPlaying.isPlaying && data.currentlyPlaying.title) {
-          displayInfo = {
-            isLive: true,
-            title: data.currentlyPlaying.title,
-            artist: data.currentlyPlaying.artist,
-            album: data.currentlyPlaying.album || '',
-            cover: data.currentlyPlaying.cover || null,
-            progressMs: data.currentlyPlaying.progressMs || 0,
-            durationMs: data.currentlyPlaying.durationMs || 0,
-            timeAgo: 'Live'
+        // Keep the chapter and the 3D listening room on the same song.
+        const current = data.currentlyPlaying;
+        const isLive = Boolean(current?.isPlaying && current.title);
+        const track = isLive ? current : data.recentlyPlayed?.[0] || current;
+        if (track?.title) {
+          const displayInfo = {
+            isLive,
+            title: track.title,
+            artist: track.artist,
+            album: track.album || '',
+            cover: track.cover || null,
+            progressMs: isLive ? track.progressMs || 0 : 0,
+            durationMs: isLive ? track.durationMs || 0 : 0,
+            timeAgo: isLive ? 'Live' : track.timeAgo || (track === current ? 'Paused' : 'Recent')
           };
-        } else if (data.recentlyPlayed && data.recentlyPlayed.length > 0) {
-          const lastTrack = data.recentlyPlayed[0];
-          displayInfo = {
-            isLive: false,
-            title: lastTrack.title,
-            artist: lastTrack.artist,
-            album: lastTrack.album || '',
-            cover: lastTrack.cover || null,
-            progressMs: 0,
-            durationMs: 0,
-            timeAgo: lastTrack.timeAgo || 'Recent'
-          };
-        } else if (data.currentlyPlaying && data.currentlyPlaying.title) {
-          displayInfo = {
-            isLive: false,
-            title: data.currentlyPlaying.title,
-            artist: data.currentlyPlaying.artist,
-            album: data.currentlyPlaying.album || '',
-            cover: data.currentlyPlaying.cover || null,
-            progressMs: 0,
-            durationMs: 0,
-            timeAgo: 'Paused'
-          };
-        }
-
-        if (displayInfo) {
           window.__latestSpotifyDisplay = displayInfo;
-          if (window.spatialWorld && typeof window.spatialWorld.updateSpotifyDisplay === 'function') {
-            window.spatialWorld.updateSpotifyDisplay(displayInfo);
-          }
+          window.spatialWorld?.updateSpotifyDisplay?.(displayInfo);
           scheduleBoundaryRefresh(displayInfo);
+          renderNowPlaying(track, isLive);
         }
 
-        if (nowPlayingBar && displayInfo) {
-          const nextNowSig = `${displayInfo.isLive}|${displayInfo.title}|${displayInfo.artist}|${displayInfo.cover || ''}`;
-          if (nextNowSig !== lastNowSig) {
-            lastNowSig = nextNowSig;
-            const titleEl = nowPlayingBar.querySelector('.now-playing-title');
-            const artistEl = nowPlayingBar.querySelector('.now-playing-artist');
-            const scriptEl = nowPlayingBar.querySelector('.currently-script');
-            const coverEl = nowPlayingBar.querySelector('.now-playing-cover');
-            const equalizer = nowPlayingBar.querySelector('.equalizer-waveform');
-            const pauseBtn = nowPlayingBar.querySelector('.pause-btn');
-
-            if (titleEl) titleEl.textContent = displayInfo.title;
-            if (artistEl) artistEl.textContent = displayInfo.artist;
-            if (scriptEl) scriptEl.textContent = displayInfo.isLive ? 'Currently listening →' : 'Last played →';
-            if (coverEl && displayInfo.cover && coverEl.getAttribute('src') !== displayInfo.cover) {
-              coverEl.src = displayInfo.cover;
-              coverEl.alt = displayInfo.title;
-            }
-            if (equalizer) equalizer.style.opacity = displayInfo.isLive ? '1' : '0.35';
-            if (pauseBtn) {
-              pauseBtn.innerHTML = displayInfo.isLive
-                ? '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
-                : '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-            }
+        if (data.recentlyPlayed?.length) {
+          const signature = JSON.stringify(data.recentlyPlayed);
+          if (signature !== lastRecentSig) {
+            lastRecentSig = signature;
+            document.getElementById('recent-heading').textContent = 'Recently played';
+            renderTracks(recentlyPlayedList, data.recentlyPlayed);
           }
         }
 
-        // 2. Update Recently Played (only rebuild DOM if changed)
-        if (data.recentlyPlayed && data.recentlyPlayed.length > 0 && recentlyPlayedList) {
-          const nextRecentSig = data.recentlyPlayed.map(item => `${item.id || item.title}:${item.timeAgo}`).join('|');
-          if (nextRecentSig !== lastRecentSig) {
-            lastRecentSig = nextRecentSig;
-            recentlyPlayedList.innerHTML = data.recentlyPlayed.map(item => `
-              <div class="track-row">
-                <div class="track-left">
-                  <div class="track-cover-wrapper">
-                    <img src="${escapeHtml(item.cover || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=120')}" alt="${escapeHtml(item.title)}" class="track-cover">
-                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="track-play-btn" aria-label="Play ${escapeHtml(item.title)}" style="text-decoration:none;">▶</a>
-                  </div>
-                  <div class="track-meta">
-                    <h5 class="track-title">${escapeHtml(item.title)}</h5>
-                    <span class="track-artist">${escapeHtml(item.artist)}</span>
-                  </div>
-                </div>
-                <span class="track-time-ago">${escapeHtml(item.timeAgo)}</span>
-              </div>
-            `).join('');
-          }
-        }
-
-        // 3. Update Top Tracks (diff-guarded inside renderTopTracks)
         if (data.topTracks && data.topTracks.length > 0) {
           renderTopTracks(data.topTracks, range);
         }
@@ -324,50 +282,14 @@ function initSpotify() {
     });
   }
 
-  // Journey to Contact
-  if (journeyToContactBtn) {
-    journeyToContactBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeSpotify(false);
-      setTimeout(() => {
-        if (typeof window.openContact === 'function') {
-          window.openContact();
-        }
-      }, 200);
-    });
-  }
-
-  // Range dropdown
-  if (rangeBtn && rangeDropdown) {
-    rangeBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      rangeDropdown.classList.toggle('active');
-    });
-
-    rangeOptions.forEach(opt => {
-      opt.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        rangeOptions.forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-
-        const selectedRange = opt.getAttribute('data-range');
-        const labelText = opt.textContent.split('(')[0].trim();
-        if (rangeLabel) rangeLabel.textContent = labelText;
-        rangeDropdown.classList.remove('active');
-
-        currentRange = selectedRange;
-        loadSpotifyLive(currentRange, { forceRange: true, forceTop: true });
-      });
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!rangeDropdown.contains(e.target)) {
-        rangeDropdown.classList.remove('active');
-      }
-    });
-  }
+  period.addEventListener('change', async () => {
+    const previousRange = currentRange;
+    currentRange = period.value;
+    period.disabled = true;
+    await loadSpotifyLive(currentRange, { forceRange: true, forceTop: true });
+    if (!lastTopSig.startsWith(currentRange)) period.value = currentRange = previousRange;
+    period.disabled = false;
+  });
 
   // ESC key
   document.addEventListener('keydown', (e) => {

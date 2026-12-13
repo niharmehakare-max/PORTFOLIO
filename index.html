@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/world3d.css">
   <link rel="stylesheet" href="css/micro-interactions.css">
+  <link rel="stylesheet" href="css/chapters.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
 
@@ -64,17 +65,17 @@
       <li><a href="#" id="nav-about-btn"><span class="nav-label">About</span></a></li>
       <li><a href="#" id="nav-projects-btn"><span class="nav-label">Projects</span></a></li>
       <li><a href="#" id="nav-experience-btn"><span class="nav-label">Experience</span></a></li>
-      <li><a href="#" id="nav-gaming-btn" title="Gaming Dojo - Currently Playing"><span
+      <li><a href="#" id="nav-gaming-btn" title="Gaming - Currently Playing"><span
             class="nav-label">Gaming</span></a></li>
-      <li><a href="#" id="nav-spotify-btn" title="Spotify - What I Listen To"><span class="nav-label">Spotify</span></a>
+      <li><a href="#" id="nav-spotify-btn" title="Spotify - What I Listen To"><span class="nav-label">Music</span></a>
       </li>
     </ul>
 
     <!-- Quiet Right Utility Links -->
     <div class="nav-right-utils">
       <div class="nav-gamified-actions">
-        <button class="nav-action-pill nav-map-btn" id="nav-map-btn" aria-label="Open Manuscript Blueprint Map"
-          title="Open Manuscript Blueprint Map">
+        <button class="nav-action-pill nav-map-btn" id="nav-map-btn" aria-label="Open portfolio contents"
+          title="Open portfolio contents">
           <span class="pill-seal" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -83,7 +84,7 @@
               <line x1="16" y1="6" x2="16" y2="22" />
             </svg>
           </span>
-          <span class="pill-text">Blueprint</span>
+          <span class="pill-text">Contents</span>
         </button>
       </div>
 
@@ -147,7 +148,7 @@
               <polyline points="7 7 17 7 17 17" />
             </svg></a></li>
         <li><a href="#" id="mob-nav-gaming-btn" class="mobile-nav-item"><span class="mob-item-left"><span
-                class="mob-item-num">04</span><span class="mob-item-label">Gaming Dojo</span></span><svg
+                class="mob-item-num">04</span><span class="mob-item-label">Gaming</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="6" width="20" height="12" rx="3" />
@@ -157,7 +158,7 @@
               <circle cx="17" cy="13" r="1" />
             </svg></a></li>
         <li><a href="#" id="mob-nav-spotify-btn" class="mobile-nav-item"><span class="mob-item-left"><span
-                class="mob-item-num">05</span><span class="mob-item-label">Spotify Lounge</span></span><svg
+                class="mob-item-num">05</span><span class="mob-item-label">Music</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
@@ -165,7 +166,7 @@
                 d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
             </svg></a></li>
         <li><a href="#" id="mob-nav-map-btn" class="mobile-nav-item"><span class="mob-item-left"><span
-                class="mob-item-num">06</span><span class="mob-item-label">Blueprint Map</span></span><svg
+                class="mob-item-num">06</span><span class="mob-item-label">Contents</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
@@ -233,7 +234,7 @@
   </div>
 
   <!-- True 3D WebGL Spatial World (Three.js Spatial Engine) -->
-  <div id="webgl-container" class="webgl-container" aria-label="True 3D Japanese Spatial Atelier">
+  <div id="webgl-container" class="webgl-container" aria-label="3D portfolio">
     <canvas id="webgl-canvas"></canvas>
 
     <!-- 3D Interactive Hover Tooltip & Crosshair -->
@@ -410,7 +411,7 @@
               <circle cx="15" cy="11" r="1" />
               <circle cx="17" cy="13" r="1" />
             </svg>
-            Dojo
+            Gaming
           </button>
           <button class="webgl-rail-btn" data-rail-zone="spotify"
             onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('spotify');">
@@ -682,6 +683,8 @@
         </p>
       </div>
 
+      <button class="browse-chapters" type="button" id="browse-chapters" aria-haspopup="dialog">Browse chapters <span aria-hidden="true">↗</span></button>
+
       <!-- Hero 3D Spatial World CTA -->
       <div class="hero-3d-enter-wrapper">
         <button class="hero-3d-enter-btn" id="hero-3d-enter-btn" aria-label="Enter 3D Atelier">
@@ -760,31 +763,6 @@
       <img src="assets/ink-splatter.webp" alt="" loading="lazy" decoding="async">
     </div>
 
-    <!-- Mobile Architectural Torii Sanctuary Watermark (Visible on mobile/tablet) -->
-    <div class="mobile-bg-torii" aria-hidden="true">
-      <svg viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Top Curved Beam (Kasagi & Shimaki) -->
-        <path d="M 20 52 C 80 42, 240 42, 300 52 L 296 66 C 240 56, 80 56, 24 66 Z" fill="rgba(200, 16, 46, 0.07)"
-          stroke="rgba(200, 16, 46, 0.28)" stroke-width="1.4" />
-        <path d="M 32 66 L 288 66 L 284 76 L 36 76 Z" fill="rgba(200, 16, 46, 0.05)" stroke="rgba(200, 16, 46, 0.22)"
-          stroke-width="1" />
-        <!-- Secondary Straight Beam (Nuki) -->
-        <rect x="40" y="104" width="240" height="12" rx="2" fill="rgba(200, 16, 46, 0.04)"
-          stroke="rgba(200, 16, 46, 0.22)" stroke-width="1" />
-        <!-- Center Gakuzuka Tablet -->
-        <rect x="150" y="66" width="20" height="38" rx="2" fill="rgba(212, 175, 55, 0.12)"
-          stroke="rgba(212, 175, 55, 0.4)" stroke-width="1" />
-        <!-- Two Grand Pillars (Hashira) -->
-        <path d="M 78 76 L 70 238 L 88 238 L 94 76 Z" fill="rgba(200, 16, 46, 0.05)" stroke="rgba(200, 16, 46, 0.25)"
-          stroke-width="1.2" />
-        <path d="M 242 76 L 250 238 L 232 238 L 226 76 Z" fill="rgba(200, 16, 46, 0.05)"
-          stroke="rgba(200, 16, 46, 0.25)" stroke-width="1.2" />
-        <!-- Pillar Bases (Daiishi) -->
-        <rect x="64" y="234" width="28" height="6" rx="2" fill="rgba(60, 50, 40, 0.15)" />
-        <rect x="228" y="234" width="28" height="6" rx="2" fill="rgba(60, 50, 40, 0.15)" />
-      </svg>
-    </div>
-
     <!-- Dynamic Ink System (populated by JS) -->
     <div class="ink-system" id="ink-system"></div>
 
@@ -847,8 +825,8 @@
           </svg>
           <span class="dock-tooltip">Spotify Lounge</span>
         </button>
-        <button class="dock-btn dock-gaming" id="hero-gaming-dock-btn" title="Gaming Dojo - Currently Playing"
-          aria-label="Gaming Dojo">
+        <button class="dock-btn dock-gaming" id="hero-gaming-dock-btn" title="Gaming - Currently Playing"
+          aria-label="Gaming">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <rect x="2" y="6" width="20" height="12" rx="3"></rect>
@@ -857,7 +835,7 @@
             <circle cx="15" cy="11" r="1"></circle>
             <circle cx="17" cy="13" r="1"></circle>
           </svg>
-          <span class="dock-tooltip">Gaming Dojo</span>
+          <span class="dock-tooltip">Gaming</span>
         </button>
       </div>
     </aside>
@@ -873,7 +851,7 @@
           <path
             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
         </svg></span>
-      <span class="btn-text">RETURN TO 3D SANCTUARY</span>
+      <span class="btn-text">Explore 3D</span>
       <span class="btn-zone-tag">ATELIER</span>
     </button>
 
@@ -890,101 +868,46 @@
     <div class="parchment-scroll-container" id="about-scroll">
       <div class="parchment-content-wrapper paper-journal-layout">
 
-        <!-- Header -->
-        <div class="paper-header">
-          <div class="kanji-watermark-bg" aria-hidden="true">02</div>
-          <h2 class="paper-main-title text-scramble" data-scramble="About Me">About Me</h2>
-          <div class="paper-subtitle-wrapper">
-            <span class="paper-subtitle-script">Get to know who I am</span>
-            <svg class="paper-subtitle-underline" viewBox="0 0 160 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M 3 8 Q 40 2 80 7 T 157 5" stroke="#3a342c" stroke-width="1.8" stroke-linecap="round"
-                fill="none" />
-            </svg>
+        <header class="chapter-intro">
+          <div class="chapter-type">
+            <p class="chapter-kicker"><span>01</span>Personal notes</p>
+            <h2>About <em>me.</em></h2>
+            <p class="chapter-deck">I’m Nihar Mehakare, a computer engineering student in Pune. I build software that makes sense of code, drawings and documents.</p>
           </div>
-          <p class="paper-hero-statement">Computer Engineering student specializing in applied AI/ML: dual Random Forest
-            malware detection, RAG semantic search engines, AST code intelligence &amp; full-stack engineering.</p>
-          <div class="paper-badge-tags">
-            <span class="paper-badge-tag">VIT Pune · 9.13 CGPA</span>
-            <span class="paper-badge-tag">IEEE CIS AI Team Lead</span>
-            <span class="paper-badge-tag">Tally Code Brewers Finalist (1/30)</span>
-            <span class="paper-badge-tag">29+ Repositories</span>
-          </div>
-          <!-- Vintage Pen Sketch Illustration top right -->
-          <div class="paper-header-pen-sketch">
-            <svg viewBox="0 0 100 100" fill="none" stroke="#4a433a" stroke-width="1.4" stroke-linecap="round"
-              stroke-linejoin="round">
-              <path d="M 75 10 L 90 25 L 40 75 L 20 80 L 25 60 Z" />
-              <path d="M 65 20 L 80 35" />
-              <path d="M 20 80 L 10 90 M 20 80 Q 30 85 45 88 T 85 92" stroke-dasharray="2,2" />
-            </svg>
-          </div>
-        </div>
+          <img class="chapter-illustration" width="1152" height="768" alt="Illustrated Nihar adjusting his tie while leaning on a vintage computer" src="assets/chapters/nihar.webp" decoding="async" fetchpriority="low">
+        </header>
 
-        <!-- Main Journal Body Grid with Left Spine Timeline -->
         <div class="journal-body-grid">
-
-          <!-- Left Timeline Spine -->
-          <div class="journal-timeline-spine">
-            <svg class="spine-svg" id="about-spine-svg" viewBox="0 0 80 2200" preserveAspectRatio="none">
-              <path d="M 40 0 Q 75 200 40 400 T 40 800 T 40 1200 T 40 1600 T 40 2000 L 40 2200" stroke="#3a342c"
-                stroke-width="1.5" fill="none" />
-            </svg>
-          </div>
-
           <!-- Journal Sections Column -->
           <div class="journal-sections-column">
 
             <!-- SECTION 01: Profile Summary & Specs -->
             <div class="journal-section" id="journal-sec-1">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">01</span>
                 <span class="step-script">Who I am</span>
-                <div class="mountain-sketch">
-                  <svg viewBox="0 0 80 40" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
-                    <path d="M 5 35 L 30 10 L 45 25 L 60 5 L 75 35 Z" />
-                    <path d="M 30 10 L 35 18 M 60 5 L 64 12 M 20 22 L 25 35" />
-                  </svg>
-                </div>
               </div>
 
               <div class="profile-grid">
                 <div class="profile-left">
                   <h3 class="profile-name">Nihar Mehakare</h3>
-                  <p class="profile-bio has-hanko-dropcap">
-                    <span class="hanko-dropcap" aria-hidden="true">N</span>ihar is a Computer Engineering student at
-                    Vishwakarma Institute of Technology (VIT Pune) specializing in applied AI/ML, building production
-                    machine learning systems — a malware-detection pipeline using dual Random Forest classifiers
-                    (174 static PE + 33 behavioral features), a RAG-based semantic search engine, and OpenCV + Tesseract
-                    OCR pipelines for automated CAD document analysis using Python, TensorFlow, Scikit-Learn, Java/Spring
-                    Boot, React/Next.js, and SQL.
-                  </p>
+                  <p class="profile-bio">At Vishwakarma Institute of Technology, I study computer science with a focus on AI and machine learning. My work ranges from searching large collections of texts to checking engineering drawings with computer vision.</p>
+                  <p class="profile-bio">I lead the IEEE CIS AI team and was one of 30 finalists at Tally Code Brewers. My tools include Python, TensorFlow, Scikit-learn, Java, Spring Boot, React, Next.js and SQL.</p>
 
-                  <!-- Artisan Manifesto Callout -->
+                <!-- Artisan Manifesto Callout -->
                   <div class="artisan-manifesto-card">
-                    <div class="manifesto-seal-mark">01</div>
                     <blockquote class="manifesto-quote">
                       “Code without mathematical rigor is ephemeral noise. Interfaces devoid of kinetic rhythm are
                       lifeless. Like an artisan shaping raw matter into enduring form, I engineer software for <span
-                        class="peek-trigger" data-peek="math">algorithmic determinism<span class="peek-popover">Discrete
-                          invariants &amp; sub-millisecond asymptotic bounds</span></span>, <span class="peek-trigger"
+                        class="peek-trigger" tabindex="0" data-peek="math">algorithmic determinism<span class="peek-popover">Discrete
+                          invariants &amp; sub-millisecond asymptotic bounds</span></span>, <span class="peek-trigger" tabindex="0"
                         data-peek="backend">fault-tolerant scalability<span class="peek-popover">Decoupled microservices
-                          &amp; resilient message queues</span></span>, and <span class="peek-trigger"
+                          &amp; resilient message queues</span></span>, and <span class="peek-trigger" tabindex="0"
                         data-peek="ai">autonomous intelligence<span class="peek-popover">Vector retrieval &amp;
                           contextual reasoning engines</span></span>.”
                     </blockquote>
                   </div>
 
-                  <div class="profile-scroll-note">
-                    <span class="scroll-script">Scroll through the ledger</span>
-                    <span class="scroll-arrow">↓</span>
-                  </div>
                 </div>
 
                 <div class="profile-right-specs">
@@ -1053,17 +976,11 @@
                       <span class="spec-val">Open to Engineering &amp; AI Roles</span>
                     </div>
                   </div>
-                  <div class="specs-authenticity-stamp">
-                    <span class="hanko-mini">ID</span>
-                    <span class="specs-auth-text">Official Engineering Dossier // 2026</span>
-                  </div>
                 </div>
               </div>
 
-              <!-- Miranda-inspired Milestones & Numeric Ledger Grid -->
               <div class="milestones-ledger-grid">
                 <div class="milestone-card">
-                  <div class="milestone-dash-frame"></div>
                   <div class="milestone-num-wrap">
                     <span class="milestone-num">9.13</span>
                     <span class="milestone-tag">CGPA</span>
@@ -1072,7 +989,6 @@
                   <p class="milestone-caption">VIT Pune // Top Percentile B.Tech CSE (AI &amp; ML)</p>
                 </div>
                 <div class="milestone-card">
-                  <div class="milestone-dash-frame"></div>
                   <div class="milestone-num-wrap">
                     <span class="milestone-num">04</span>
                     <span class="milestone-tag">LEADS</span>
@@ -1081,7 +997,6 @@
                   <p class="milestone-caption">IEEE CIS malware ML, Atlas CorpCo CAD/Alloy &amp; Passion Info Tech</p>
                 </div>
                 <div class="milestone-card">
-                  <div class="milestone-dash-frame"></div>
                   <div class="milestone-num-wrap">
                     <span class="milestone-num">29+</span>
                     <span class="milestone-tag">REPOS</span>
@@ -1090,7 +1005,6 @@
                   <p class="milestone-caption">AST graphs, SDN OpenFlow, Spring Boot, YOLO11n edge vision &amp; Solana</p>
                 </div>
                 <div class="milestone-card">
-                  <div class="milestone-dash-frame"></div>
                   <div class="milestone-num-wrap">
                     <span class="milestone-num">1/30</span>
                     <span class="milestone-tag">OF 30K</span>
@@ -1104,34 +1018,17 @@
             <!-- SECTION: Engineering Methodology (How I Build) -->
             <div class="journal-section" id="journal-sec-methodology">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">02</span>
                 <span class="step-script">Engineering Craft</span>
-                <div class="mountain-sketch">
-                  <svg viewBox="0 0 80 40" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
-                    <line x1="10" y1="20" x2="70" y2="20" stroke-dasharray="3,3" />
-                    <rect x="25" y="10" width="30" height="20" rx="3" />
-                  </svg>
-                </div>
               </div>
 
-              <h3 class="journal-sec-title">How I Engineer Intelligent Systems</h3>
-              <p class="methodology-intro-desc">Rooted in disciplined craftsmanship and mathematical first principles,
-                every software artifact undergoes four deterministic phases from initial formulation to production
-                deployment.</p>
+              <h3 class="journal-sec-title">How I build software</h3>
 
               <div class="methodology-grid">
                 <!-- Step 1 -->
                 <div class="method-card">
-                  <h4 class="method-title">First Principles &amp; Invariants</h4>
-                  <p class="method-desc">Deconstructing problem spaces down to atomic invariants. Formulating state
-                    machines, data schemas, and mathematical constraints before committing functional code.</p>
+                  <h4 class="method-title">Define the problem</h4>
+                  <p class="method-desc">I sketch the data model and state changes, then write down the rules the software has to preserve.</p>
                   <div class="method-sketch-preview">
                     <svg viewBox="0 0 160 50" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
                       <circle cx="28" cy="25" r="16" stroke-dasharray="3,2" />
@@ -1147,9 +1044,8 @@
 
                 <!-- Step 2 -->
                 <div class="method-card">
-                  <h4 class="method-title">Empirical Algorithmic Spikes</h4>
-                  <p class="method-desc">Deploying lean, hypothesis-driven prototypes to benchmark token consumption,
-                    memory foot-printing, OCR accuracy, and edge-case behavior against chaotic real-world inputs.</p>
+                  <h4 class="method-title">Test a prototype</h4>
+                  <p class="method-desc">I use small prototypes to measure response time, memory use and the number of tokens a task needs.</p>
                   <div class="method-sketch-preview">
                     <svg viewBox="0 0 160 50" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
                       <path d="M 10 40 L 40 18 L 70 32 L 105 12 L 140 22 L 155 8" />
@@ -1162,9 +1058,8 @@
 
                 <!-- Step 3 -->
                 <div class="method-card">
-                  <h4 class="method-title">Decoupled Systems Architecture</h4>
-                  <p class="method-desc">Engineering resilient, type-safe services in Spring Boot, Python, and React.
-                    Enforcing idempotent APIs, layered caching, and comprehensive error containment boundaries.</p>
+                  <h4 class="method-title">Connect the pieces</h4>
+                  <p class="method-desc">I connect services through typed APIs and plan for retries, cached data and failures.</p>
                   <div class="method-sketch-preview">
                     <svg viewBox="0 0 160 50" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
                       <rect x="15" y="10" width="35" height="30" rx="3" />
@@ -1181,9 +1076,8 @@
 
                 <!-- Step 4 -->
                 <div class="method-card">
-                  <h4 class="method-title">Telemetry, Profiling &amp; Kinetic Polish</h4>
-                  <p class="method-desc">Auditing query execution plans, tuning GC overhead, and sculpting tactile
-                    micro-interactions. A system is only finished when it runs silently and feels intuitive.</p>
+                  <h4 class="method-title">Measure and refine</h4>
+                  <p class="method-desc">I check slow queries, profile memory use and tune how the interface responds to each interaction.</p>
                   <div class="method-sketch-preview">
                     <svg viewBox="0 0 160 50" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
                       <circle cx="80" cy="25" r="20" />
@@ -1199,13 +1093,6 @@
             <!-- SECTION 02: Academic Foundation -->
             <div class="journal-section" id="journal-sec-2">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">03</span>
                 <span class="step-script">Where I learn</span>
               </div>
@@ -1260,14 +1147,14 @@
                 <div class="paper-lead-card">
                   <div class="lead-left-content">
                     <h4 class="lead-title">Decentralized Finance (DeFi) Infrastructure</h4>
-                    <div class="lead-sub">Duke University · Coursera (In Progress)</div>
-                    <p class="lead-desc">Studying decentralized settlement mechanics, on-chain protocols, and smart-contract market architecture alongside Solana/Rust builds.</p>
+                    <div class="lead-sub">Duke University · Coursera · Completed</div>
+                    <p class="lead-desc">Studied decentralized settlement, on-chain protocols and the design of smart contract markets alongside my Solana and Rust projects.</p>
                   </div>
                 </div>
                 <div class="paper-lead-card">
                   <div class="lead-left-content">
                     <h4 class="lead-title">IBM Full Stack Software Development</h4>
-                    <div class="lead-sub">IBM · Coursera (In Progress)</div>
+                    <div class="lead-sub">IBM · Coursera · Completed</div>
                     <p class="lead-desc">Completed five cloud-native full-stack &amp; AI lab repositories on GitHub (@NHR-09) spanning React, Django, Node/Express, Flask VADER NLP, Docker &amp; Kubernetes.</p>
                   </div>
                 </div>
@@ -1275,7 +1162,7 @@
                   <div class="lead-left-content">
                     <h4 class="lead-title">ResearchGate Academic Profile</h4>
                     <div class="lead-sub">Vishwakarma Institute of Technology (VIT Pune)</div>
-                    <p class="lead-desc">Documented computer engineering research work at VIT Pune — <a href="https://www.researchgate.net/profile/Nihar-Mehakare" target="_blank" rel="noopener noreferrer" style="color:#8c2a22; text-decoration:underline;">researchgate.net/profile/Nihar-Mehakare ↗</a></p>
+                    <p class="lead-desc">Documented computer engineering research work at VIT Pune — <a href="https://www.researchgate.net/profile/Nihar-Mehakare" target="_blank" rel="noopener noreferrer" style="color:#8c2a22; text-decoration:underline;">ResearchGate ↗</a></p>
                   </div>
                 </div>
               </div>
@@ -1284,21 +1171,12 @@
             <!-- SECTION 03: Technical Matrix -->
             <div class="journal-section" id="journal-sec-3">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">04</span>
                 <span class="step-script">What I know</span>
               </div>
 
               <div class="skills-section-header">
-                <h3 class="journal-sec-title">Skills & Competencies</h3>
-                <p class="skills-sec-desc">A curated set of technologies and domains I work with to build, solve and
-                  create.</p>
+                <h3 class="journal-sec-title">Tools and languages</h3>
               </div>
 
               <!-- Interactive Two-Column Matrix -->
@@ -1306,127 +1184,54 @@
                 <!-- Left Column: Category Tabs Menu -->
                 <div class="skills-nav-tabs" id="skills-nav-tabs">
                   <button class="skill-tab-btn active" data-cat="01" type="button">
-                    <span class="tab-icon">&lt;/&gt;</span>
                     <span class="tab-num">01</span>
                     <span class="tab-name">Languages</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
 
                   <button class="skill-tab-btn" data-cat="02" type="button">
-                    <span class="tab-icon">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                          d="M12 2a4.5 4.5 0 0 0-4.5 4.5c0 1.2.5 2.3 1.3 3.1A6.5 6.5 0 0 0 4 16v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1a6.5 6.5 0 0 0-4.8-6.4 4.5 4.5 0 0 0 1.3-3.1A4.5 4.5 0 0 0 12 2z" />
-                      </svg>
-                    </span>
                     <span class="tab-num">02</span>
                     <span class="tab-name">AI & Machine Learning</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
 
                   <button class="skill-tab-btn" data-cat="03" type="button">
-                    <span class="tab-icon">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="2" width="20" height="8" rx="2" />
-                        <rect x="2" y="14" width="20" height="8" rx="2" />
-                        <line x1="6" y1="6" x2="6.01" y2="6" />
-                        <line x1="6" y1="18" x2="6.01" y2="18" />
-                      </svg>
-                    </span>
                     <span class="tab-num">03</span>
                     <span class="tab-name">Backend Engineering</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
 
                   <button class="skill-tab-btn" data-cat="04" type="button">
-                    <span class="tab-icon">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="3" width="20" height="14" rx="2" />
-                        <line x1="8" y1="21" x2="16" y2="21" />
-                        <line x1="12" y1="17" x2="12" y2="21" />
-                      </svg>
-                    </span>
                     <span class="tab-num">04</span>
                     <span class="tab-name">Frontend Development</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
 
                   <button class="skill-tab-btn" data-cat="05" type="button">
-                    <span class="tab-icon">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <ellipse cx="12" cy="5" rx="9" ry="3" />
-                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                      </svg>
-                    </span>
                     <span class="tab-num">05</span>
                     <span class="tab-name">Databases & Cloud</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
 
                   <button class="skill-tab-btn" data-cat="06" type="button">
-                    <span class="tab-icon">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                          d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                      </svg>
-                    </span>
                     <span class="tab-num">06</span>
                     <span class="tab-name">Tools & DevOps</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
 
                   <button class="skill-tab-btn" data-cat="07" type="button">
-                    <span class="tab-icon">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                      </svg>
-                    </span>
                     <span class="tab-num">07</span>
                     <span class="tab-name">Core Computer Science</span>
-                    <span class="tab-active-dot"></span>
-                    <span class="tab-arrow-pointer"></span>
                   </button>
                 </div>
 
                 <!-- Right Column: Interactive Detail Parchment Card -->
                 <div class="skills-display-sheet" id="skills-display-sheet">
                   <!-- Top Bar -->
-                  <div class="sheet-header">
+                  <div class="sheet-header" aria-live="polite">
                     <div class="sheet-title-group">
                       <span class="sheet-num" id="sheet-num">01</span>
                       <h4 class="sheet-title" id="sheet-title">Languages</h4>
                       <div class="sheet-subtitle-wrapper">
                         <span class="sheet-subtitle" id="sheet-subtitle">The foundation of everything I build.</span>
-                        <svg class="handwritten-wavy-line" width="130" height="8" viewBox="0 0 130 8">
-                          <path d="M 2 4 Q 15 1 30 4 T 60 4 T 90 4 T 128 4" stroke="#7a7063" stroke-width="1.4"
-                            fill="none" stroke-linecap="round" />
-                        </svg>
                       </div>
                     </div>
 
-                    <div class="proficiency-guide-box">
-                      <span class="guide-tag">PROFICIENCY GUIDE</span>
-                      <div class="guide-legend">
-                        <span><span class="dot-full">●</span> Expert</span>
-                        <span><span class="dot-adv">●●</span> Advanced</span>
-                        <span><span class="dot-fam">●○</span> Familiar</span>
-                        <span><span class="dot-exp">○</span> Exploring</span>
-                      </div>
-                    </div>
+
                   </div>
 
                   <!-- Skills Cards Grid Container -->
@@ -1434,17 +1239,6 @@
                     <!-- Cards will be populated by js/about.js -->
                   </div>
 
-                  <!-- Hand-drawn Mountain & Pine Tree Sketch SVG in bottom right -->
-                  <div class="sheet-mountain-sketch">
-                    <svg viewBox="0 0 320 80" fill="none" stroke="#6e6659" stroke-width="1.2" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path d="M 30 75 L 85 25 L 130 65 L 180 15 L 240 70 L 290 35 L 315 75" />
-                      <path d="M 85 25 L 95 75 M 180 15 L 195 75 M 290 35 L 298 75" stroke-dasharray="2,2" />
-                      <path d="M 60 48 L 75 75 M 150 40 L 165 75 M 210 45 L 225 75" stroke-dasharray="1.5,2" />
-                      <path d="M 40 75 L 40 58 M 36 68 L 40 58 L 44 68 M 34 72 L 40 64 L 46 72" />
-                      <path d="M 50 75 L 50 54 M 45 66 L 50 54 L 55 66 M 43 71 L 50 60 L 57 71" />
-                    </svg>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1452,18 +1246,11 @@
             <!-- SECTION 04: Impact & Management -->
             <div class="journal-section" id="journal-sec-4">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">05</span>
                 <span class="step-script">Leading & Growing</span>
               </div>
 
-              <h3 class="journal-sec-title">Leadership & Positions of Responsibility</h3>
+              <h3 class="journal-sec-title">Leadership roles</h3>
 
               <div class="paper-leadership-list">
                 <div class="paper-lead-card">
@@ -1517,60 +1304,33 @@
             <!-- SECTION: Peer & Industry Endorsement Ledger -->
             <div class="journal-section" id="journal-sec-endorsements">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">06</span>
                 <span class="step-script">Endorsements</span>
-                <div class="mountain-sketch">
-                  <svg viewBox="0 0 80 40" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
-                    <circle cx="40" cy="20" r="14" stroke-dasharray="2,2" />
-                    <path d="M 33 20 L 38 25 L 48 15" stroke="#8c2a22" stroke-width="1.8" />
-                  </svg>
-                </div>
               </div>
 
-              <h3 class="journal-sec-title">Collaborator &amp; Mentor Words</h3>
+              <h3 class="journal-sec-title">From my collaborators</h3>
               <p class="endorsements-intro-desc">Feedback across industry-sponsored AI teams, IEEE CIS sprints, and national hackathon engineering.</p>
 
               <div class="endorsements-grid">
                 <div class="endorsement-card">
-                  <div class="endorsement-dash-border"></div>
                   <div class="quote-glyph-top">“</div>
                   <p class="endorsement-quote-text">Nihar brought exceptional systems discipline to our AI automation pipelines — from indexing multi-text retrieval corpora to cutting manual CAD review bottlenecks while keeping human-in-the-loop safety checks intact.</p>
                   <div class="endorsement-author-row">
-                    <div class="author-avatar-stamp">PI</div>
                     <div class="author-info">
                       <h5 class="author-name">Industry Project Sponsors</h5>
                       <span class="author-role">Passion Info Tech &amp; Atlas CorpCo // AI Team Lead</span>
                     </div>
-                    <span class="endorsement-verified-hanko" title="Verified Industrial Delivery"><svg
-                        viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg></span>
                   </div>
                 </div>
 
                 <div class="endorsement-card">
-                  <div class="endorsement-dash-border"></div>
                   <div class="quote-glyph-top">“</div>
                   <p class="endorsement-quote-text">Rarely do you encounter an engineer who bridges 174-feature malware ML models and Spring Boot backends with high-craft full-stack interfaces. Relentless execution across IEEE CIS and national hackathon sprints.</p>
                   <div class="endorsement-author-row">
-                    <div class="author-avatar-stamp">VC</div>
                     <div class="author-info">
                       <h5 class="author-name">VIT Pune Engineering Cohort</h5>
                       <span class="author-role">Tally Code Brewers Finalist &amp; IEEE CIS Collaborators</span>
                     </div>
-                    <span class="endorsement-verified-hanko" title="Verified Peer Commendation"><svg viewBox="0 0 24 24"
-                        width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg></span>
                   </div>
                 </div>
               </div>
@@ -1579,13 +1339,6 @@
             <!-- SECTION 05: Hobbies & Interests -->
             <div class="journal-section" id="journal-sec-5">
               <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <span class="step-num">07</span>
                 <span class="step-script">Beyond Code</span>
               </div>
@@ -1593,31 +1346,14 @@
               <!-- Header with top-right handwritten note -->
               <div class="offscreen-header-row">
                 <div class="offscreen-title-group">
-                  <h3 class="journal-sec-title">What I Do Off-Screen</h3>
+                  <h3 class="journal-sec-title">Away from the screen</h3>
                   <p class="offscreen-subtitle">The balance that keeps me creative.</p>
-                </div>
-                <div class="offscreen-note-badge">
-                  <span class="recharge-text">Recharge.<br><em>Reset.</em></span>
-                  <svg class="recharge-underline" width="70" height="10" viewBox="0 0 70 10">
-                    <path d="M 2 4 Q 25 1 45 5 T 68 4 M 5 8 Q 28 5 48 8 T 65 7" stroke="#3a342c" stroke-width="1.3"
-                      fill="none" stroke-linecap="round" />
-                  </svg>
                 </div>
               </div>
 
-              <!-- 4 Deckle-Edge Parchment Cards -->
               <div class="offscreen-cards-grid">
                 <!-- Card 1: Design & UI -->
                 <div class="offscreen-card">
-                  <div class="offscreen-pill-badge">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 19l7-7 3 3-7 7-3-3z" />
-                      <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
-                      <path d="M2 2l7.586 7.586" />
-                      <circle cx="11" cy="11" r="2" />
-                    </svg>
-                  </div>
                   <div class="offscreen-art-box">
                     <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
                       stroke-linecap="round" stroke-linejoin="round">
@@ -1648,13 +1384,6 @@
 
                 <!-- Card 2: Reading -->
                 <div class="offscreen-card">
-                  <div class="offscreen-pill-badge">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                    </svg>
-                  </div>
                   <div class="offscreen-art-box">
                     <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
                       stroke-linecap="round" stroke-linejoin="round">
@@ -1685,12 +1414,6 @@
 
                 <!-- Card 3: Fitness -->
                 <div class="offscreen-card">
-                  <div class="offscreen-pill-badge">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6.5 10v4M17.5 10v4" />
-                    </svg>
-                  </div>
                   <div class="offscreen-art-box">
                     <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
                       stroke-linecap="round" stroke-linejoin="round">
@@ -1718,19 +1441,6 @@
 
                 <!-- Card 4: Anime & Cinema -->
                 <div class="offscreen-card">
-                  <div class="offscreen-pill-badge">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18" />
-                      <line x1="7" y1="2" x2="7" y2="22" />
-                      <line x1="17" y1="2" x2="17" y2="22" />
-                      <line x1="2" y1="12" x2="22" y2="12" />
-                      <line x1="2" y1="7" x2="7" y2="7" />
-                      <line x1="2" y1="17" x2="7" y2="17" />
-                      <line x1="17" y1="17" x2="22" y2="17" />
-                      <line x1="17" y1="7" x2="22" y2="7" />
-                    </svg>
-                  </div>
                   <div class="offscreen-art-box">
                     <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
                       stroke-linecap="round" stroke-linejoin="round">
@@ -1760,114 +1470,13 @@
               </div>
             </div>
 
-            <!-- SECTION 08: Dedicated Sanctuary Wings (Gaming & Sound) -->
-            <div class="journal-section" id="journal-sec-wings">
-              <div class="journal-step-badge">
-                <div class="spine-pointer-arrow" title="Spine Pointer">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
-                <span class="step-num">08</span>
-                <span class="step-script">More Worlds</span>
-              </div>
+            <nav class="intermission" aria-label="Other chapters">
+              <h3>After hours</h3>
+              <button type="button" onclick="window.openGamingOverlay()">Game library ↗</button>
+              <button type="button" onclick="window.openSpotifyOverlay()">Listening room ↗</button>
+            </nav>
 
-              <div class="sec-header-block">
-                <div class="title-with-seal">
-                  <h3 class="journal-sec-title">Sanctuary Pavilions</h3>
-                  <span class="hanko-seal" title="Pavilions">02</span>
-                </div>
-                <span class="sec-subtitle-script">explore dedicated chapters for gaming telemetry &amp;
-                  soundscapes</span>
-              </div>
-
-              <!-- Pavilion Dispatch Link Cards -->
-              <div class="pavilion-dispatch-grid"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
-                <div class="paper-music-card pavilion-card"
-                  style="padding: 1.5rem; border: 1px solid rgba(60, 50, 40, 0.2); border-radius: 4px; background: #fffdfa; cursor: pointer; transition: all 0.35s ease;"
-                  onclick="if(window.openGamingOverlay) window.openGamingOverlay();" role="button" tabindex="0">
-                  <div
-                    style="display: flex; justify-content: flex-end; align-items: flex-start; margin-bottom: 0.6rem;">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8c2a22" stroke-width="1.8"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="2" y="6" width="20" height="12" rx="3" />
-                      <line x1="6" y1="12" x2="10" y2="12" />
-                      <line x1="8" y1="10" x2="8" y2="14" />
-                      <circle cx="15" cy="11" r="1" />
-                      <circle cx="17" cy="13" r="1" />
-                    </svg>
-                  </div>
-                  <h4
-                    style="font-family: var(--font-serif, serif); font-size: 1.4rem; font-weight: 600; color: #1c1a17; margin-bottom: 0.3rem;">
-                    Gaming Dojo</h4>
-                  <p style="font-size: 0.88rem; color: #5a5246; line-height: 1.5; margin-bottom: 1rem;">Valorant, Clash
-                    of Clans, Free Fire, COD Mobile, FC Mobile, Chess.com &amp; Clash Royale.</p>
-                  <div
-                    style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono, monospace); font-size: 0.75rem; font-weight: 600; color: #8c2a22; border-top: 1px dashed rgba(60, 50, 40, 0.15); padding-top: 0.8rem;">
-                    <span>Open Dojo Overlay</span>
-                    <span>→</span>
-                  </div>
-                </div>
-
-                <div class="paper-music-card pavilion-card"
-                  style="padding: 1.5rem; border: 1px solid rgba(60, 50, 40, 0.2); border-radius: 4px; background: #fffdfa; cursor: pointer; transition: all 0.35s ease;"
-                  onclick="if(window.openSpotifyOverlay) window.openSpotifyOverlay();" role="button" tabindex="0">
-                  <div
-                    style="display: flex; justify-content: flex-end; align-items: flex-start; margin-bottom: 0.6rem;">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1DB954" stroke-width="1.8"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                      <path
-                        d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                    </svg>
-                  </div>
-                  <h4
-                    style="font-family: var(--font-serif, serif); font-size: 1.4rem; font-weight: 600; color: #1c1a17; margin-bottom: 0.3rem;">
-                    Spotify Lounge</h4>
-                  <p style="font-size: 0.88rem; color: #5a5246; line-height: 1.5; margin-bottom: 1rem;">Live listening
-                    telemetry, top tracks across 4 weeks/6 months &amp; heavy-rotation artists.</p>
-                  <div
-                    style="display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono, monospace); font-size: 0.75rem; font-weight: 600; color: #1DB954; border-top: 1px dashed rgba(60, 50, 40, 0.15); padding-top: 0.8rem;">
-                    <span>Open Spotify Overlay</span>
-                    <span>→</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Marquee Call To Action Ribbon -->
-            <div class="about-marquee-footer">
-              <div class="about-marquee-track">
-                <span class="marquee-item">LET'S BUILD SOMETHING EXTRAORDINARY</span>
-                <span class="marquee-sep">/</span>
-                <span class="marquee-item">OPEN FOR FULL-STACK &amp; AI ENGINEERING ROLES</span>
-                <span class="marquee-sep">/</span>
-                <span class="marquee-item">DETERMINISTIC SYSTEMS · ARCHITECTURAL CRAFTSMANSHIP</span>
-                <span class="marquee-sep">/</span>
-                <span class="marquee-item">LET'S BUILD SOMETHING EXTRAORDINARY</span>
-                <span class="marquee-sep">/</span>
-                <span class="marquee-item">OPEN FOR FULL-STACK &amp; AI ENGINEERING ROLES</span>
-                <span class="marquee-sep">/</span>
-                <span class="marquee-item">DETERMINISTIC SYSTEMS · ARCHITECTURAL CRAFTSMANSHIP</span>
-              </div>
-            </div>
-
-            <!-- Section-to-Section Seamless Journey Bridge -->
-            <div class="journey-next-card" id="journey-to-projects" data-target="projects" role="button" tabindex="0">
-              <div class="journey-card-inner">
-                <div class="journey-card-meta">
-                  <span class="journey-arrow">Turn to Projects <span>↗</span></span>
-                </div>
-                <h3 class="journey-title text-scramble" data-scramble="Explore Selected Projects">Explore Selected
-                  Projects</h3>
-                <p class="journey-desc">ARCHITECH • SDN Defense • Edge YOLO11n • EmPay HRMS • Eventix &amp; AgriSakhsham</p>
-                <div class="journey-cursive-note">Turn the manuscript to Chapter 02 — Software Engineering &amp; AI
-                  Architectures</div>
-              </div>
-            </div>
+            <button type="button" class="turn-page" id="journey-to-projects"><small>Next</small> Selected projects <span aria-hidden="true">↗</span></button>
 
           </div>
         </div>
@@ -1884,7 +1493,7 @@
           <path
             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
         </svg></span>
-      <span class="btn-text">RETURN TO 3D SANCTUARY</span>
+      <span class="btn-text">Explore 3D</span>
       <span class="btn-zone-tag">GALLERY</span>
     </button>
 
@@ -1901,189 +1510,35 @@
     <div class="parchment-scroll-container" id="projects-scroll">
       <div class="parchment-content-wrapper paper-projects-layout">
 
-        <!-- Top Header Decorations & Compass Illustration -->
-        <div class="projects-header-decorations">
-          <!-- Drafting Compass Illustration Top Left -->
-          <div class="compass-sketch-illustration">
-            <svg viewBox="0 0 100 120" fill="none" stroke="#3a342c" stroke-width="1.4" stroke-linecap="round"
-              stroke-linejoin="round">
-              <line x1="50" y1="10" x2="20" y2="90" stroke-width="2" />
-              <line x1="50" y1="10" x2="80" y2="90" stroke-width="2" />
-              <circle cx="50" cy="10" r="6" fill="#f4eee2" stroke="#3a342c" stroke-width="1.8" />
-              <line x1="30" y1="60" x2="70" y2="60" />
-              <path d="M 15 95 A 35 35 0 0 0 85 95" stroke-dasharray="2,2" />
-              <circle cx="20" cy="90" r="2.5" fill="#3a342c" />
-              <circle cx="80" cy="90" r="2.5" fill="#3a342c" />
-            </svg>
+        <header class="chapter-intro">
+          <div class="chapter-type">
+            <p class="chapter-kicker"><span>02</span>Engineering portfolio</p>
+            <h2>Selected <em>projects.</em></h2>
+            <p class="chapter-deck">A closer look at the systems I’ve built, from code search and computer vision to ticketing and payments.</p>
           </div>
+          <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/layers.svg" decoding="async">
+        </header>
 
-          <!-- Top Right Cursive Script Note -->
-          <div class="projects-top-script-note">
-            <span class="script-quote">Engineering ideas into impact.</span>
-            <div class="script-underline-double">
-              <svg width="115" height="12" viewBox="0 0 115 12" fill="none">
-                <path d="M 2 4 Q 55 1 113 5 M 5 9 Q 60 6 108 10" stroke="#4a433a" stroke-width="1.2"
-                  stroke-linecap="round" />
-              </svg>
-            </div>
+        <nav class="project-index" aria-label="Project index">
+          <h3>Build notes</h3>
+          <div>
+            <a href="#prj-sec-1"><small>01</small>ARCHITECH<span>Code analysis</span></a>
+            <a href="#prj-sec-2"><small>02</small>Eventix<span>Ticketing</span></a>
+            <a href="#prj-sec-3"><small>03</small>AgriSakhsham<span>Agriculture</span></a>
+            <a href="#prj-sec-4"><small>04</small>SDN Defense<span>Networking</span></a>
+            <a href="#prj-sec-5"><small>05</small>Bekaert<span>Computer vision</span></a>
+            <a href="#prj-sec-6"><small>06</small>EmPay<span>Human resources</span></a>
+            <a href="#prj-sec-7"><small>07</small>7/12<span>Real estate</span></a>
           </div>
-        </div>
+        </nav>
 
-        <!-- Main Section Header -->
-        <div class="paper-header projects-paper-header">
-          <h2 class="paper-main-title text-scramble" data-scramble="Projects">Projects</h2>
-          <div class="paper-subtitle-wrapper">
-            <span class="paper-subtitle-script">built to solve real problems.</span>
-            <svg class="paper-subtitle-underline" viewBox="0 0 180 12" fill="none">
-              <path d="M 3 8 Q 45 2 90 7 T 177 5" stroke="#3a342c" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-          </div>
-          <p class="paper-description">
-            Production-grade software architectures, blockchain protocol infrastructure, and AI platforms built for
-            performance and scalability.
-          </p>
-        </div>
-
-        <!-- Hanging Clothesline Showcase (Inspired by Amey Pattar Gallery Room) -->
-        <div class="projects-clothesline-container" id="projects-clothesline">
-          <div class="clothesline-header">
-            <span class="clothesline-title">Project blueprints</span>
-            <span class="clothesline-hint">Select a blueprint to jump to its project</span>
-          </div>
-
-          <!-- Hanging Rope Line -->
-          <div class="clothesline-rope-track">
-            <svg class="clothesline-rope-svg" viewBox="0 0 1000 40" preserveAspectRatio="none">
-              <path d="M 0 17 Q 500 29 1000 17" stroke="#6e5e4d" stroke-width="2.5" fill="none"
-                stroke-dasharray="8,2" />
-            </svg>
-
-            <!-- Project shortcuts -->
-            <div class="clothesline-items-row">
-
-              <!-- Card 1: ARCHITECH -->
-              <a class="clothesline-item" href="#prj-sec-1">
-                <div class="clothesline-peg">
-                  <svg viewBox="0 0 20 35" width="16" height="28" fill="#a48866">
-                    <rect x="6" y="2" width="8" height="24" rx="2" stroke="#3a2f26" stroke-width="1.4" />
-                    <circle cx="10" cy="14" r="2.5" fill="#3a2f26" />
-                    <line x1="6" y1="20" x2="14" y2="20" stroke="#3a2f26" stroke-width="1.2" />
-                  </svg>
-                </div>
-                <div class="clothesline-sheet">
-                  <div class="sheet-corner-stamp">PRJ_01</div>
-                  <div class="sheet-sketch-icon">
-                    <svg viewBox="0 0 80 50" fill="none" stroke="#3a342c" stroke-width="1.2">
-                      <circle cx="25" cy="25" r="10" stroke-dasharray="2,2" />
-                      <circle cx="55" cy="20" r="7" />
-                      <line x1="35" y1="25" x2="48" y2="20" />
-                    </svg>
-                  </div>
-                  <h4 class="sheet-title">ARCHITECH</h4>
-                  <span class="sheet-category">AST & Knowledge Graph</span>
-                  <span class="sheet-inspect-btn">View project ↓</span>
-                </div>
-              </a>
-
-              <!-- Card 2: SDN DEFENSE -->
-              <a class="clothesline-item" href="#prj-sec-4">
-                <div class="clothesline-peg">
-                  <svg viewBox="0 0 20 35" width="16" height="28" fill="#a48866">
-                    <rect x="6" y="2" width="8" height="24" rx="2" stroke="#3a2f26" stroke-width="1.4" />
-                    <circle cx="10" cy="14" r="2.5" fill="#3a2f26" />
-                    <line x1="6" y1="20" x2="14" y2="20" stroke="#3a2f26" stroke-width="1.2" />
-                  </svg>
-                </div>
-                <div class="clothesline-sheet">
-                  <div class="sheet-corner-stamp">PRJ_04</div>
-                  <div class="sheet-sketch-icon">
-                    <svg viewBox="0 0 80 50" fill="none" stroke="#3a342c" stroke-width="1.2">
-                      <path d="M40 8 L58 15 V27 C58 36 50 42 40 45 C30 42 22 36 22 27 V15 Z" />
-                      <path d="M33 26 L38 31 L48 20" stroke="#8c2a22" />
-                    </svg>
-                  </div>
-                  <h4 class="sheet-title">SDN DEFENSE</h4>
-                  <span class="sheet-category">OpenFlow &amp; EWMA Guard</span>
-                  <span class="sheet-inspect-btn">View project ↓</span>
-                </div>
-              </a>
-
-              <!-- Card 3: AGRISAKHSHAM -->
-              <a class="clothesline-item" href="#prj-sec-3">
-                <div class="clothesline-peg">
-                  <svg viewBox="0 0 20 35" width="16" height="28" fill="#a48866">
-                    <rect x="6" y="2" width="8" height="24" rx="2" stroke="#3a2f26" stroke-width="1.4" />
-                    <circle cx="10" cy="14" r="2.5" fill="#3a2f26" />
-                    <line x1="6" y1="20" x2="14" y2="20" stroke="#3a2f26" stroke-width="1.2" />
-                  </svg>
-                </div>
-                <div class="clothesline-sheet">
-                  <div class="sheet-corner-stamp">PRJ_03</div>
-                  <div class="sheet-sketch-icon">
-                    <svg viewBox="0 0 80 50" fill="none" stroke="#3a342c" stroke-width="1.2">
-                      <path d="M 20 35 C 30 15 50 15 60 35" />
-                      <line x1="40" y1="18" x2="40" y2="35" />
-                    </svg>
-                  </div>
-                  <h4 class="sheet-title">AGRISAKHSHAM</h4>
-                  <span class="sheet-category">TF · Sklearn &amp; Voice AI</span>
-                  <span class="sheet-inspect-btn">View project ↓</span>
-                </div>
-              </a>
-
-              <!-- Card 4: EMPAY & EVENTIX -->
-              <a class="clothesline-item" href="#prj-sec-6">
-                <div class="clothesline-peg">
-                  <svg viewBox="0 0 20 35" width="16" height="28" fill="#a48866">
-                    <rect x="6" y="2" width="8" height="24" rx="2" stroke="#3a2f26" stroke-width="1.4" />
-                    <circle cx="10" cy="14" r="2.5" fill="#3a2f26" />
-                    <line x1="6" y1="20" x2="14" y2="20" stroke="#3a2f26" stroke-width="1.2" />
-                  </svg>
-                </div>
-                <div class="clothesline-sheet">
-                  <div class="sheet-corner-stamp">PRJ_06</div>
-                  <div class="sheet-sketch-icon">
-                    <svg viewBox="0 0 80 50" fill="none" stroke="#3a342c" stroke-width="1.2">
-                      <rect x="24" y="14" width="32" height="22" rx="3" />
-                      <circle cx="40" cy="25" r="5" stroke="#8c2a22" />
-                    </svg>
-                  </div>
-                  <h4 class="sheet-title">EMPAY HRMS</h4>
-                  <span class="sheet-category">Java 17 · Spring Boot</span>
-                  <span class="sheet-inspect-btn">View project ↓</span>
-                </div>
-              </a>
-
-            </div>
-          </div>
-        </div>
-
-        <!-- Main Body Grid: Left Timeline Spine + Right Project Cards Column -->
         <div class="projects-body-grid">
-
-          <!-- Left Organic Spine Line -->
-          <div class="projects-spine-column">
-            <svg class="projects-spine-svg" viewBox="0 0 80 1600" preserveAspectRatio="none">
-              <path d="M 40 0 Q 70 250 40 500 T 40 1000 T 40 1500 L 40 1600" stroke="#3a342c" stroke-width="1.5"
-                fill="none" />
-            </svg>
-          </div>
-
-          <!-- Project Cards Column -->
           <div class="projects-cards-column">
 
             <!-- PROJECT 1: ARCHITECH -->
             <div class="paper-project-card-wrapper" id="prj-sec-1" tabindex="-1">
 
-              <!-- Left Node Connector Badge -->
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <circle cx="16" cy="8" r="3" />
@@ -2196,17 +1651,9 @@
             </div>
 
             <!-- PROJECT 2: Eventix -->
-            <div class="paper-project-card-wrapper" id="prj-sec-2">
+            <div class="paper-project-card-wrapper" id="prj-sec-2" tabindex="-1">
 
-              <!-- Left Node Connector Badge -->
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <rect x="10" y="4" width="12" height="12" rx="2" />
@@ -2352,15 +1799,7 @@
             <!-- PROJECT 3: AgriSakhsham -->
             <div class="paper-project-card-wrapper" id="prj-sec-3" tabindex="-1">
 
-              <!-- Left Node Connector Badge -->
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <circle cx="16" cy="16" r="6" />
@@ -2540,13 +1979,6 @@
             <!-- PROJECT 4: SDN Dynamic Defense & Operator Control Center -->
             <div class="paper-project-card-wrapper" id="prj-sec-4" tabindex="-1">
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <path d="M16 4 L26 8 V16 C26 22 21 26 16 28 C11 26 6 22 6 16 V8 Z" />
@@ -2612,15 +2044,8 @@
             </div>
 
             <!-- PROJECT 5: Bekaert Edge-AI Outdoor People Counting System -->
-            <div class="paper-project-card-wrapper" id="prj-sec-5">
+            <div class="paper-project-card-wrapper" id="prj-sec-5" tabindex="-1">
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <circle cx="16" cy="11" r="4" />
@@ -2679,13 +2104,6 @@
             <!-- PROJECT 6: EmPay Enterprise HRMS -->
             <div class="paper-project-card-wrapper" id="prj-sec-6" tabindex="-1">
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <rect x="6" y="7" width="20" height="18" rx="3" />
@@ -2741,15 +2159,8 @@
             </div>
 
             <!-- PROJECT 7: 7/12 — Property as Token -->
-            <div class="paper-project-card-wrapper" id="prj-sec-7">
+            <div class="paper-project-card-wrapper" id="prj-sec-7" tabindex="-1">
               <div class="project-node-badge-group">
-                <div class="spine-pointer-arrow">
-                  <svg width="45" height="16" viewBox="0 0 45 16" fill="none" stroke="#3a342c" stroke-width="1.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="0" y1="8" x2="35" y2="8" stroke-dasharray="3,3" />
-                    <path d="M 28 3 L 36 8 L 28 13" />
-                  </svg>
-                </div>
                 <div class="project-node-circle">
                   <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <polygon points="16,5 27,13 27,26 5,26 5,13" />
@@ -2813,7 +2224,7 @@
         <!-- Extended Engineering Archive (Collaborations & Cloud/Mobile Builds) -->
         <section class="additional-builds-section" aria-label="Additional GitHub Builds">
           <div class="additional-builds-header">
-            <h3 class="additional-builds-title">Extended Engineering &amp; GitHub Archive</h3>
+            <h3 class="additional-builds-title">More builds</h3>
             <span class="additional-builds-sub">29+ PUBLIC REPOS ACROSS @NHR-09 &amp; @NIHARMEHAKARE-MAX</span>
           </div>
 
@@ -2886,25 +2297,12 @@
           </div>
         </div>
 
-        <!-- Section-to-Section Seamless Journey Bridge (Ollivere / Miranda / Parchment Journal) -->
-        <div class="journey-next-card" id="journey-to-experience" data-target="experience" role="button" tabindex="0">
-          <div class="journey-card-inner">
-            <div class="journey-card-meta">
-              <span class="journey-arrow">Turn to Experience <span>↗</span></span>
-            </div>
-            <h3 class="journey-title text-scramble" data-scramble="Explore Experience & Leadership">Explore Experience &
-              Leadership</h3>
-            <p class="journey-desc">IEEE CIS AI Lead • Atlas CorpCo • Passion Info Tech • Tally Code Brewers</p>
-            <div class="journey-cursive-note">Continue onward to Chapter 03 — Industry Tenures &amp; Academic Leadership
-            </div>
-          </div>
-        </div>
+        <button type="button" class="turn-page" id="journey-to-experience"><small>Next</small> Experience <span aria-hidden="true">↗</span></button>
 
       </div>
     </div>
   </div>
 
-  <!-- Experience Overlay (Paper Parchment Vintage Timeline) -->
   <div class="about-overlay parchment-experience-overlay" id="experience-overlay">
     <!-- Return to 3D Sanctuary button -->
     <button class="return-to-3d-btn" id="experience-return-3d" aria-label="Return to 3D Garden">
@@ -2913,7 +2311,7 @@
           <path
             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
         </svg></span>
-      <span class="btn-text">RETURN TO 3D SANCTUARY</span>
+      <span class="btn-text">Explore 3D</span>
       <span class="btn-zone-tag">GARDEN</span>
     </button>
 
@@ -2930,62 +2328,24 @@
     <div class="parchment-scroll-container" id="experience-scroll">
       <div class="parchment-content-wrapper">
 
-        <!-- Header (Matching Reference Image) -->
-        <div class="paper-header">
-          <h2 class="paper-main-title text-scramble" data-scramble="Experience">Experience</h2>
-          <div class="paper-subtitle-wrapper">
-            <span class="paper-subtitle-script">My journey so far...</span>
-            <svg class="paper-subtitle-underline" viewBox="0 0 160 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M 3 8 Q 40 2 80 7 T 157 5" stroke="#3a342c" stroke-width="1.8" stroke-linecap="round"
-                fill="none" />
-            </svg>
+        <header class="chapter-intro">
+          <div class="chapter-type">
+            <p class="chapter-kicker"><span>03</span>Field journal</p>
+            <h2>Experience<em>.</em></h2>
+            <p class="chapter-deck">From my first industry project in Pune to leading an AI team at IEEE CIS. Open an entry for the work, results and tools.</p>
           </div>
-          <p class="paper-description">
-            A timeline of my professional journey, where I've learned, built, and contributed.
-          </p>
-        </div>
+          <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/trail.svg" decoding="async">
+        </header>
 
-        <!-- Interactive Navigation Controls -->
-        <div class="paper-timeline-controls">
-          <button class="timeline-nav-btn timeline-prev" id="exp-prev-btn" aria-label="Previous Experience"
-            title="Scroll Left">‹</button>
-          <span class="timeline-scroll-hint">‹ Drag or scroll to explore timeline ›</span>
-          <button class="timeline-nav-btn timeline-next" id="exp-next-btn" aria-label="Next Experience"
-            title="Scroll Right">›</button>
-        </div>
+        <div class="work-log" id="exp-timeline-cards"></div>
 
-        <!-- Winding Timeline Viewport -->
-        <div class="paper-timeline-viewport" id="exp-timeline-viewport">
-          <div class="paper-timeline-track" id="exp-timeline-track">
-            <!-- Dynamic SVG Curve & Dashed Lines rendered by JS -->
-            <svg class="paper-timeline-svg" id="exp-timeline-svg"></svg>
-
-            <!-- Compact Cards Container -->
-            <div class="paper-timeline-cards" id="exp-timeline-cards">
-              <!-- Rendered dynamically by JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Section-to-Section Seamless Journey Bridge (Ollivere / Miranda / Parchment Journal) -->
-        <div class="journey-next-card" id="journey-to-contact" data-target="contact" role="button" tabindex="0">
-          <div class="journey-card-inner">
-            <div class="journey-card-meta">
-              <span class="journey-arrow">Turn to Contact <span>↗</span></span>
-            </div>
-            <h3 class="journey-title text-scramble" data-scramble="Get In Touch with Nihar">Get In Touch with Nihar</h3>
-            <p class="journey-desc">Engineering Collaborations • AI Systems • Direct Inquiries</p>
-            <div class="journey-cursive-note">Dispatch a letter or inquiry — Pune, India [18.5204° N, 73.8567° E]
-            </div>
-          </div>
-        </div>
+        <button type="button" class="turn-page" id="journey-to-gaming"><small>Next</small> Game library <span aria-hidden="true">↗</span></button>
 
       </div>
     </div>
 
     <!-- Experience Full Detail Modal Popup -->
-    <div class="paper-modal-overlay" id="paper-exp-modal" aria-hidden="true">
-      <div class="paper-modal-backdrop" id="paper-modal-backdrop"></div>
+    <dialog class="paper-modal-overlay" id="paper-exp-modal" aria-labelledby="modal-title">
       <div class="paper-modal-card">
         <button class="paper-modal-close" id="paper-modal-close" aria-label="Close details">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
@@ -3007,10 +2367,10 @@
         <div class="paper-modal-tags-header">Technologies & Domain</div>
         <div class="paper-modal-tags" id="modal-tags"></div>
       </div>
-    </div>
+    </dialog>
   </div>
 
-  <!-- Contact Overlay (Paper Parchment Vintage Radial Hub) -->
+  <!-- Contact -->
   <div class="about-overlay parchment-contact-overlay" id="contact-overlay">
     <!-- Return to 3D Sanctuary button -->
     <button class="return-to-3d-btn" id="contact-return-3d" aria-label="Return to 3D Dock">
@@ -3019,7 +2379,7 @@
           <path
             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
         </svg></span>
-      <span class="btn-text">RETURN TO 3D SANCTUARY</span>
+      <span class="btn-text">Explore 3D</span>
       <span class="btn-zone-tag">DOCK</span>
     </button>
 
@@ -3033,225 +2393,51 @@
     </button>
 
     <div class="parchment-scroll-container" id="contact-scroll">
-      <div class="paper-contact-layout">
-
-        <!-- Header -->
-        <div class="contact-paper-header">
-          <div class="contact-header-logo">NIHAR<span class="logo-red-dot">●</span></div>
-          <div class="contact-header-nav">
-            <span class="contact-nav-link active">Contact Hub</span>
+      <div class="parchment-content-wrapper paper-contact-layout">
+        <header class="chapter-intro">
+          <div class="chapter-type">
+            <p class="chapter-kicker"><span>06</span>Correspondence</p>
+            <h2>Get in <em>touch.</em></h2>
+            <p class="chapter-deck">Have a project in mind or an opening in AI or software engineering? I’d love to hear from you.</p>
+            <a class="letter-address" href="mailto:nihar.mehakare24@vit.edu">nihar.mehakare24@vit.edu <span>↗</span></a>
           </div>
-          <a href="mailto:nihar.mehakare24@vit.edu" class="get-in-touch-btn">Say Hello ↗</a>
+          <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/mail.svg" decoding="async">
+        </header>
+
+        <div class="address-book">
+          <section><h3>Direct</h3>
+            <p>Pune, India · 411037</p>
+            <a href="tel:+918379084867">+91 83790 84867</a>
+            <a href="assets/resume.pdf" download="Nihar_Mehakare_Resume.pdf">Download résumé <small>PDF ↓</small></a>
+          </section>
+          <section><h3>Work</h3>
+            <a href="https://www.linkedin.com/in/nihar-mehakare-37a461335/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a href="https://github.com/NHR-09" target="_blank" rel="noopener noreferrer">GitHub <small>@NHR-09 ↗</small></a>
+            <a href="https://github.com/niharmehakare-max" target="_blank" rel="noopener noreferrer">GitHub <small>@niharmehakare-max ↗</small></a>
+          </section>
+          <section><h3>Elsewhere</h3>
+            <a href="https://www.researchgate.net/profile/Nihar-Mehakare" target="_blank" rel="noopener noreferrer">ResearchGate ↗</a>
+            <a href="https://instagram.com/nhr_092" target="_blank" rel="noopener noreferrer">Instagram <small>@nhr_092 ↗</small></a>
+            <a href="https://t.me/nhr_091" target="_blank" rel="noopener noreferrer">Telegram <small>@nhr_091 ↗</small></a>
+          </section>
         </div>
 
-        <!-- Body Grid -->
-        <div class="contact-body-grid">
-          <!-- Left Column -->
-          <div class="contact-left-col">
-            <h2 class="contact-main-title text-scramble" data-scramble="Get In Touch.">Get In<br>Touch<span
-                class="title-period">.</span></h2>
-            <p class="contact-desc-text">
-              Looking for an AI/ML Engineer, Full-Stack Developer, or collaborative technical lead? Reach out via my
-              institute email, GitHub accounts, LinkedIn, or grab my latest resume PDF below.
-            </p>
-            <div class="contact-quick-actions">
-              <a href="assets/resume.pdf" download="Nihar_Mehakare_Resume.pdf" target="_blank" rel="noopener noreferrer" class="contact-action-pill primary">Download Resume (PDF) ↗</a>
-              <a href="https://github.com/niharmehakare-max" target="_blank" rel="noopener noreferrer" class="contact-action-pill">GitHub @niharmehakare-max ↗</a>
-              <a href="https://www.researchgate.net/profile/Nihar-Mehakare" target="_blank" rel="noopener noreferrer" class="contact-action-pill">ResearchGate ↗</a>
-            </div>
-            <div class="contact-script-note">
-              Let's build something extraordinary together
-              <div class="script-underline"></div>
-            </div>
-            <div class="contact-bottom-indicator">
-              <span>EMAIL // nihar.mehakare24@vit.edu</span>
-              <span>LOCATION // PUNE, INDIA (411037)</span>
-            </div>
-          </div>
-
-          <!-- Right Radial Hub -->
-          <div class="contact-right-hub">
-            <div class="ink-splatter-wrapper">
-              <svg class="ink-splatter-svg" viewBox="0 0 440 440" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Soft Watercolor Ink Wash Halo -->
-                <circle cx="220" cy="220" r="140" fill="rgba(36, 32, 28, 0.07)" />
-                <circle cx="215" cy="225" r="115" fill="rgba(36, 32, 28, 0.12)" />
-
-                <!-- Main Organic Sumi Ink Splash Body -->
-                <path
-                  d="M 220 90 C 260 85, 305 110, 325 145 C 350 190, 365 240, 335 285 C 310 325, 275 350, 225 355 C 170 360, 120 330, 95 285 C 75 245, 80 195, 115 155 C 145 115, 180 95, 220 90 Z"
-                  fill="#1c1a17" />
-
-                <!-- Secondary Expressive Ink Splash Layer -->
-                <path
-                  d="M 240 105 C 290 80, 340 120, 350 170 C 365 240, 320 290, 300 320 C 270 360, 210 370, 160 345 C 110 320, 85 270, 90 210 C 95 150, 140 100, 200 100 Z"
-                  fill="#24211e" opacity="0.96" />
-                <path
-                  d="M 210 115 C 265 115, 310 145, 325 195 C 345 255, 300 315, 240 335 C 180 350, 125 310, 115 250 C 105 190, 155 125, 210 115 Z"
-                  fill="#141210" />
-
-                <!-- High-Velocity Splatter Droplets -->
-                <circle cx="85" cy="120" r="7" fill="#1c1a17" />
-                <circle cx="68" cy="140" r="4.5" fill="#1c1a17" />
-                <circle cx="52" cy="165" r="3" fill="#1c1a17" />
-                <circle cx="42" cy="195" r="2" fill="#1c1a17" />
-
-                <circle cx="340" cy="100" r="6.5" fill="#1c1a17" />
-                <circle cx="365" cy="85" r="4" fill="#1c1a17" />
-                <circle cx="385" cy="72" r="2.5" fill="#1c1a17" />
-
-                <circle cx="375" cy="290" r="8" fill="#1c1a17" />
-                <circle cx="400" cy="315" r="5" fill="#1c1a17" />
-                <circle cx="418" cy="335" r="3" fill="#1c1a17" />
-
-                <circle cx="110" cy="370" r="7.5" fill="#1c1a17" />
-                <circle cx="88" cy="395" r="4" fill="#1c1a17" />
-                <circle cx="70" cy="415" r="2.5" fill="#1c1a17" />
-
-                <circle cx="270" cy="65" r="5" fill="#1c1a17" />
-                <circle cx="285" cy="45" r="3" fill="#1c1a17" />
-                <circle cx="165" cy="60" r="4" fill="#1c1a17" />
-                <circle cx="150" cy="42" r="2.5" fill="#1c1a17" />
-
-                <!-- Bristle Flick Splashes -->
-                <ellipse cx="140" cy="95" rx="5" ry="3" transform="rotate(-30 140 95)" fill="#1c1a17" />
-                <ellipse cx="320" cy="130" rx="6" ry="3.5" transform="rotate(25 320 130)" fill="#1c1a17" />
-                <ellipse cx="350" cy="240" rx="7" ry="4" transform="rotate(45 350 240)" fill="#1c1a17" />
-                <ellipse cx="130" cy="330" rx="6" ry="3.5" transform="rotate(-40 130 330)" fill="#1c1a17" />
-                <ellipse cx="230" cy="375" rx="5" ry="3" transform="rotate(15 230 375)" fill="#1c1a17" />
-              </svg>
-              <div class="splatter-center-text">
-                Connect
-                <div class="center-text-underline"></div>
-              </div>
-            </div>
-
-            <!-- Radial Nodes -->
-            <!-- 1. GitHub -->
-            <div class="radial-node-wrapper node-top">
-              <div class="node-text-block text-top">
-                <span class="meta-label">GitHub</span>
-                <span class="meta-val">@NHR-09 (26 Repos)</span>
-              </div>
-              <a href="https://github.com/NHR-09" target="_blank" rel="noopener noreferrer" class="radial-badge" aria-label="GitHub">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path
-                    d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-                  </path>
-                </svg>
-              </a>
-            </div>
-
-            <!-- 2. LinkedIn -->
-            <div class="radial-node-wrapper node-top-right">
-              <a href="https://www.linkedin.com/in/nihar-mehakare-37a461335/" target="_blank" rel="noopener noreferrer" class="radial-badge" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                  <rect x="2" y="9" width="4" height="12" />
-                  <circle cx="4" cy="4" r="2" />
-                </svg>
-              </a>
-              <div class="node-text-block text-top-right">
-                <span class="meta-label">LinkedIn</span>
-                <span class="meta-val">Profile ↗</span>
-              </div>
-            </div>
-
-            <!-- 3. Instagram -->
-            <div class="radial-node-wrapper node-bottom-right">
-              <a href="https://instagram.com/nhr_092" target="_blank" class="radial-badge" aria-label="Instagram">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                </svg>
-              </a>
-              <div class="node-text-block text-bottom-right">
-                <span class="meta-label">Instagram</span>
-                <span class="meta-val">@nhr_092</span>
-              </div>
-            </div>
-
-            <!-- 4. Telegram -->
-            <div class="radial-node-wrapper node-bottom">
-              <a href="https://t.me/nhr_091" target="_blank" class="radial-badge" aria-label="Telegram">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-              </a>
-              <div class="node-text-block text-bottom">
-                <span class="meta-label">Telegram</span>
-                <span class="meta-val">@nhr_091</span>
-              </div>
-            </div>
-
-            <!-- 5. Email -->
-            <div class="radial-node-wrapper node-bottom-left">
-              <div class="node-text-block text-bottom-left">
-                <span class="meta-label">Email</span>
-                <span class="meta-val">nihar.mehakare24@vit.edu</span>
-              </div>
-              <a href="mailto:nihar.mehakare24@vit.edu" class="radial-badge" aria-label="Email">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-              </a>
-            </div>
-
-            <!-- 6. Location / Direct Call -->
-            <div class="radial-node-wrapper node-top-left">
-              <div class="node-text-block text-top-left">
-                <span class="meta-label">Phone / WhatsApp</span>
-                <span class="meta-val">+91 8379084867</span>
-              </div>
-              <a href="tel:+918379084867" class="radial-badge" aria-label="Phone">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path
-                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
-                  </path>
-                </svg>
-              </a>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- Section-to-Section Seamless Journey Bridge (Ollivere / Miranda / Parchment Journal) -->
-        <div class="journey-next-card" id="journey-to-hero" data-target="hero" role="button" tabindex="0">
-          <div class="journey-card-inner">
-            <div class="journey-card-meta">
-              <span class="journey-arrow">Return to Hero Overview <span>↑</span></span>
-            </div>
-            <h3 class="journey-title text-scramble" data-scramble="Return to Initial Overview">Return to Initial
-              Overview</h3>
-            <p class="journey-desc">Explore again • Review engineering stats • Dispatch HUD</p>
-            <div class="journey-cursive-note">Close manuscript fold and return to the primary overview</div>
-          </div>
-        </div>
+        <button type="button" class="turn-page" id="journey-to-hero"><small>Home</small> Back to the cover <span aria-hidden="true">↗</span></button>
 
       </div>
     </div>
   </div>
 
-  <!-- Gaming Overlay (Cyber Sanctuary Roster Vault) -->
   <div class="about-overlay parchment-gaming-overlay" id="gaming-overlay">
     <!-- Return to 3D Sanctuary button -->
-    <button class="return-to-3d-btn" id="gaming-return-3d" aria-label="Return to 3D Dojo">
+    <button class="return-to-3d-btn" id="gaming-return-3d" aria-label="Return to 3D Gaming">
       <span class="btn-shrine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"
           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path
             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
         </svg></span>
-      <span class="btn-text">RETURN TO 3D SANCTUARY</span>
-      <span class="btn-zone-tag">DOJO</span>
+      <span class="btn-text">Explore 3D</span>
+      <span class="btn-zone-tag">GAMING</span>
     </button>
 
     <button class="about-close paper-close" id="gaming-close" aria-label="Close Gaming Sanctuary" title="Close">
@@ -3264,264 +2450,163 @@
 
     <div class="parchment-scroll-container" id="gaming-scroll">
       <div class="parchment-content-wrapper paper-gaming-layout">
-        <div class="gaming-header-decorations">
-          <div class="gaming-title-block">
-            <span class="hanko-seal"
-              style="margin-bottom: 0.5rem; display: inline-flex; align-items: center; justify-content: center;"><svg
-                viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="6" width="20" height="12" rx="3" />
-                <line x1="6" y1="12" x2="10" y2="12" />
-                <line x1="8" y1="10" x2="8" y2="14" />
-                <circle cx="15" cy="11" r="1" />
-                <circle cx="17" cy="13" r="1" />
-              </svg></span>
-            <h2 class="gaming-main-heading">Cyber Sanctuary</h2>
-            <div class="gaming-subtitle-script">
-              <span>tactical precision, arena strategy &amp; competitive focus</span>
-              <svg width="180" height="12" viewBox="0 0 180 12" fill="none" stroke="#8c2a22" stroke-width="1.2">
-                <path d="M 5 6 Q 45 2 90 6 T 175 6" />
-              </svg>
-            </div>
+        <header class="chapter-intro">
+          <div class="chapter-type">
+            <p class="chapter-kicker"><span>04</span>Game library</p>
+            <h2>Cyber <em>Sanctuary.</em></h2>
+            <p class="chapter-deck">Seven games I keep coming back to, from five-player matches to a quiet game of chess.</p>
           </div>
-        </div>
+          <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/controller.svg" decoding="async">
+        </header>
 
-        <!-- Gaming Roster Summary Ribbon -->
-        <div class="gaming-stats-ribbon">
-          <div class="gaming-stat-card">
-            <span class="gaming-stat-value">07</span>
-            <span class="gaming-stat-label">Active Games</span>
+        <div class="game-library">
+          <div class="game-index">
+            <h3>Select a game</h3>
+            <div class="game-select" role="group" aria-label="Choose a game"></div>
           </div>
-          <div class="gaming-stat-card">
-            <span class="gaming-stat-value">3× FPS</span>
-            <span class="gaming-stat-label">Valorant · FF · CODM</span>
-          </div>
-          <div class="gaming-stat-card">
-            <span class="gaming-stat-value">3× Strategy</span>
-            <span class="gaming-stat-label">CoC · CR · Chess</span>
-          </div>
-          <div class="gaming-stat-card">
-            <span class="gaming-stat-value">FC + Live IDs</span>
-            <span class="gaming-stat-label">Ranks Updating Soon</span>
-          </div>
-        </div>
-
-        <!-- 7-Game Sanctuary Roster Grid (1 Flagship + 6 Arena Tiles) -->
-        <div class="gaming-grid">
+          <div class="gaming-grid" aria-live="polite">
           <!-- 01. Valorant (Flagship PC Main) -->
           <article class="game-parchment-card game-card--featured" data-game-id="valorant">
             <div class="game-card-media">
               <img data-src="assets/gaming/valorant.jpg" alt="Valorant Tactical Shooter" loading="lazy" decoding="async">
               <span class="game-platform-badge">PC // RIOT GAMES</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>FLAGSHIP FPS</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">Valorant</h3>
                 <span class="game-playtime">5v5 TACTICAL</span>
               </div>
-              <div class="game-genre-tag">Tactical Hero Shooter // PC Sanctuary</div>
               <p class="game-synopsis">High-stakes round discipline built around crisp crosshair placement, synchronized
                 utility chains, and calm late-round site retakes.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">RIOT ID</span><span class="tele-val">Pending
-                    UID</span></div>
-                <div class="game-tele-pill"><span class="tele-key">RANK</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">Core Competitive FPS</div>
                 <div class="game-critic-note">"Precision over panic."</div>
               </div>
             </div>
           </article>
 
           <!-- 02. Clash of Clans -->
-          <article class="game-parchment-card" data-game-id="clash-of-clans">
+          <article class="game-parchment-card" hidden data-game-id="clash-of-clans">
             <div class="game-card-media">
               <img data-src="assets/gaming/clash-of-clans.jpg" alt="Clash of Clans Citadel Strategy" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // SUPERCELL</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>WAR STRATEGY</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">Clash of Clans</h3>
                 <span class="game-playtime">CLAN WARS</span>
               </div>
-              <div class="game-genre-tag">Base Architecture // Village Tactics</div>
               <p class="game-synopsis">Methodical funneling, spell-timing windows, and base layout engineering across
                 Clan War Leagues.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">PLAYER TAG</span><span class="tele-val">Pending
-                    Tag</span></div>
-                <div class="game-tele-pill"><span class="tele-key">TH / LEAGUE</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">Village Strategist</div>
                 <div class="game-critic-note">"Clean three-star pathing."</div>
               </div>
             </div>
           </article>
 
           <!-- 03. Free Fire -->
-          <article class="game-parchment-card" data-game-id="free-fire">
+          <article class="game-parchment-card" hidden data-game-id="free-fire">
             <div class="game-card-media">
               <img data-src="assets/gaming/free-fire.jpg" alt="Free Fire Battle Royale" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // GARENA</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>BATTLE ROYALE</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">Free Fire</h3>
                 <span class="game-playtime">BR / CLASH SQUAD</span>
               </div>
-              <div class="game-genre-tag">Survival Shooter // Rapid Rotations</div>
               <p class="game-synopsis">Fast drop rotations, gloo-wall cover reflex trades, and close-quarters Clash
                 Squad duels under shrinking zones.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">UID</span><span class="tele-val">Pending UID</span>
-                </div>
-                <div class="game-tele-pill"><span class="tele-key">RANK</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">Rush &amp; Cover</div>
                 <div class="game-critic-note">"Zero hesitation drops."</div>
               </div>
             </div>
           </article>
 
           <!-- 04. Call of Duty: Mobile -->
-          <article class="game-parchment-card" data-game-id="cod-mobile">
+          <article class="game-parchment-card" hidden data-game-id="cod-mobile">
             <div class="game-card-media">
               <img data-src="assets/gaming/cod-mobile.jpg" alt="Call of Duty Mobile Spec Ops" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // ACTIVISION</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>MP / BR</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">Call of Duty: Mobile</h3>
                 <span class="game-playtime">SPEC OPS</span>
               </div>
-              <div class="game-genre-tag">Multiplayer FPS // Gunsmith &amp; Ranked</div>
               <p class="game-synopsis">Custom Gunsmith recoil tuning, Search &amp; Destroy map control, and fast-paced
                 ranked Hardpoint engagements.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">UID</span><span class="tele-val">Pending UID</span>
-                </div>
-                <div class="game-tele-pill"><span class="tele-key">TIER</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">Custom Loadouts</div>
                 <div class="game-critic-note">"Hold the lane."</div>
               </div>
             </div>
           </article>
 
           <!-- 05. FC Mobile -->
-          <article class="game-parchment-card" data-game-id="fc-mobile">
+          <article class="game-parchment-card" hidden data-game-id="fc-mobile">
             <div class="game-card-media">
               <img data-src="assets/gaming/fc-mobile.jpg" alt="FC Mobile Football Stadium" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // EA SPORTS</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>HEAD TO HEAD</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">FC Mobile</h3>
                 <span class="game-playtime">DIVISION RIVALS</span>
               </div>
-              <div class="game-genre-tag">Football Simulation // Squad Building</div>
               <p class="game-synopsis">Possession transitions, wing-play counterattacks, and carefully balanced Ultimate
                 Team squad chemistry.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">MANAGER UID</span><span class="tele-val">Pending
-                    UID</span></div>
-                <div class="game-tele-pill"><span class="tele-key">OVR / DIV</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">Matchday XI</div>
                 <div class="game-critic-note">"Clinical finish."</div>
               </div>
             </div>
           </article>
 
           <!-- 06. Chess.com -->
-          <article class="game-parchment-card" data-game-id="chess-com">
+          <article class="game-parchment-card" hidden data-game-id="chess-com">
             <div class="game-card-media">
               <img data-src="assets/gaming/chess-com.png" alt="Chess.com Grandmaster Board" loading="lazy" decoding="async">
               <span class="game-platform-badge">PC · MOBILE // CHESS.COM</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>MIND STRATEGY</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">Chess.com</h3>
                 <span class="game-playtime">RAPID / BLITZ</span>
               </div>
-              <div class="game-genre-tag">Classical Strategy // Positional Play</div>
               <p class="game-synopsis">Pattern recognition, endgames under time trouble, and deep calculation sharpening
                 analytical problem-solving.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">HANDLE</span><span class="tele-val">Pending ID</span>
-                </div>
-                <div class="game-tele-pill"><span class="tele-key">ELO RATING</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">64-Square Tactics</div>
                 <div class="game-critic-note">"See three moves deeper."</div>
               </div>
             </div>
           </article>
 
           <!-- 07. Clash Royale -->
-          <article class="game-parchment-card" data-game-id="clash-royale">
+          <article class="game-parchment-card" hidden data-game-id="clash-royale">
             <div class="game-card-media">
               <img data-src="assets/gaming/clash-royale.jpg" alt="Clash Royale Arena Towers" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // SUPERCELL</span>
-              <span class="game-status-stamp"><span class="game-status-dot"></span>REAL-TIME DUEL</span>
             </div>
             <div class="game-card-body">
               <div class="game-card-header">
                 <h3 class="game-title">Clash Royale</h3>
                 <span class="game-playtime">TROPHY ROAD</span>
               </div>
-              <div class="game-genre-tag">Card Cycle Arena // Elixir Counting</div>
               <p class="game-synopsis">Exact elixir advantage tracking, cycle predictions, and dual-lane pressure decks
                 down to sudden-death overtime.</p>
-              <div class="game-telemetry-row">
-                <div class="game-tele-pill"><span class="tele-key">PLAYER TAG</span><span class="tele-val">Pending
-                    Tag</span></div>
-                <div class="game-tele-pill"><span class="tele-key">ARENA / ELO</span><span class="tele-val">Updating
-                    Soon</span></div>
-              </div>
               <div class="game-card-footer">
-                <div class="game-rating-seal">Elixir Control</div>
                 <div class="game-critic-note">"Positive elixir trade."</div>
               </div>
             </div>
           </article>
         </div>
 
-        <!-- Subtle Journey Bridge to Spotify -->
-        <div class="journey-next-card" id="journey-to-spotify" role="button" tabindex="0">
-          <div class="journey-card-inner">
-            <div class="journey-card-meta">
-              <span class="journey-arrow">Turn to Spotify Lounge ↗</span>
-            </div>
-            <h3 class="journey-title text-scramble" data-scramble="Step into Sound Pavilion">Sound Pavilion</h3>
-            <p class="journey-desc">Real-time Spotify telemetry • Recent rotation tracks • Vinyl &amp; acoustic archive
-            </p>
-            <div class="journey-cursive-note">Turn the manuscript to Chapter 07 — Acoustic Frequencies</div>
-          </div>
         </div>
+
+        <!-- Music -->
+        <button type="button" class="turn-page" id="journey-to-spotify"><small>Next</small> Listening room <span aria-hidden="true">↗</span></button>
       </div>
     </div>
   </div>
 
-  <!-- Spotify Overlay (Paper Parchment Sound Pavilion) -->
   <div class="about-overlay parchment-spotify-overlay" id="spotify-overlay">
     <!-- Return to 3D Sanctuary button -->
     <button class="return-to-3d-btn" id="spotify-return-3d" aria-label="Return to 3D Sound Pavilion">
@@ -3530,7 +2615,7 @@
           <path
             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
         </svg></span>
-      <span class="btn-text">RETURN TO 3D SANCTUARY</span>
+      <span class="btn-text">Explore 3D</span>
       <span class="btn-zone-tag">PAVILION</span>
     </button>
 
@@ -3544,446 +2629,60 @@
 
     <div class="parchment-scroll-container" id="spotify-scroll">
       <div class="parchment-content-wrapper paper-spotify-layout">
-        <div class="music-header-decorations">
-          <div class="music-top-script-note">
-            <span class="script-quote">"Sound is architecture in time."</span>
-            <svg class="script-underline-double" width="140" height="8" viewBox="0 0 140 8" fill="none" stroke="#8c2a22"
-              stroke-width="1.2">
-              <path d="M 2 2 Q 70 6 138 2" />
-              <path d="M 10 5 Q 70 8 130 5" />
-            </svg>
-          </div>
+        <header class="chapter-intro">
+          <div class="chapter-type">
+            <p class="chapter-kicker"><span>05</span>Listening room</p>
+            <h2>On <em>repeat.</em></h2>
 
-          <div class="music-title-block">
-            <span class="hanko-seal"
-              style="margin-bottom: 0.5rem; display: inline-flex; align-items: center; justify-content: center;"><svg
-                viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13" />
-                <circle cx="6" cy="18" r="3" />
-                <circle cx="18" cy="16" r="3" />
-              </svg></span>
-            <h2 class="music-main-heading">What I Listen To</h2>
-            <div class="music-subtitle-script">
-              <span>acoustic frequencies, live telemetry &amp; heavy rotation</span>
-              <svg width="200" height="12" viewBox="0 0 200 12" fill="none" stroke="#1DB954" stroke-width="1.2">
-                <path d="M 5 6 Q 50 2 100 6 T 195 6" />
-              </svg>
+            <div id="spotify-now-playing">
+              <a class="record-info" href="https://open.spotify.com/search/Everything%20In%20Its%20Right%20Place%20Radiohead" target="_blank" rel="noopener noreferrer">
+                <img class="now-playing-cover" width="112" height="112" alt="" hidden decoding="async">
+                <span class="record-caption" aria-live="polite" aria-atomic="true">
+                  <span class="record-status">
+                    <span class="equalizer-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                    <span class="currently-script">From my collection</span>
+                  </span>
+                  <strong class="now-playing-title">Everything In Its Right Place</strong>
+                  <span class="now-playing-artist">Radiohead</span>
+                </span>
+              </a>
+              <a class="listen-link" href="https://open.spotify.com/user/31g4h27krgsjgtuplfle5beft3mu" target="_blank" rel="noopener noreferrer">Open Spotify profile ↗</a>
             </div>
           </div>
+          <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/vinyl.svg" decoding="async">
+        </header>
+
+        <div class="record-lists">
+          <section>
+            <header><h3 id="recent-heading">In rotation</h3><span>Side A</span></header>
+            <div id="spotify-recently-played"></div>
+          </section>
+          <section>
+            <header><h3 id="top-heading">More picks</h3><span id="side-b">Side B</span>
+              <select id="spotify-period" aria-label="Top tracks period" hidden>
+                <option value="short_term">Last 4 weeks</option>
+                <option value="medium_term">Last 6 months</option>
+                <option value="long_term">All time</option>
+              </select>
+            </header>
+            <div id="spotify-top-songs"></div>
+          </section>
         </div>
 
-        <!-- Dual Music Cards Grid -->
-        <div class="music-cards-grid">
-          <!-- Card 1: Recently Played -->
-          <div class="paper-music-card">
-            <div class="card-inner-border"></div>
-            <div class="music-card-header">
-              <div class="header-seal-wrap">
-                <span class="mini-seal">01</span>
-                <div>
-                  <h4 class="card-title">Recently Played</h4>
-                  <span class="card-subtitle-jp">Last Played</span>
-                </div>
-              </div>
-              <svg class="spotify-badge-corner" viewBox="0 0 24 24" fill="#1DB954" width="22" height="22">
-                <path
-                  d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
-              </svg>
-            </div>
-            <div class="recently-played-list" id="spotify-recently-played">
-              <!-- Default Initial Items (Hydrated dynamically by js/spotify.js) -->
-              <div class="track-row">
-                <div class="track-left">
-                  <div class="track-cover-wrapper">
-                    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=120" alt="Paranoid Android"
-                      class="track-cover" loading="lazy" decoding="async">
-                    <span class="track-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"
-                        fill="currentColor">
-                        <polygon points="6 4 20 12 6 20 6 4" />
-                      </svg></span>
-                  </div>
-                  <div class="track-meta">
-                    <h5 class="track-title">Paranoid Android</h5>
-                    <span class="track-artist">Radiohead</span>
-                  </div>
-                </div>
-                <span class="track-time-ago">32m ago</span>
-              </div>
-              <div class="track-row">
-                <div class="track-left">
-                  <div class="track-cover-wrapper">
-                    <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=120" alt="Resonance"
-                      class="track-cover" loading="lazy" decoding="async">
-                    <span class="track-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"
-                        fill="currentColor">
-                        <polygon points="6 4 20 12 6 20 6 4" />
-                      </svg></span>
-                  </div>
-                  <div class="track-meta">
-                    <h5 class="track-title">Resonance</h5>
-                    <span class="track-artist">HOME</span>
-                  </div>
-                </div>
-                <span class="track-time-ago">2h ago</span>
-              </div>
-              <div class="track-row">
-                <div class="track-left">
-                  <div class="track-cover-wrapper">
-                    <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=120" alt="Midnight City"
-                      class="track-cover" loading="lazy" decoding="async">
-                    <span class="track-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"
-                        fill="currentColor">
-                        <polygon points="6 4 20 12 6 20 6 4" />
-                      </svg></span>
-                  </div>
-                  <div class="track-meta">
-                    <h5 class="track-title">Midnight City</h5>
-                    <span class="track-artist">M83</span>
-                  </div>
-                </div>
-                <span class="track-time-ago">5h ago</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card 2: Top Songs Ranking -->
-          <div class="paper-music-card">
-            <div class="card-inner-border"></div>
-            <div class="music-card-header">
-              <div class="header-seal-wrap">
-                <span class="mini-seal">02</span>
-                <div>
-                  <h4 class="card-title">Top Songs</h4>
-                  <span class="card-subtitle-jp">Ranking</span>
-                </div>
-              </div>
-              <div class="paper-dropdown-wrapper" id="spotify-range-dropdown">
-                <button class="paper-dropdown-btn" id="spotify-range-btn" aria-haspopup="true">
-                  <span class="dropdown-label" id="spotify-range-label">Last 4 Weeks</span>
-                  <span class="dropdown-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11"
-                      fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg></span>
-                </button>
-                <div class="paper-dropdown-menu">
-                  <div class="dropdown-option-item active" data-range="short_term">Last 4 Weeks</div>
-                  <div class="dropdown-option-item" data-range="medium_term">Last 6 Months</div>
-                  <div class="dropdown-option-item" data-range="long_term">All Time</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="top-songs-list" id="spotify-top-songs">
-              <!-- Default Initial Ranking (Hydrated dynamically by js/spotify.js) -->
-              <div class="rank-row">
-                <span class="rank-num">01</span>
-                <div class="rank-track-info">
-                  <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=120" alt="Weird Fishes"
-                    class="rank-cover" loading="lazy" decoding="async">
-                  <div class="rank-meta">
-                    <h5 class="rank-title">Weird Fishes / Arpeggi</h5>
-                    <span class="rank-artist">Radiohead</span>
-                  </div>
-                </div>
-                <span class="rank-duration">5:18</span>
-                <span class="rank-heart-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"
-                    fill="currentColor">
-                    <path
-                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                  </svg></span>
-              </div>
-              <div class="rank-row">
-                <span class="rank-num">02</span>
-                <div class="rank-track-info">
-                  <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=120" alt="After Dark"
-                    class="rank-cover" loading="lazy" decoding="async">
-                  <div class="rank-meta">
-                    <h5 class="rank-title">After Dark</h5>
-                    <span class="rank-artist">Mr. Kitty</span>
-                  </div>
-                </div>
-                <span class="rank-duration">4:17</span>
-                <span class="rank-heart-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"
-                    fill="currentColor">
-                    <path
-                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                  </svg></span>
-              </div>
-              <div class="rank-row">
-                <span class="rank-num">03</span>
-                <div class="rank-track-info">
-                  <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=120" alt="Ylang Ylang"
-                    class="rank-cover" loading="lazy" decoding="async">
-                  <div class="rank-meta">
-                    <h5 class="rank-title">Ylang Ylang</h5>
-                    <span class="rank-artist">FKJ</span>
-                  </div>
-                </div>
-                <span class="rank-duration">3:42</span>
-                <span class="rank-heart-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13"
-                    fill="currentColor">
-                    <path
-                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                  </svg></span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom Currently Listening Live Player Bar -->
-        <div class="paper-music-card currently-listening-bar" id="spotify-now-playing" style="margin-top: 2rem;">
-          <div class="now-playing-left">
-            <span class="currently-script">Currently listening →</span>
-            <div class="now-playing-track">
-              <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=120" alt="Radiohead"
-                class="now-playing-cover" loading="lazy" decoding="async">
-              <div class="now-playing-meta">
-                <h5 class="now-playing-title">Everything In Its Right Place</h5>
-                <span class="now-playing-artist">Radiohead</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="now-playing-right">
-            <!-- Animated Waveform Equalizer -->
-            <div class="equalizer-waveform">
-              <span class="bar bar-1"></span>
-              <span class="bar bar-2"></span>
-              <span class="bar bar-3"></span>
-              <span class="bar bar-4"></span>
-              <span class="bar bar-5"></span>
-              <span class="bar bar-6"></span>
-              <span class="bar bar-7"></span>
-              <span class="bar bar-8"></span>
-              <span class="bar bar-9"></span>
-              <span class="bar bar-10"></span>
-              <span class="bar bar-11"></span>
-              <span class="bar bar-12"></span>
-            </div>
-
-            <div class="now-playing-controls">
-              <button class="pause-btn" aria-label="Pause"><svg viewBox="0 0 24 24" width="14" height="14"
-                  fill="currentColor">
-                  <rect x="6" y="4" width="4" height="16" />
-                  <rect x="14" y="4" width="4" height="16" />
-                </svg></button>
-              <svg class="spotify-badge-green" viewBox="0 0 24 24" fill="#1DB954" width="26" height="26">
-                <path
-                  d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- Journey Bridge to Contact -->
-        <div class="journey-next-card" id="journey-to-contact-from-spotify" role="button" tabindex="0"
-          style="margin-top: 3.5rem;">
-          <div class="journey-card-inner">
-            <div class="journey-card-meta">
-              <span class="journey-arrow">Turn to Communications Hub <span>↗</span></span>
-            </div>
-            <h3 class="journey-title text-scramble" data-scramble="Reach Out &amp; Connect">Communications Hub</h3>
-            <p class="journey-desc">Dispatch letter • Social frequency links • Pune studio location</p>
-            <div class="journey-cursive-note">Turn the manuscript to Chapter 05 — Direct Inquiries</div>
-          </div>
-        </div>
+        <button type="button" class="turn-page" id="journey-to-contact-from-spotify"><small>Next</small> Get in touch <span aria-hidden="true">↗</span></button>
       </div>
     </div>
   </div>
 
-  <!-- Manuscript Blueprint Map Modal (Inspired by Amey Pattar Portfolio Map) -->
-  <div class="manuscript-map-modal" id="manuscript-map-modal" aria-hidden="true">
-    <div class="map-modal-backdrop" id="map-backdrop"></div>
-    <div class="map-modal-sheet paper-parchment-window">
-      <!-- Deckle edges & pushpins -->
-      <div class="blueprint-pushpin pin-top-left"></div>
-      <div class="blueprint-pushpin pin-top-right"></div>
-      <div class="blueprint-pushpin pin-bottom-left"></div>
-      <div class="blueprint-pushpin pin-bottom-right"></div>
-
-      <div class="map-modal-header">
-        <div class="map-title-block">
-          <span class="map-vermilion-hanko" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-              <line x1="8" y1="2" x2="8" y2="18" />
-              <line x1="16" y1="6" x2="16" y2="22" />
-            </svg></span>
-          <div class="map-title-texts">
-            <h3 class="map-title">MANUSCRIPT BLUEPRINT MAP</h3>
-            <span class="map-subtitle">Spatial architectural overview of Nihar's digital atelier</span>
-          </div>
-        </div>
-        <button class="map-close-btn" id="map-close-btn" aria-label="Close Map">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" style="vertical-align:-1px;margin-right:4px;">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>ESC
-        </button>
-      </div>
-
-      <div class="map-canvas-container">
-        <!-- Architectural Grid & Connecting Transit Lines -->
-        <svg class="map-transit-network" viewBox="0 0 900 480" preserveAspectRatio="none">
-          <defs>
-            <pattern id="blueprint-grid-pat" width="40" height="40" patternUnits="userSpaceOnUse">
-              <circle cx="20" cy="20" r="1" fill="#7d7060" opacity="0.35" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#blueprint-grid-pat)" />
-          <path d="M 150 140 L 450 100 L 750 140 L 750 350 L 450 380 L 150 350 Z" stroke="#8c2a22" stroke-width="2"
-            stroke-dasharray="6,4" fill="none" opacity="0.6" />
-          <line x1="450" y1="100" x2="450" y2="380" stroke="#7d7060" stroke-width="1.2" stroke-dasharray="3,3"
-            opacity="0.4" />
-          <line x1="150" y1="140" x2="750" y2="350" stroke="#7d7060" stroke-width="1" stroke-dasharray="3,3"
-            opacity="0.3" />
-        </svg>
-
-        <!-- Chapter destinations -->
-        <div class="map-nodes-grid">
-          <!-- Node 1: HERO -->
-          <div class="map-node-card" data-map-dest="hero" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">00</span>
-            </div>
-            <h4 class="node-name">Hero Overview</h4>
-            <p class="node-desc">Landing sanctuary overview, 3D Atelier portal &amp; direct channel links.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <rect x="25" y="5" width="50" height="35" rx="3" />
-                <circle cx="50" cy="18" r="8" />
-                <line x1="35" y1="34" x2="65" y2="34" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Node 2: ABOUT -->
-          <div class="map-node-card" data-map-dest="about" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">01</span>
-            </div>
-            <h4 class="node-name">About &amp; Philosophy</h4>
-            <p class="node-desc">Profile summary, engineering craft, education, skills, leadership &amp; endorsements.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <path d="M 20 38 Q 45 32 50 38 Q 55 32 80 38 L 80 12 Q 55 8 50 12 Q 45 8 20 12 Z" />
-                <line x1="50" y1="12" x2="50" y2="38" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Node 3: PROJECTS -->
-          <div class="map-node-card" data-map-dest="projects" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">02</span>
-            </div>
-            <h4 class="node-name">Projects &amp; Systems</h4>
-            <p class="node-desc">ARCHITECH MCP, SDN Defense, YOLO11n Edge AI, EmPay, Eventix &amp; AgriSakhsham.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <line x1="10" y1="10" x2="90" y2="10" stroke-width="2" />
-                <rect x="20" y="16" width="22" height="24" rx="2" />
-                <rect x="58" y="16" width="22" height="24" rx="2" />
-                <line x1="31" y1="10" x2="31" y2="16" stroke-width="2" />
-                <line x1="69" y1="10" x2="69" y2="16" stroke-width="2" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Node 4: EXPERIENCE -->
-          <div class="map-node-card" data-map-dest="experience" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">03</span>
-            </div>
-            <h4 class="node-name">Experience Timeline</h4>
-            <p class="node-desc">IEEE CIS Malware ML, Atlas CorpCo CAD/Alloy &amp; Passion Info Tech RAG tenures.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <path d="M 15 25 Q 35 10 50 25 T 85 25" stroke-width="1.8" />
-                <circle cx="25" cy="18" r="4" fill="#8c2a22" />
-                <circle cx="50" cy="25" r="4" fill="#8c2a22" />
-                <circle cx="75" cy="32" r="4" fill="#8c2a22" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Node 5: CONTACT -->
-          <div class="map-node-card" data-map-dest="contact" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">04</span>
-            </div>
-            <h4 class="node-name">Communications Hub</h4>
-            <p class="node-desc">Radial contact compass, direct dispatch letter &amp; verifiable links.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <circle cx="50" cy="22" r="16" />
-                <circle cx="50" cy="22" r="6" fill="#8c2a22" />
-                <line x1="50" y1="3" x2="50" y2="41" />
-                <line x1="31" y1="22" x2="69" y2="22" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Node 6: GAMING DOJO -->
-          <div class="map-node-card" data-map-dest="gaming" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">05</span>
-            </div>
-            <h4 class="node-name">Cyber Sanctuary</h4>
-            <p class="node-desc">Valorant, Clash of Clans, Free Fire, COD Mobile, FC Mobile, Chess.com &amp; Clash
-              Royale.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <rect x="25" y="10" width="50" height="25" rx="4" />
-                <line x1="38" y1="22" x2="46" y2="22" />
-                <line x1="42" y1="18" x2="42" y2="26" />
-                <circle cx="62" cy="20" r="2.5" fill="#8c2a22" />
-                <circle cx="68" cy="24" r="2.5" fill="#8c2a22" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- Node 7: SPOTIFY SOUND PAVILION -->
-          <div class="map-node-card" data-map-dest="spotify" role="button" tabindex="0">
-            <div class="node-pushpin"><span class="pin-head"></span></div>
-            <span class="current-loc-badge">YOU ARE HERE</span>
-            <div class="node-header">
-              <span class="node-seal">06</span>
-            </div>
-            <h4 class="node-name">Spotify Music Lounge</h4>
-            <p class="node-desc">Real-time listening telemetry, recently played tracks &amp; top song ranks.</p>
-            <div class="node-sketch">
-              <svg viewBox="0 0 100 45" fill="none" stroke="#3a342c" stroke-width="1.2">
-                <circle cx="50" cy="22" r="16" />
-                <path d="M 42 18 Q 50 16 58 19 M 44 23 Q 50 21 56 24 M 46 27 Q 50 26 54 28" stroke="#1DB954"
-                  stroke-width="1.5" />
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="map-modal-footer">
-        <span class="map-footer-hint">Click any blueprint node to teleport immediately to that chapter.</span>
-        <span class="map-coords">PUNE, IN [18.5204° N, 73.8567° E]</span>
-      </div>
-    </div>
-  </div>
+  <dialog class="manuscript-map-modal" id="manuscript-map-modal" aria-labelledby="map-title">
+    <header class="map-modal-header">
+      <h2 id="map-title">Contents</h2>
+      <button type="button" id="map-close-btn" aria-label="Close contents" autofocus>×</button>
+    </header>
+    <nav class="map-nodes-grid" aria-label="Portfolio contents">
+      <button type="button" data-map-dest="hero"><small>00</small>Cover</button>
+    </nav>
+  </dialog>
 
   <!-- Custom Paper Ink Cursor Elements -->
   <div class="ink-cursor-dot" id="ink-cursor-dot"></div>

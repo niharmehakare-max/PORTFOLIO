@@ -1,147 +1,50 @@
-/* ============================================
-   MANUSCRIPT BLUEPRINT MAP (Inspired by art-design-portfolio.vercel.app)
-   Interactive torn-parchment architectural blueprint with pushpins
-   ============================================ */
-
-function initBlueprintMap() {
-  const mapModal = document.getElementById('manuscript-map-modal');
-  const mapBackdrop = document.getElementById('map-backdrop');
-  const mapCloseBtn = document.getElementById('map-close-btn');
-  const navMapBtn = document.getElementById('nav-map-btn');
-  const mobNavMapBtn = document.getElementById('mob-nav-map-btn');
-
-  if (!mapModal) return;
-
-  function openMap() {
-    mapModal.classList.add('active');
-    mapModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-
-    // Update active node state based on open overlays
-    updateCurrentLocationNode();
-
-    if (window.playClickSound) window.playClickSound(480);
-  }
-
-  function closeMap() {
-    mapModal.classList.remove('active');
-    mapModal.setAttribute('aria-hidden', 'true');
-    // Only restore body scroll if no other overlay is open
-    const hasActiveOverlay = document.querySelector('.about-overlay.active');
-    if (!hasActiveOverlay) {
-      document.body.style.overflow = '';
-    }
-  }
-
-  function updateCurrentLocationNode() {
-    const nodes = mapModal.querySelectorAll('.map-node-card');
-    nodes.forEach(n => n.classList.remove('current-location'));
-
-    let activeId = 'hero';
-    if (document.getElementById('about-overlay')?.classList.contains('active')) {
-      activeId = 'about';
-    } else if (document.getElementById('projects-overlay')?.classList.contains('active')) {
-      activeId = 'projects';
-    } else if (document.getElementById('experience-overlay')?.classList.contains('active')) {
-      activeId = 'experience';
-    } else if (document.getElementById('contact-overlay')?.classList.contains('active')) {
-      activeId = 'contact';
-    } else if (document.getElementById('gaming-overlay')?.classList.contains('active')) {
-      activeId = 'gaming';
-    } else if (document.getElementById('spotify-overlay')?.classList.contains('active')) {
-      activeId = 'spotify';
-    }
-
-    const currentCard = mapModal.querySelector(`[data-map-dest="${activeId}"]`);
-    if (currentCard) {
-      currentCard.classList.add('current-location');
-    }
-  }
-
-  // Bind Open/Close
-  if (navMapBtn) {
-    navMapBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openMap();
-    });
-  }
-
-  if (mobNavMapBtn) {
-    mobNavMapBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
-      openMap();
-    });
-  }
-
-  if (mapCloseBtn) {
-    mapCloseBtn.addEventListener('click', () => closeMap());
-  }
-
-  if (mapBackdrop) {
-    mapBackdrop.addEventListener('click', () => closeMap());
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mapModal.classList.contains('active')) {
-      closeMap();
-    }
+// The contents page uses the same chapter order and actions as the header.
+function initBlueprintMap(chapters) {
+  const dialog = document.getElementById('manuscript-map-modal');
+  const links = dialog.querySelector('nav');
+  const home = links.querySelector('button');
+  const close = () => dialog.close();
+  home.addEventListener('click', () => {
+    close();
+    document.querySelector('.about-overlay.active .paper-close')?.click();
   });
 
-  // Wire Map Destination Nodes
-  const destinationCards = mapModal.querySelectorAll('.map-node-card');
-  destinationCards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      e.preventDefault();
-      const dest = card.getAttribute('data-map-dest');
-      closeMap();
-
-      setTimeout(() => {
-        switch (dest) {
-          case 'hero':
-            if (typeof window.closeAbout === 'function') window.closeAbout();
-            if (typeof window.closeProjects === 'function') window.closeProjects();
-            if (typeof window.closeExperience === 'function') window.closeExperience();
-            if (typeof window.closeContact === 'function') window.closeContact();
-            break;
-          case 'about':
-            if (typeof window.openAbout === 'function') window.openAbout();
-            break;
-          case 'projects':
-            if (typeof window.openProjects === 'function') window.openProjects();
-            break;
-          case 'experience':
-            if (typeof window.openExperience === 'function') window.openExperience();
-            break;
-          case 'gaming':
-            if (typeof window.openGamingOverlay === 'function') window.openGamingOverlay();
-            else if (typeof window.openGamingSection === 'function') window.openGamingSection();
-            break;
-          case 'spotify':
-            if (typeof window.openSpotifyOverlay === 'function') window.openSpotifyOverlay();
-            else if (typeof window.openSpotifySection === 'function') window.openSpotifySection();
-            break;
-          case 'contact':
-            if (typeof window.openContact === 'function') window.openContact();
-            break;
-        }
-
-        if (window.spatialWorld && window.spatialWorld.isFull3DMode && typeof window.spatialWorld.navigateToZone === 'function') {
-          window.spatialWorld.navigateToZone(dest);
-        }
-      }, 250);
+  chapters.forEach(([id, title, action], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.mapDest = id;
+    const number = document.createElement('small');
+    number.textContent = String(index + 1).padStart(2, '0');
+    const art = document.querySelector('#' + id + '-overlay .chapter-illustration').cloneNode();
+    art.removeAttribute('class');
+    art.alt = '';
+    button.append(number, title, art);
+    button.addEventListener('click', () => {
+      close();
+      window[action]();
+      document.getElementById(id + '-overlay').focus({ preventScroll: true });
     });
+    links.append(button);
   });
 
+  function openMap(event) {
+    event?.preventDefault();
+    window.closeMobileNav?.();
+    const current = document.querySelector('.about-overlay.active')?.id.split('-')[0] || 'hero';
+    links.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    links.querySelector('[data-map-dest="' + current + '"]').setAttribute('aria-current', 'page');
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  for (const id of ['nav-map-btn', 'mob-nav-map-btn', 'browse-chapters']) {
+    document.getElementById(id)?.addEventListener('click', openMap);
+  }
+  document.getElementById('map-close-btn').addEventListener('click', close);
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
+  });
   window.openBlueprintMap = openMap;
-  window.closeBlueprintMap = closeMap;
-}
-
-// Global initialization
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initBlueprintMap);
-} else {
-  initBlueprintMap();
+  window.closeBlueprintMap = close;
 }

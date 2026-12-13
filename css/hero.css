@@ -1207,9 +1207,9 @@ body.mode-3d-fullscreen .global-scroll-progress {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Base Mobile Hero Dock & BG Torii (Hidden on Desktop) */
+/* Mobile cover controls */
 .mobile-hero-dock,
-.mobile-bg-torii {
+.browse-chapters {
   display: none;
 }
 
@@ -1297,7 +1297,7 @@ body.mode-3d-fullscreen .global-scroll-progress {
     z-index: 10;
   }
 
-  /* Atmospheric Scrim: Seamless Japanese washi mist fading downward, eliminating any awkward cut-off box! */
+  /* Soft paper behind the title */
   .hero-scrim {
     inset: -1.2rem -1.2rem;
     border: none !important;
@@ -1403,18 +1403,6 @@ body.mode-3d-fullscreen .global-scroll-progress {
     animation: heroDockFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
   }
 
-  .mobile-bg-torii {
-    display: block;
-    position: absolute;
-    bottom: calc(2.2rem + var(--sab));
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(88vw, 360px);
-    height: auto;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.85;
-  }
 
   /* Mobile Tactile Channels Bar (Line Art & Washed Parchment with Shades) */
   .mobile-channels-bar {
@@ -1576,15 +1564,6 @@ body.mode-3d-fullscreen .global-scroll-progress {
     display: none !important;
   }
 
-  .mobile-bg-torii {
-    top: 50%;
-    bottom: auto;
-    left: 50%;
-    transform: translate(-50%, -48%);
-    width: min(92vw, 350px);
-    opacity: 0.22;
-    z-index: 0;
-  }
 
   .hero-left {
     width: 100%;
