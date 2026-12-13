@@ -473,7 +473,7 @@ class SpatialWorld3D {
       about: { pos: new THREE.Vector3(-22, 1.85, -12), look: new THREE.Vector3(-28, 1.65, -16), zone: 'Atelier Desk' },
       projects: { pos: new THREE.Vector3(22, 1.85, -12), look: new THREE.Vector3(28, 1.65, -16), zone: 'Project Gallery' },
       gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'Cyber Sanctuary' },
-      studio: { pos: new THREE.Vector3(30, 1.85, -42), look: new THREE.Vector3(36, 1.65, -48), zone: 'CRT Studio Lab' },
+      studio: { pos: new THREE.Vector3(36, 1.85, -44), look: new THREE.Vector3(36, 2, -48), zone: 'CRT Lab · Select a screen to draw' },
       spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'Sound Pavilion' },
       experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'Chronicle Garden' },
       contact: { pos: new THREE.Vector3(0, 1.85, -81.2), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'Ocean Dock' }
@@ -513,6 +513,7 @@ class SpatialWorld3D {
     this.staticColliders = [];
     this.walkableMounds = [];
     this.steppingStonePads = [];
+    this.boardwalkEnds = [-23.75, 22.65];
     this.elevatedTerraces = [];
     this.playerRadius = 0.42;
     this.playerEyeHeight = 1.85;
@@ -539,7 +540,6 @@ class SpatialWorld3D {
     this.origamiCrane = null;
     this.floatingLanterns = [];
     this.floatingKanjis = [];
-    this.orbitingPolyhedra = [];
     this.windChimes = [];
     this.norenCurtains = [];
     this.bambooCulms = [];
@@ -655,8 +655,7 @@ class SpatialWorld3D {
 
     this.photoMode = new PhotoMode(this);
     this.bindEvents();
-    this.isPaused = this.isMobile && !this.isFull3DMode;
-    if (!this.isPaused) this.animate();
+    this.syncAnimation();
     this.isInitialized = true;
     console.log('✓ SpatialWorld3D: Museum-Grade Connected Japanese Atelier Engine Ready.');
   }
@@ -1515,34 +1514,21 @@ class SpatialWorld3D {
     return material;
   }
 
-  getOutlineMaterial(width = 0.028) {
-    const key = `outline_${width.toFixed(3)}`;
-    if (this.procTextures[key]) return this.procTextures[key];
-    const mat = new THREE.MeshBasicMaterial({
-      color: 0x171310,
-      side: THREE.BackSide
-    });
-    mat.customProgramCacheKey = () => 'cartoon_outline_v1';
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uOutlineWidth = { value: width };
-      shader.vertexShader = 'uniform float uOutlineWidth;\n' + shader.vertexShader;
-      shader.vertexShader = shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-         vec3 outDir = normalize(normal + normalize(position + vec3(0.0001)) * 0.25);
-         transformed += outDir * uOutlineWidth;`
-      );
-    };
-    this.procTextures[key] = mat;
-    return mat;
-  }
-
   addCartoonOutline(mesh, width = 0.026) {
-    const outline = new THREE.Mesh(mesh.geometry, this.getOutlineMaterial(width));
-    outline.castShadow = false;
-    outline.receiveShadow = false;
-    mesh.add(outline);
-    return outline;
+    // Bake the same extrusion once in local space so differently sized
+    // outlines on a joint can share one material and one draw call.
+    this.outlineMaterial ??= new THREE.MeshBasicMaterial({ color: 0x171310, side: THREE.BackSide });
+    const geometry = mesh.geometry.clone();
+    const { position, normal } = geometry.attributes;
+    const vertex = new THREE.Vector3(), direction = new THREE.Vector3(), surface = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      vertex.fromBufferAttribute(position, i);
+      direction.copy(vertex).addScalar(0.0001).normalize().multiplyScalar(0.25);
+      direction.add(surface.fromBufferAttribute(normal, i)).normalize();
+      vertex.addScaledVector(direction, width);
+      position.setXYZ(i, vertex.x, vertex.y, vertex.z);
+    }
+    mesh.add(new THREE.Mesh(geometry, this.outlineMaterial));
   }
 
   // Tileable photographic surfaces from Poly Haven's CC0 scans. Height maps use linear data.
@@ -1871,7 +1857,9 @@ class SpatialWorld3D {
         for (const [name, attribute] of Object.entries(source.attributes)) geometry.setAttribute(name, attribute);
         geometry.groups = source.groups;
         if (!source.boundingBox) source.computeBoundingBox();
-        bounds.copy(source.boundingBox);
+        // The source geometry isn't itself an instance. Including its origin
+        // makes distant batches intersect the camera even when wholly behind it.
+        bounds.makeEmpty();
         for (let i = 0; i < mesh.count; i++) {
           mesh.getMatrixAt(i, instanceTransform);
           bounds.union(instanceBounds.copy(source.boundingBox).applyMatrix4(instanceTransform));
@@ -1898,7 +1886,7 @@ class SpatialWorld3D {
     this.updateSceneBudget(true);
   }
 
-  mergeStationaryMeshes(objects) {
+  mergeStationaryMeshes(objects, parent = this.scene, material = objects[0].material) {
     let vertexCount = 0, indexCount = 0;
     for (const { geometry } of objects) {
       vertexCount += geometry.attributes.position.count;
@@ -1907,22 +1895,27 @@ class SpatialWorld3D {
     const positions = new Float32Array(vertexCount * 3);
     const normals = new Float32Array(vertexCount * 3);
     const uvs = new Float32Array(vertexCount * 2);
+    const colors = material.vertexColors ? new Float32Array(vertexCount * 3) : null;
+    const inverse = parent === this.scene ? null : parent.matrixWorld.clone().invert();
+    const local = new THREE.Matrix4();
     const indices = vertexCount > 65535 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);
     const vertex = new THREE.Vector3();
     const normalMatrix = new THREE.Matrix3();
     let offset = 0, indexOffset = 0;
     for (const mesh of objects) {
-      const { geometry, matrixWorld } = mesh;
+      const { geometry } = mesh;
+      const transform = inverse ? local.multiplyMatrices(inverse, mesh.matrixWorld) : mesh.matrixWorld;
       const { position, normal, uv } = geometry.attributes;
-      normalMatrix.getNormalMatrix(matrixWorld);
+      normalMatrix.getNormalMatrix(transform);
       for (let i = 0; i < position.count; i++) {
-        vertex.fromBufferAttribute(position, i).applyMatrix4(matrixWorld).toArray(positions, (offset + i) * 3);
+        vertex.fromBufferAttribute(position, i).applyMatrix4(transform).toArray(positions, (offset + i) * 3);
+        if (colors) mesh.material.color.toArray(colors, (offset + i) * 3);
         vertex.fromBufferAttribute(normal, i).applyNormalMatrix(normalMatrix).toArray(normals, (offset + i) * 3);
         uvs[(offset + i) * 2] = uv.getX(i);
         uvs[(offset + i) * 2 + 1] = uv.getY(i);
       }
       const count = geometry.index?.count ?? position.count;
-      const mirrored = matrixWorld.determinant() < 0;
+      const mirrored = transform.determinant() < 0;
       for (let i = 0; i < count; i++) {
         const j = mirrored ? Math.floor(i / 3) * 3 + (2 - i % 3) : i;
         indices[indexOffset++] = offset + (geometry.index ? geometry.index.getX(j) : j);
@@ -1934,13 +1927,14 @@ class SpatialWorld3D {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    if (colors) geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.setIndex(new THREE.BufferAttribute(indices, 1));
     geometry.computeBoundingSphere();
-    const batch = new THREE.Mesh(geometry, objects[0].material);
+    const batch = new THREE.Mesh(geometry, material);
     batch.castShadow = objects[0].castShadow;
     batch.receiveShadow = objects[0].receiveShadow;
     batch.matrixAutoUpdate = false;
-    this.scene.add(batch);
+    parent.add(batch);
     return batch;
   }
 
@@ -1948,6 +1942,9 @@ class SpatialWorld3D {
     const eye = this.camera.position;
     if (!force && this.budgetPosition.distanceToSquared(eye) < 2.25) return;
     this.budgetPosition.copy(eye);
+    if (this.loadDojoArt && eye.distanceToSquared(this.waypoints.gaming.pos) < 50 ** 2) {
+      this.loadDojoArt();
+    }
     for (const item of this.distanceDetails) {
       item.mesh.visible = item.position.distanceToSquared(eye) < item.distance ** 2;
     }
@@ -2057,7 +2054,8 @@ class SpatialWorld3D {
     this.skyDome = new THREE.Mesh(skyGeometry, new THREE.MeshBasicMaterial({
       color: this.scene.fog.color, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false
     }));
-    this.skyDome.renderOrder = -1;
+    // Draw the sky after opaque surfaces so depth testing skips covered pixels.
+    this.skyDome.renderOrder = 1;
     this.scene.add(this.skyDome);
     this.setGardenSky('day');
   }
@@ -2482,6 +2480,23 @@ class SpatialWorld3D {
     headPivot.add(headCore);
     avatar.add(headPivot);
 
+    // Keep the skeleton, textured face, shirt and transparent glasses independent.
+    // The solid parts of each joint share toon shading and carry their own colors.
+    avatar.updateMatrixWorld(true);
+    const solid = this.createToonMat({ vertexColors: true });
+    for (const joint of [leftLeg, rightLeg, leftArm, rightArm, torsoGroup, headPivot]) {
+      const outlines = [], casters = [], details = [];
+      joint.traverse(part => {
+        if (part.material === this.outlineMaterial) outlines.push(part);
+        else if (part.material?.isMeshToonMaterial && !part.material.map) {
+          (part.castShadow ? casters : details).push(part);
+        }
+      });
+      if (outlines.length > 1) this.mergeStationaryMeshes(outlines, joint);
+      if (casters.length > 1) this.mergeStationaryMeshes(casters, joint, solid);
+      if (details.length > 1) this.mergeStationaryMeshes(details, joint, solid);
+    }
+
     this.scene.add(avatar);
     this.playerAvatar = avatar;
     this.avatarParts = { leftLeg, rightLeg, leftArm, rightArm, torsoGroup, headPivot, shadowDisc };
@@ -2662,13 +2677,13 @@ class SpatialWorld3D {
     // 3. Individual Tobi-ishi Stepping Stones
     for (let i = 0; i < this.steppingStonePads.length; i++) {
       const s = this.steppingStonePads[i];
-      if (Math.hypot(x - s.x, z - s.z) <= s.r + 0.12) consider(s.y);
+      if ((x - s.x) ** 2 + (z - s.z) ** 2 <= (s.r + 0.12) ** 2) consider(s.y);
     }
 
     // 4. Grand Promenade, Entrance Threshold & East/West Boardwalks
     if (Math.abs(x) <= 2.02 && z >= -77.3 && z <= 18.5) consider(0.14);
     if (Math.abs(x) <= 2.85 && Math.abs(z - 0.1) <= 0.72) consider(0.09);
-    if (Math.abs(z + 16) <= 1.38 && Math.abs(x) >= 1.8 && Math.abs(x) <= 26.2) consider(0.14);
+    if (Math.abs(z + 16) <= 1.38 && x >= this.boardwalkEnds[0] && x <= this.boardwalkEnds[1]) consider(0.14);
 
     // 5. Tsukubai Stone Terrace
     if (Math.hypot(x + 5.2, z + 7.5) <= 2.55) consider(0.09);
@@ -2930,44 +2945,34 @@ class SpatialWorld3D {
     const stoneMat = this.getGardenMaterial('mossy');
     const mossRimMat = this.getGardenMaterial('grass');
     const steppingStones = [];
-    const pushPath = (pts, baseR, modR, spanR, rotStep) => {
-      pts.forEach(([x, z], i) => {
-        steppingStones.push({ x, z, radius: baseR + (i % modR) * spanR, rotation: i * rotStep });
-      });
-    };
-
-    pushPath([
-      [-2.4, 4.0], [-4.8, 2.0], [-7.5, 0.0], [-10.8, -2.2], [-14.5, -4.8],
-      [-18.2, -7.5], [-21.8, -10.5], [-25.2, -13.5], [-27.5, -15.5]
-    ], 0.45, 3, 0.04, 0.5);
-    pushPath([
-      [2.4, 4.0], [4.8, 2.0], [7.5, 0.0], [10.8, -2.2], [14.5, -4.8],
-      [18.2, -7.5], [21.8, -10.5], [25.2, -13.5], [27.5, -15.5]
-    ], 0.46, 2, 0.04, 0.7);
-    pushPath([
-      [28.5, -18.5], [29.8, -22.0], [31.2, -26.0], [32.6, -30.5],
-      [33.8, -35.0], [34.8, -39.5], [35.5, -44.0]
-    ], 0.48, 1, 0, 0.6);
-    pushPath([
-      [-28.5, -18.5], [-29.8, -22.0], [-31.0, -26.0], [-32.0, -30.5],
-      [-32.8, -35.0], [-33.4, -39.5], [-33.8, -44.0]
-    ], 0.48, 1, 0, 0.4);
-    pushPath([
-      [-31.0, -52.0], [-26.5, -57.0], [-21.5, -62.0], [-16.0, -66.5],
-      [-10.5, -70.5], [-5.5, -74.0], [-2.4, -76.5]
-    ], 0.48, 1, 0, 0.5);
-    pushPath([
-      [33.0, -52.0], [28.5, -57.0], [23.5, -62.0], [18.0, -66.5],
-      [12.5, -70.5], [6.5, -74.0], [2.4, -76.5]
-    ], 0.48, 1, 0, 0.7);
-    pushPath([
-      [-2.8, -24.0], [-6.5, -24.8], [-11.0, -25.5], [-16.0, -26.2],
-      [-21.0, -26.8], [-26.0, -27.4], [-31.0, -27.9], [-36.0, -28.3], [-40.0, -28.7]
-    ], 0.48, 2, 0.04, 0.55);
-    pushPath([
-      [2.8, -24.0], [6.5, -24.8], [11.0, -25.5], [16.0, -26.2],
-      [21.0, -26.8], [26.0, -27.4], [31.0, -27.9], [36.0, -28.3], [41.0, -28.7]
-    ], 0.48, 2, 0.04, 0.65);
+    // Share junctions with the map. End each trail at a front step or another trail,
+    // passing outside the fenced garden and around the ends of the koi river.
+    this.gardenPaths = [
+      [[-2.25, 5.1], [-4.9, 3.6], [-8, 0], [-14, -6.5], [-22, -10], [-27.2, -11.8]],
+      [[2.25, 4], [8, 0], [14, -6.5], [22, -10], [26.8, -12.9]],
+      [[-2.3, -22], [-12, -22.5], [-20, -22], [-30, -22], [-38, -22.6], [-42, -24.95]],
+      [[2.3, -22], [12, -22.5], [20, -22], [30, -22], [39, -22.6], [44, -24.95]],
+      [[-20, -17.65], [-20, -22]],
+      [[20, -17.65], [20, -22]],
+      [[-30, -22], [-31, -31], [-32, -38], [-33, -43], [-34, -46.65]],
+      [[30, -22], [31, -31], [33, -38], [34.6, -43], [34.6, -44.2]],
+      [[-33, -43], [-27, -45], [-26, -52], [-26, -57], [-23, -63], [-19, -70], [-10, -74], [-2.35, -74]],
+      [[34.6, -43], [29, -45], [27, -52], [26, -57], [23, -63], [19, -70], [10, -74], [2.35, -74]]
+    ];
+    for (const path of this.gardenPaths) {
+      for (let i = 1; i < path.length; i++) {
+        const [x0, z0] = path[i - 1];
+        const [x1, z1] = path[i];
+        const count = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.16));
+        for (let j = i === 1 ? 0 : 1; j <= count; j++) {
+          const x = x0 + (x1 - x0) * j / count;
+          const z = z0 + (z1 - z0) * j / count;
+          if (steppingStones.some(st => (x - st.x) ** 2 + (z - st.z) ** 2 < 0.8)) continue;
+          const n = steppingStones.length;
+          steppingStones.push({ x, z, radius: 0.47 + (n % 3) * 0.025, rotation: n * 0.71 });
+        }
+      }
+    }
 
     const slabGeo = new THREE.CylinderGeometry(1, 1.15, 0.1, 8);
     const mossRimGeo = new THREE.TorusGeometry(0.95, 0.08, 5, 8, Math.PI);
@@ -3005,11 +3010,11 @@ class SpatialWorld3D {
     const moundLocations = [
       [-38.0, -52.0, 3.2, 0.9], [-42.5, -45.0, 2.8, 0.8], // Zen Pagoda Flank
       [-12.5, 8.0, 3.4, 0.9], [-8.0, 12.0, 2.6, 0.7],     // Entrance Sakura Base
-      [32.5, -14.0, 3.0, 0.8], [24.5, -18.0, 2.5, 0.6],    // Gallery Poles
+      [32.5, -14.0, 3.0, 0.8], [25.7, -20.0, 1.4, 0.5],    // Gallery Poles
       [-32.5, -14.0, 2.9, 0.8],                            // Atelier Border
-      [42.0, -46.0, 3.1, 0.9],                             // CRT Lab Flank
-      [-46.0, -32.0, 3.2, 0.9], [-44.0, -24.0, 2.7, 0.8], // Spotify Sound Pavilion Border
-      [48.0, -32.0, 3.2, 0.9], [46.0, -24.0, 2.7, 0.8],   // Gaming Dojo Flank
+      [43.5, -46.0, 2.4, 0.9],                             // CRT Lab Flank
+      [-46.0, -32.0, 3.2, 0.9], [-47.0, -24.0, 2.7, 0.8], // Spotify Sound Pavilion Border
+      [48.0, -32.0, 3.2, 0.9], [49.0, -24.0, 2.7, 0.8],   // Gaming Dojo Flank
       [-6.0, -42.0, 2.8, 0.7], [6.0, -42.0, 2.8, 0.7],     // Azumaya surroundings
       [-6.0, -62.0, 2.6, 0.6], [6.0, -62.0, 2.6, 0.6]      // Dock approach
     ];
@@ -3299,7 +3304,7 @@ class SpatialWorld3D {
     const bambooGreenMat = this.getGardenMaterial('bamboo');
     const cedarMat = this.getGardenMaterial('cedar');
 
-    // 1. Natural Winding Stream Path Curves (Tsukubai -> Courtyard -> Koi Pond)
+    // 1. Winding stream from the basin to the garden pool
     const streamPoints = [
       new THREE.Vector3(-6.2, 0.02, -7.5),
       new THREE.Vector3(-4.8, 0.02, -11.0),
@@ -3324,7 +3329,7 @@ class SpatialWorld3D {
         const len = Math.hypot(normX, normZ) || 1;
         const nx = normX / len;
         const nz = normZ / len;
-        // Taper start gently beneath Tsukubai stone basin and flare smoothly at Koi margin
+        // Taper beneath the basin and pool
         const taper = u < 0.08 ? 0.55 + (u / 0.08) * 0.45 : (u > 0.92 ? 1.0 - ((u - 0.92) / 0.08) * 0.25 : 1.0);
         const hw = halfWidth * taper;
         positions.push(pt.x - nx * hw, yOffset, pt.z - nz * hw);
@@ -3404,40 +3409,26 @@ class SpatialWorld3D {
       });
     });
 
-    // 3. Miniature Arched Wooden Stream Footbridge (橋 Hashi) at [-2.6, 0, -17.5]
-    const miniBridgeGroup = new THREE.Group();
-    miniBridgeGroup.position.set(-2.6, 0, -17.5);
-    miniBridgeGroup.rotation.y = -0.4;
-
-    const bArchCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-1.4, 0.08, 0),
-      new THREE.Vector3(0, 0.42, 0),
-      new THREE.Vector3(1.4, 0.08, 0)
-    );
-    const bArch = new THREE.Mesh(new THREE.TubeGeometry(bArchCurve, 16, 0.06, 6, false), cedarMat);
-    miniBridgeGroup.add(bArch);
-
-    for (let i = 0; i <= 10; i++) {
-      const u = i / 10;
-      const pt = bArchCurve.getPoint(u);
-      const plank = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 1.2), cedarMat);
-      plank.position.set(pt.x, pt.y + 0.04, 0);
-      plank.castShadow = true;
-      plank.receiveShadow = true;
-      miniBridgeGroup.add(plank);
+    // The west boardwalk already crosses the stream. Frame that crossing with
+    // rails and posts instead of a second skewed deck hanging over the bank.
+    for (const z of [-17.25, -14.75]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.08), cedarMat);
+      rail.position.set(-3.35, 0.7, z);
+      streamGroup.add(rail);
+      for (const x of [-4.55, -3.35, -2.15]) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.76, 0.1), cedarMat);
+        post.position.set(x, 0.39, z);
+        streamGroup.add(post);
+      }
+      this.addBoxCollider(-3.35, z, 1.3, 0.05, 0, 0.75);
     }
-
-    [-0.58, 0.58].forEach(oz => {
-      const mRailCurve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(-1.4, 0.48, oz),
-        new THREE.Vector3(0, 0.82, oz),
-        new THREE.Vector3(1.4, 0.48, oz)
-      );
-      const mRail = new THREE.Mesh(new THREE.TubeGeometry(mRailCurve, 12, 0.025, 6, false), cedarMat);
-      miniBridgeGroup.add(mRail);
-    });
-
-    streamGroup.add(miniBridgeGroup);
+    for (const [radius, y, material] of [[1.65, 0.014, riverbedMat], [1.44, 0.028, waterMat]]) {
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), material);
+      pool.rotation.x = -Math.PI / 2;
+      pool.scale.y = 0.8;
+      pool.position.set(-5.5, y, -29.5);
+      streamGroup.add(pool);
+    }
     this.scene.add(streamGroup);
   }
 
@@ -3449,56 +3440,37 @@ class SpatialWorld3D {
     const cedarMat = this.getGardenMaterial('cedar');
     const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x382f27, metalness: 0.6, roughness: 0.4 });
     const bDummy = new THREE.Object3D();
-    const bwPlankGeo = new THREE.BoxGeometry(0.55, 0.02, 2.6);
-
-    // 1. West Branch: Grand Promenade -> Atelier Pavilion (z = -16, instanced planks)
-    const westXs = [];
-    for (let x = -1.9; x >= -26.0; x -= 0.6) westXs.push(x);
-    const westPlanks = new THREE.InstancedMesh(bwPlankGeo, cedarMat, westXs.length);
-    westPlanks.receiveShadow = true;
-    westPlanks.frustumCulled = false;
-    westXs.forEach((x, idx) => {
-      bDummy.position.set(x, 0.13, -16);
-      bDummy.updateMatrix();
-      westPlanks.setMatrixAt(idx, bDummy.matrix);
-    });
-    westPlanks.instanceMatrix.needsUpdate = true;
-    boardwalkGroup.add(westPlanks);
-
-    const westBeams = new THREE.Mesh(new THREE.BoxGeometry(24.2, 0.1, 2.5), cedarMat);
-    westBeams.position.set(-14.0, 0.06, -16);
-    westBeams.receiveShadow = true;
-    boardwalkGroup.add(westBeams);
-
-    // 2. East Branch: Grand Promenade -> Clothesline Gallery (z = -16, instanced planks)
-    const eastXs = [];
-    for (let x = 1.9; x <= 26.0; x += 0.6) eastXs.push(x);
-    const eastPlanks = new THREE.InstancedMesh(bwPlankGeo, cedarMat, eastXs.length);
-    eastPlanks.receiveShadow = true;
-    eastPlanks.frustumCulled = false;
-    eastXs.forEach((x, idx) => {
-      bDummy.position.set(x, 0.13, -16);
-      bDummy.updateMatrix();
-      eastPlanks.setMatrixAt(idx, bDummy.matrix);
-    });
-    eastPlanks.instanceMatrix.needsUpdate = true;
-    boardwalkGroup.add(eastPlanks);
-
-    const eastBeams = new THREE.Mesh(new THREE.BoxGeometry(24.2, 0.1, 2.5), cedarMat);
-    eastBeams.position.set(14.0, 0.06, -16);
-    eastBeams.receiveShadow = true;
-    boardwalkGroup.add(eastBeams);
+    // Fit the last plank against each platform without overlapping the promenade.
+    const plankGeo = new THREE.BoxGeometry(1, 0.02, 2.6);
+    for (const end of this.boardwalkEnds) {
+      const direction = Math.sign(end);
+      const length = Math.abs(end) - 1.9;
+      const count = Math.round(length / 0.6);
+      const step = length / count;
+      const planks = new THREE.InstancedMesh(plankGeo, cedarMat, count);
+      planks.receiveShadow = true;
+      bDummy.scale.x = step - 0.04;
+      for (let i = 0; i < count; i++) {
+        bDummy.position.set(direction * (1.9 + step * (i + 0.5)), 0.13, -16);
+        bDummy.updateMatrix();
+        planks.setMatrixAt(i, bDummy.matrix);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(length, 0.1, 2.5), cedarMat);
+      beam.position.set(direction * (1.9 + length / 2), 0.06, -16);
+      beam.receiveShadow = true;
+      boardwalkGroup.add(beam, planks);
+    }
 
     // 3. Hanging Bronze Temple Lanterns (Tsuridōrō 吊灯籠) along Walkways
     const lanternCoords = [
       { x: -7.5, y: 2.4, z: -17.2 },
       { x: -16.0, y: 2.4, z: -17.2 },
-      { x: -24.0, y: 2.4, z: -17.2 },
+      { x: -22.4, y: 2.4, z: -17.2 },
       { x: 7.5, y: 2.4, z: -17.2 },
       { x: 16.0, y: 2.4, z: -17.2 },
-      { x: 24.0, y: 2.4, z: -17.2 },
-      { x: 0, y: 2.4, z: -25.0 },
-      { x: 0, y: 2.4, z: -44.0 }
+      { x: 22.2, y: 2.4, z: -17.2 },
+      { x: -1.8, y: 2.4, z: -25.0 },
+      { x: 1.8, y: 2.4, z: -43.0 }
     ];
 
     lanternCoords.forEach((lc) => {
@@ -3591,7 +3563,7 @@ class SpatialWorld3D {
 
         const bench = new THREE.Mesh(new THREE.BoxGeometry(dist * 0.95, 0.08, 0.35), cedarMat);
         bench.position.set(mx, 0.55, mz);
-        bench.rotation.y = rotY;
+        bench.rotation.y = rotY - Math.PI / 2;
         bench.receiveShadow = true;
         gazeboGroup.add(bench);
 
@@ -3620,18 +3592,19 @@ class SpatialWorld3D {
     hoju.position.y = 5.55;
     gazeboGroup.add(hoju);
 
-    // 4. Central Sunken Fire Hearth (Irori 囲炉裏)
+    // Keep the path between the two open sides clear of the hearth.
+    const hearthX = -1.36;
     const irori = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 1.2), stoneMat);
-    irori.position.set(0, 0.35, 0);
+    irori.position.set(hearthX, 0.35, 0);
     gazeboGroup.add(irori);
 
     const ash = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.04, 0.9), new THREE.MeshStandardMaterial({ color: 0x5c534b }));
-    ash.position.set(0, 0.42, 0);
+    ash.position.set(hearthX, 0.42, 0);
     gazeboGroup.add(ash);
 
     // Cast Iron Teakettle (Chagama 茶釜) with Jizai-kagi Hanging Hook
     const kettle = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.36, 12), bronzeMat);
-    kettle.position.set(0, 0.65, 0);
+    kettle.position.set(hearthX, 0.65, 0);
     kettle.castShadow = true;
     kettle.userData = { isTeaKettle: true, label: 'Inspect Boiling Chagama Teakettle' };
     gazeboGroup.add(kettle);
@@ -3639,12 +3612,12 @@ class SpatialWorld3D {
 
     // Bamboo hanging rod (Jizai-kagi)
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.6, 6), darkCedarMat);
-    rod.position.set(0, 2.15, 0);
+    rod.position.set(hearthX, 2.15, 0);
     gazeboGroup.add(rod);
 
     // Glowing Charcoal Ember Point Light
     const emberLight = new THREE.PointLight(0xff6622, 1.5, 6, 1.5);
-    emberLight.position.set(0, 0.5, 0);
+    emberLight.position.set(hearthX, 0.5, 0);
     gazeboGroup.add(emberLight);
     this.candleLights.push(emberLight);
 
@@ -3673,7 +3646,7 @@ class SpatialWorld3D {
     kakehi.position.set(-3.2, 0.65, 2.4);
     gazeboGroup.add(kakehi);
 
-    this.addBoxCollider(0, -34, 0.68, 0.68, 0.25, 2.2);
+    this.addBoxCollider(hearthX, -34, 0.68, 0.68, 0.25, 2.2);
     this.addCircleCollider(-2.8, -31.6, 0.5, 0, 1.2);
     this.scene.add(gazeboGroup);
   }
@@ -4061,7 +4034,7 @@ class SpatialWorld3D {
     const fireboxMat = new THREE.MeshBasicMaterial({ color: 0xffc05c });
 
     const coords = [];
-    const promenadeZ = [-8, -16, -24, -32, -42, -58, -68, -76];
+    const promenadeZ = [-8, -12, -24, -32, -42, -58, -68, -76];
     promenadeZ.forEach(z => {
       coords.push([-2.4, z], [2.4, z]);
     });
@@ -4290,7 +4263,7 @@ class SpatialWorld3D {
      ============================================ */
   buildGuideposts() {
     const postGroup = new THREE.Group();
-    postGroup.position.set(0, 0, -3.5);
+    postGroup.position.set(2.5, 0, -3.5);
 
     const darkCedarMat = this.getGardenMaterial('dark');
     const stoneMat = this.getGardenMaterial('mossy');
@@ -4367,7 +4340,7 @@ class SpatialWorld3D {
       this.clickableObjects.push(armMesh);
     });
 
-    this.addCircleCollider(0, -3.5, 0.48, 0, 3.0);
+    this.addCircleCollider(postGroup.position.x, postGroup.position.z, 0.48, 0, 3.0);
     this.scene.add(postGroup);
   }
 
@@ -7279,6 +7252,17 @@ class SpatialWorld3D {
     backAccentBar.position.set(0, 4.08, -2.62);
     dojoGroup.add(backAccentBar);
 
+    // Start the full-resolution artwork on approach or on a direct teleport.
+    const plaques = [];
+    this.loadDojoArt = () => {
+      this.loadDojoArt = null;
+      for (const { file, draw } of plaques) {
+        const art = new Image();
+        art.decoding = 'async';
+        art.onload = () => draw(art);
+        art.src = `assets/gaming/${file}`;
+      }
+    };
     const createGameWallPlaque = (cfg, w, h, x, y, z) => {
       const c = document.createElement('canvas');
       c.width = 512;
@@ -7333,9 +7317,7 @@ class SpatialWorld3D {
       };
 
       drawPlaque(null);
-      const artImg = new Image();
-      artImg.onload = () => drawPlaque(artImg);
-      artImg.src = `assets/gaming/${cfg.file}`;
+      plaques.push({ file: cfg.file, draw: drawPlaque });
 
       const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.06), cyberDarkMat);
       plaqueFrame.position.set(x, y, z);
@@ -7765,13 +7747,18 @@ class SpatialWorld3D {
     lsctx.font = 'bold 34px monospace';
     lsctx.textAlign = 'center';
     lsctx.textBaseline = 'middle';
-    lsctx.fillText('工房 // RETRO CRT LAB', 256, 48);
+    lsctx.fillText('RETRO CRT LAB', 256, 48);
     const labSign = new THREE.Mesh(
       new THREE.BoxGeometry(3.0, 0.48, 0.09),
-      new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(labSignCanvas) })
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(labSignCanvas), toneMapped: false })
     );
     labSign.position.set(0, 4.35, 2.35);
     labGroup.add(labSign);
+    const makeEditable = (mesh, index) => {
+      mesh.userData = { targetChapter: 'studio', targetProject: index, isCRT: true, label: 'Draw pixel art' };
+      this.clickableObjects.push(mesh);
+    };
+    makeEditable(labSign, 1);
 
     const tubeLightBar = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.8, 8), phosphorGreenMat);
     tubeLightBar.rotation.z = Math.PI / 2;
@@ -7807,12 +7794,10 @@ class SpatialWorld3D {
 
     // 2. 3 Sculpted Retro CRT Monitors arranged in arc (Bezel rim + Rear Cathode Neck + Screen)
     const crtConfigs = [
-      { x: -1.65, rotY: 0.28, title: 'ARCHITECH AST + MCP', color: '#4ee068', project: 'architech' },
-      { x: 0, rotY: 0, title: 'IEEE MALWARE & SDN', color: '#ffb347', project: 'cpcnt' },
-      { x: 1.65, rotY: -0.28, title: 'TF / SKLEARN AGRI AI', color: '#4ee068', project: 'agrisaksham' }
+      { x: -1.65, rotY: 0.28 }, { x: 0, rotY: 0 }, { x: 1.65, rotY: -0.28 }
     ];
 
-    crtConfigs.forEach((cfg) => {
+    crtConfigs.forEach((cfg, index) => {
       const crtGroup = new THREE.Group();
       crtGroup.position.set(cfg.x, 1.5, 0.1);
       crtGroup.rotation.y = cfg.rotY;
@@ -7827,29 +7812,16 @@ class SpatialWorld3D {
       cathodeRear.position.set(0, 0.58, -0.45);
       crtGroup.add(cathodeRear);
 
-      // Curved Screen
-      const screenCanvas = document.createElement('canvas');
-      screenCanvas.width = 256;
-      screenCanvas.height = 192;
-      const ctx = screenCanvas.getContext('2d');
-      ctx.fillStyle = '#091109';
-      ctx.fillRect(0, 0, 256, 192);
-      ctx.fillStyle = cfg.color;
-      ctx.font = 'bold 15px monospace';
-      ctx.fillText(`> ${cfg.title}`, 12, 30);
-      ctx.font = '12px monospace';
-      ctx.fillText('> STATUS: ACTIVE 60FPS', 12, 58);
-      ctx.fillText('> AST NODES: 1,420 OK', 12, 82);
-      ctx.fillText('> LATENCY: 12ms // PUNE', 12, 106);
-      ctx.fillText('> PRESS DIAGNOSTIC', 12, 150);
-
-      const screenTexture = new THREE.CanvasTexture(screenCanvas);
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.74), new THREE.MeshBasicMaterial({ map: screenTexture }));
+      const monitor = PixelStudio.monitor(index);
+      this.crtMonitors.push(monitor);
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.08, 0.81),
+        new THREE.MeshBasicMaterial({ map: monitor.texture, toneMapped: false })
+      );
       screen.position.set(0, 0.60, 0.34);
-      screen.userData = { targetChapter: 'studio', targetProject: cfg.project, isCRT: true, label: `Run Diagnostic: ${cfg.title}` };
       crtGroup.add(screen);
-      this.clickableObjects.push(screen);
-      this.crtMonitors.push({ canvas: screenCanvas, ctx, texture: screenTexture, color: cfg.color });
+      makeEditable(housing, index);
+      makeEditable(screen, index);
 
       const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.16, 12), metalMat);
       stand.position.y = 0.08;
@@ -7873,6 +7845,8 @@ class SpatialWorld3D {
     oscCanvas.width = 128;
     oscCanvas.height = 128;
     const octx = oscCanvas.getContext('2d');
+    octx.fillStyle = '#061106';
+    octx.fillRect(0, 0, 128, 128);
     const oscTexture = new THREE.CanvasTexture(oscCanvas);
 
     const oscMesh = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.65, 0.7), crtBodyMat);
@@ -7886,8 +7860,8 @@ class SpatialWorld3D {
       labGroup.add(knob);
     });
 
-    const oscScreen = new THREE.Mesh(new THREE.CircleGeometry(0.24, 16), new THREE.MeshBasicMaterial({ map: oscTexture }));
-    oscScreen.position.set(2.2, 1.82, 0.56);
+    const oscScreen = new THREE.Mesh(new THREE.CircleGeometry(0.19, 16), new THREE.MeshBasicMaterial({ map: oscTexture }));
+    oscScreen.position.set(2.34, 1.82, 0.56);
     labGroup.add(oscScreen);
     this.oscilloscope = { canvas: oscCanvas, ctx: octx, texture: oscTexture };
 
@@ -7966,14 +7940,14 @@ class SpatialWorld3D {
     const bookColors = [0x8c2a22, 0x1d4a2d, 0x1c2833, 0xb58d3d];
     bookColors.forEach((bColor, bIdx) => {
       const book = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.09, 0.95), new THREE.MeshStandardMaterial({ color: bColor, roughness: 0.7 }));
-      book.position.set(-2.0, 1.54 + (bIdx * 0.095), 0.75);
+      book.position.set(-2.37, 1.54 + (bIdx * 0.095), 0.75);
       book.rotation.y = (bIdx % 2 === 0 ? 0.08 : -0.06);
       labGroup.add(book);
     });
 
     // 9. Green Banker's Desk Lamp with Brass Arm
     const lampGroup = new THREE.Group();
-    lampGroup.position.set(1.7, 1.5, 0.75);
+    lampGroup.position.set(2.52, 1.5, 0.98);
 
     const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0xb58d3d, metalness: 0.8 }));
     lampGroup.add(lBase);
@@ -8030,7 +8004,7 @@ class SpatialWorld3D {
 
     // 11. Breadboard Circuit with Blinking Multi-Color LEDs
     const bbGroup = new THREE.Group();
-    bbGroup.position.set(-0.6, 1.5, 0.75);
+    bbGroup.position.set(-1.58, 1.5, 0.93);
 
     const bbBase = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.025, 0.35), new THREE.MeshStandardMaterial({ color: 0xf5f5f5, roughness: 0.5 }));
     bbGroup.add(bbBase);
@@ -8049,38 +8023,40 @@ class SpatialWorld3D {
     const diskColors = [0x1e88e5, 0x43a047, 0xd81b60];
     diskColors.forEach((dcol, di) => {
       const disk = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.24), new THREE.MeshStandardMaterial({ color: dcol, roughness: 0.6 }));
-      disk.position.set(0.48, 1.51 + di * 0.018, 0.8);
+      disk.position.set(1.45, 1.51 + di * 0.018, 0.94);
       disk.rotation.y = di * 0.12;
-      bbGroup.add(disk);
+      labGroup.add(disk);
     });
 
     labGroup.add(bbGroup);
 
-    // Orbiting 3D Holographic Polyhedral Code Wireframes
-    const polyGeoList = [
-      new THREE.DodecahedronGeometry(0.35),
-      new THREE.IcosahedronGeometry(0.38),
-      new THREE.OctahedronGeometry(0.32),
-      new THREE.TetrahedronGeometry(0.30)
-    ];
-
-    polyGeoList.forEach((geo, idx) => {
-      const mat = new THREE.MeshStandardMaterial({
-        color: idx % 2 === 0 ? 0x4ee068 : 0x961a14,
-        roughness: 0.3,
-        metalness: 0.8,
-        wireframe: true
-      });
-      const polyMesh = new THREE.Mesh(geo, mat);
-      labGroup.add(polyMesh);
-      this.orbitingPolyhedra.push({
-        mesh: polyMesh,
-        speed: 0.8 + idx * 0.35,
-        radius: 1.8 + idx * 0.6,
-        phase: idx * 1.5,
-        height: 2.8 + (idx % 2 * 0.6)
-      });
-    });
+    // A dark slatted back wall gives the pixels contrast against the daytime sky.
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(7.4, 4.3, 0.14), metalMat);
+    wall.position.set(0, 2.33, -2.5);
+    labGroup.add(wall);
+    this.addBoxCollider(36, -50.5, 3.7, 0.08, 0.18, 4.5);
+    for (let i = 0; i < 12; i++) {
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.24, 0.08), darkWoodMat);
+      slat.position.set(0, 0.38 + i * 0.36, -2.38);
+      labGroup.add(slat);
+    }
+    const prompt = document.createElement('canvas');
+    prompt.width = 768;
+    prompt.height = 96;
+    const ctx = prompt.getContext('2d');
+    ctx.fillStyle = '#080e18';
+    ctx.fillRect(0, 0, 768, 96);
+    ctx.fillStyle = '#adffcf';
+    ctx.font = 'bold 40px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SELECT A SCREEN TO DRAW', 384, 62);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.575),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(prompt), toneMapped: false }));
+    panel.position.set(0, 3.35, -0.2);
+    labGroup.add(panel);
+    makeEditable(panel, 1);
+    makeEditable(kbBase, 1);
+    makeEditable(tableTop, 1);
 
     [[-3.7, -2.5], [3.7, -2.5], [-3.7, 2.3], [3.7, 2.3]].forEach(([px, pz]) => {
       this.addCircleCollider(36 + px, -48 + pz, 0.28, 0.15, 4.8);
@@ -9310,155 +9286,115 @@ class SpatialWorld3D {
     const codeEl = document.getElementById('diegetic-code');
     const sealEl = document.getElementById('diegetic-seal');
     const metricsEl = document.getElementById('diegetic-metrics');
-    const testBtn = document.getElementById('diegetic-test-btn');
+    const editor = document.getElementById('crt-editor');
     const expandBtn = document.getElementById('diegetic-expand-btn');
 
     const projectData = {
       architech: {
-        seal: '01', code: 'PRJ_01 // AST + MCP ENGINE',
-        title: 'ARCHITECH KNOWLEDGE GRAPH',
+        seal: '01', code: 'AST + MCP ENGINE',
+        title: 'Architech knowledge graph',
         desc: 'AST extraction with Tree-sitter, Neo4j 5.x, Qdrant bge-base-en-v1.5 vectors, Groq Llama 3.3 70B & an MCP Server for AI coding agents.',
         metrics: [
           { val: 'Qdrant + Neo4j', lbl: 'Hybrid Graph' },
           { val: 'MCP Server', lbl: 'Agent Protocol' },
           { val: 'Tree-sitter', lbl: 'AST Parser' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('ARCHITECH: Neo4j AST Graph & Qdrant Vector MCP Server verified [OK]');
-        }
+        ]
       },
       cpcnt: {
-        seal: '04', code: 'PRJ_04 // SDN & MALWARE ML',
-        title: 'SDN DYNAMIC DEFENSE & IEEE MALWARE AI',
+        seal: '02', code: 'SDN & MALWARE ML',
+        title: 'SDN defense & malware detection',
         desc: 'Ryu OpenFlow 1.3 EWMA DDoS defense paired with IEEE CIS Dual Random Forest malware classifiers (174 static PE + 33 live-behavior features).',
         metrics: [
           { val: '174 + 33', lbl: 'PE + Telemetry' },
           { val: 'OpenFlow 1.3', lbl: 'EWMA + TCAM' },
           { val: 'Dual RF', lbl: '300-Tree ML' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('DEFENSE CONSOLE: Ryu OpenFlow EWMA detector & 174-feature PE analyzer ACTIVE [OK]');
-        }
+        ]
       },
       eventix: {
-        seal: '02', code: 'PRJ_02 // SOLANA PROTOCOL',
-        title: 'EVENTIX DECENTRALIZED TICKETING',
+        seal: '04', code: 'SOLANA PROTOCOL',
+        title: 'Eventix decentralized ticketing',
         desc: 'Solana NFT ticketing & anti-scalping Rust smart contracts using Anchor, Metaplex, IPFS metadata, Node.js, and MySQL.',
         metrics: [
           { val: 'Solana', lbl: 'On-Chain Resell' },
           { val: 'Anchor', lbl: 'Rust Contract' },
           { val: 'IPFS', lbl: 'Decentralized' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('EVENTIX: Anchor smart contract & Metaplex verification checks passed [OK]');
-        }
+        ]
       },
       agrisaksham: {
-        seal: '03', code: 'PRJ_03 // ML & VOICE AI',
-        title: 'AGRISAKHSHAM FARMING ASSISTANT',
+        seal: '03', code: 'ML & VOICE AI',
+        title: 'AgriSakhsham farming assistant',
         desc: 'Crop disease prediction, fertilizer recommendation (TensorFlow & Scikit-Learn), and offline accessible voice queries via Vosk & pyttsx3.',
         metrics: [
           { val: 'TF + Sklearn', lbl: 'ML Pipeline' },
           { val: 'Vosk + TTS', lbl: 'Voice AI' },
           { val: 'Python Flask', lbl: 'API Runtime' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('AGRISAKHSHAM: TensorFlow + Scikit-Learn models & Vosk speech pipeline READY [OK]');
-        }
+        ]
       },
       agentswarm: {
-        seal: '04', code: 'PRJ_04 // MULTI-AGENT',
-        title: 'AUTONOMOUS REASONING SWARM',
+        seal: '04', code: 'MULTI-AGENT',
+        title: 'Autonomous reasoning swarm',
         desc: 'Multi-agent orchestration ring coordinating LangGraph tasks with Groq Llama 3 high-throughput inference.',
         metrics: [
           { val: '750 tps', lbl: 'Groq Token Stream' },
           { val: '4 Agents', lbl: 'Consensus Ring' },
           { val: 'LangGraph', lbl: 'State Engine' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTerminalBeep();
-          alert('AGENT SWARM: Consensus verified across 4 worker agents.');
-        }
+        ]
       },
       drift_bottle: {
         seal: '05', code: 'DISPATCH // ARCHIVE',
-        title: 'FOUNDER DRIFT BOTTLE DISPATCH',
+        title: 'Message in a bottle',
         desc: '“To construct artificial intelligence is to carve water with stone—it demands reverence for fundamental laws and the courage to engineer without precedent.”',
         metrics: [
           { val: 'AI Vanguard', lbl: 'Core Thesis' },
           { val: 'Autonomous', lbl: 'Agent Swarms' },
           { val: 'Pune / Global', lbl: 'Station' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playPaperRustle();
-          alert('Drift Bottle: Dispatch received from Nihar Mehakare: "Let us build systems that expand human potential."');
-        }
+        ]
       },
       tea_hearth: {
         seal: '06', code: 'ATELIER // HEARTH',
-        title: 'TRADITIONAL ZEN TEA HEARTH',
+        title: 'The tea hearth',
         desc: 'Simmering cast-iron Tetsubin kettle over volcanic ash embers. A moment of quiet reflection amidst recursive compilation.',
         metrics: [
           { val: 'Uji Matcha', lbl: 'Ceremonial' },
           { val: 'Cast Iron', lbl: 'Tetsubin' },
           { val: 'Charcoal', lbl: 'Binchotan' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playKettleSizzle();
-          alert('A bowl of freshly whisked ceremonial matcha has been served.');
-        }
+        ]
       },
       about_skills: {
         seal: '07', code: 'SKILLS // DIRECTORY',
-        title: 'TECHNICAL ARSENAL & PROFICIENCY',
+        title: 'Technical skills',
         desc: 'Comprehensive mastery across Java, Python, Spring Boot, PyTorch, RAG Pipelines, Vector Search, and High-Throughput Backends.',
         metrics: [
           { val: 'Python & Java', lbl: 'Core Stack' },
           { val: 'PyTorch / RAG', lbl: 'AI Frameworks' },
           { val: 'Spring / SQL', lbl: 'Distributed' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playFurinChime();
-          if (window.openAbout) window.openAbout('journal-sec-3');
-        }
+        ]
       },
       about_education: {
         seal: '08', code: 'ACADEMICS // DEGREE',
-        title: 'VIT PUNE COMPUTER ENGINEERING',
+        title: 'Computer engineering at VIT Pune',
         desc: 'Bachelor of Technology in Computer Science & Engineering (AI & ML) at Vishwakarma Institute of Technology, Pune.',
         metrics: [
           { val: '9.13 CGPA', lbl: 'Academic Merit' },
           { val: 'VIT Pune', lbl: 'Institution' },
           { val: 'Top 1%', lbl: 'Percentile' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTempleGong(140);
-          if (window.openAbout) window.openAbout('journal-sec-2');
-        }
+        ]
       },
       about_leadership: {
         seal: '09', code: 'HONORS & LEADERSHIP',
-        title: 'TALLY FINALIST & ENGINEERING LEADERSHIP',
-        desc: '1 of 30 finalists (~30,000 entrants) in Tally Code Brewers (June 2027 Internship Offer), CSM Head at GedIT Coding Club, and Content Secretary at Abhivriddhi.',
+        title: 'Tally finalist & engineering leadership',
+        desc: 'I earned a June 2027 internship offer at Tally Code Brewers. I also served as CSM Head at GedIT Coding Club and content secretary at Abhivriddhi.',
         metrics: [
-          { val: '1 / 30K', lbl: 'Tally Finalist' },
+          { val: 'Top 30', lbl: '~30k entrants' },
           { val: 'IEEE CIS', lbl: 'AI Team Lead' },
-          { val: '2 Certs', lbl: 'Duke + IBM' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTempleGong(160);
-          if (window.openAbout) window.openAbout('journal-sec-4');
-        }
+          { val: '2 certificates', lbl: 'Duke & IBM' }
+        ]
       },
       spotify_turntable: {
         seal: '10', code: this.spotifyDisplayBoard?.liveInfo?.isLive ? 'SPOTIFY // CURRENTLY PLAYING' : 'SPOTIFY // LAST PLAYED',
         title: this.spotifyDisplayBoard?.liveInfo?.title
           ? `${this.spotifyDisplayBoard.liveInfo.title} — ${this.spotifyDisplayBoard.liveInfo.artist}`
-          : 'SPOTIFY HIGH-FIDELITY VINYL TURNTABLE',
+          : 'Listening lounge',
         desc: this.spotifyDisplayBoard?.liveInfo?.title
           ? (this.spotifyDisplayBoard.liveInfo.isLive
               ? `Currently spinning live on Spotify from "${this.spotifyDisplayBoard.liveInfo.album || 'Spotify Session'}" through the analog tube amplifier.`
@@ -9468,237 +9404,213 @@ class SpatialWorld3D {
           { val: this.spotifyDisplayBoard?.liveInfo?.isLive ? 'LIVE NOW' : (this.spotifyDisplayBoard?.liveInfo?.timeAgo || 'Standby'), lbl: 'Playback State' },
           { val: '14 Bands', lbl: 'Spectrum EQ' },
           { val: '33⅓ RPM', lbl: 'Platter Speed' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playVinylChord();
-          if (window.openSpotifyOverlay) window.openSpotifyOverlay();
-        }
+        ]
       },
       gaming_arcade: {
         seal: '11', code: 'CYBER SANCTUARY // FPS',
-        title: 'VALORANT · TACTICAL ARENA RIG',
+        title: 'Valorant & tactical games',
         desc: 'Flagship 5v5 tactical shooter rig paired with Free Fire and Call of Duty Mobile loadouts. UID & rank dossiers updating shortly.',
         metrics: [
           { val: '07 Games', lbl: 'Active Roster' },
           { val: 'PC + Mobile', lbl: 'Platforms' },
           { val: 'Pending', lbl: 'UID & Rank' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playArcadeChirp();
-          if (window.openGamingOverlay) window.openGamingOverlay();
-        }
+        ]
       },
       strategy_table: {
         seal: '12', code: 'STRATEGY // CHESS & CLASH',
-        title: 'CHESS.COM · CLASH OF CLANS ALTAR',
+        title: 'Chess.com & Clash of Clans',
         desc: 'Pattern recognition on the 64-square board meets calculated Clan War funneling and base strategy.',
         metrics: [
           { val: 'Chess.com', lbl: 'Rapid / Blitz' },
           { val: 'Clash of Clans', lbl: 'Clan Wars' },
           { val: 'Pending', lbl: 'Tag & Elo' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playGraceChime();
-          if (window.openGamingOverlay) window.openGamingOverlay();
-        }
+        ]
       },
       mobile_arena: {
         seal: '13', code: 'MOBILE ESPORTS // SQUAD RIG',
-        title: 'MULTI-ARENA MOBILE COMMAND STATION',
+        title: 'Mobile esports',
         desc: 'Dedicated arena hub spanning Clash Royale, FC Mobile, Free Fire, and Call of Duty Mobile competitive playlists.',
         metrics: [
           { val: 'Supercell', lbl: 'CoC & Royale' },
           { val: 'EA / Garena', lbl: 'FC & Free Fire' },
           { val: 'Activision', lbl: 'COD Mobile' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playArcadeChirp();
-          if (window.openGamingOverlay) window.openGamingOverlay();
-        }
+        ]
       },
       game_valorant: {
         seal: '01', code: 'PC // RIOT GAMES',
-        title: 'VALORANT — TACTICAL MAIN',
+        title: 'Valorant',
         desc: '5v5 tactical hero shooter focused on crosshair placement, utility chains, and calm late-round site retakes.',
-        metrics: [{ val: '5v5 FPS', lbl: 'Genre' }, { val: 'Pending', lbl: 'Riot ID' }, { val: 'Updating', lbl: 'Rank' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: '5v5 FPS', lbl: 'Genre' }, { val: 'Pending', lbl: 'Riot ID' }, { val: 'Updating', lbl: 'Rank' }]
       },
       'game_clash-of-clans': {
         seal: '02', code: 'MOBILE // SUPERCELL',
-        title: 'CLASH OF CLANS — WAR STRATEGIST',
+        title: 'Clash of Clans',
         desc: 'Village strategy, hero-funnel planning, and Clan War League attack execution.',
-        metrics: [{ val: 'Strategy', lbl: 'Genre' }, { val: 'Pending', lbl: 'Player Tag' }, { val: 'Updating', lbl: 'Town Hall' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: 'Strategy', lbl: 'Genre' }, { val: 'Pending', lbl: 'Player Tag' }, { val: 'Updating', lbl: 'Town Hall' }]
       },
       'game_free-fire': {
         seal: '03', code: 'MOBILE // GARENA',
-        title: 'FREE FIRE — BATTLE ROYALE',
+        title: 'Free Fire',
         desc: 'Fast island drop rotations, gloo-wall cover trades, and Clash Squad tactical engagements.',
-        metrics: [{ val: 'BR / CS', lbl: 'Modes' }, { val: 'Pending', lbl: 'UID' }, { val: 'Updating', lbl: 'Tier' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: 'BR / CS', lbl: 'Modes' }, { val: 'Pending', lbl: 'UID' }, { val: 'Updating', lbl: 'Tier' }]
       },
       'game_cod-mobile': {
         seal: '04', code: 'MOBILE // ACTIVISION',
-        title: 'CALL OF DUTY: MOBILE — SPEC OPS',
+        title: 'Call of Duty Mobile',
         desc: 'Custom Gunsmith builds, Search & Destroy map control, and ranked Multiplayer firefights.',
-        metrics: [{ val: 'MP / BR', lbl: 'Modes' }, { val: 'Pending', lbl: 'UID' }, { val: 'Updating', lbl: 'Rank' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: 'MP / BR', lbl: 'Modes' }, { val: 'Pending', lbl: 'UID' }, { val: 'Updating', lbl: 'Rank' }]
       },
       'game_fc-mobile': {
         seal: '05', code: 'MOBILE // EA SPORTS',
-        title: 'FC MOBILE — MATCHDAY XI',
+        title: 'FC Mobile',
         desc: 'Division Rivals Head-to-Head competition and Ultimate Team squad building.',
-        metrics: [{ val: 'Football', lbl: 'Genre' }, { val: 'Pending', lbl: 'Manager UID' }, { val: 'Updating', lbl: 'OVR / Div' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: 'Football', lbl: 'Genre' }, { val: 'Pending', lbl: 'Manager UID' }, { val: 'Updating', lbl: 'OVR / Div' }]
       },
       'game_chess-com': {
         seal: '06', code: 'PC · MOBILE // CHESS.COM',
-        title: 'CHESS.COM — 64-SQUARE TACTICS',
+        title: 'Chess.com',
         desc: 'Rapid and blitz positional battles, tactical combinations, and endgame precision.',
-        metrics: [{ val: 'Board', lbl: 'Genre' }, { val: 'Pending', lbl: 'Username' }, { val: 'Updating', lbl: 'Elo' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: 'Board', lbl: 'Genre' }, { val: 'Pending', lbl: 'Username' }, { val: 'Updating', lbl: 'Elo' }]
       },
       'game_clash-royale': {
         seal: '07', code: 'MOBILE // SUPERCELL',
-        title: 'CLASH ROYALE — ARENA DUEL',
+        title: 'Clash Royale',
         desc: 'Elixir counting, card-cycle defense, and overtime twin-lane arena pressure.',
-        metrics: [{ val: 'Card Duel', lbl: 'Genre' }, { val: 'Pending', lbl: 'Player Tag' }, { val: 'Updating', lbl: 'Trophies' }],
-        testAction: () => { if (window.openGamingOverlay) window.openGamingOverlay(); }
+        metrics: [{ val: 'Card Duel', lbl: 'Genre' }, { val: 'Pending', lbl: 'Player Tag' }, { val: 'Updating', lbl: 'Trophies' }]
       },
       connect_boat: {
         seal: '15', code: 'VESSEL // DISPATCH',
-        title: 'CONNECT ME // DISPATCH VESSEL',
+        title: 'Get in touch',
         desc: 'Official communications vessel of Nihar Mehakare. Direct access to developer channels, repositories, professional network, and official credentials.',
         metrics: [
-          { val: 'Direct', lbl: 'nihar.mehakare24@vit.edu' },
+          { val: 'Email', lbl: 'Direct contact' },
           { val: '29+ Repos', lbl: 'GitHub Vaults' },
           { val: 'Official CV', lbl: 'Resume PDF' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playPaperRustle();
-          if (window.openContact) window.openContact();
-        }
+        ]
       },
       timeline_2022: {
         seal: 'VIT', code: 'ACADEMICS // B.TECH CSE (AI & ML)',
-        title: 'VIT PUNE · B.TECH CSE (AI & ML)',
+        title: 'VIT Pune · B.Tech in AI & ML',
         desc: 'Pursuing B.Tech CSE (AI & ML) at Vishwakarma Institute of Technology, Pune — Expected April 2028, alongside Coursera DeFi (Duke) & IBM Full Stack courses.',
         metrics: [
           { val: 'Exp. 04/28', lbl: 'Graduation' },
           { val: '9.13 CGPA', lbl: 'Academic Merit' },
           { val: 'VIT Pune', lbl: 'Institution' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTempleGong(120);
-          if (window.openExperience) window.openExperience();
-        }
+        ]
       },
       timeline_2024: {
         seal: 'IEEE', code: 'JUN–AUG 2026 // IEEE CIS & TALLY',
-        title: 'IEEE CIS AI TEAM LEAD & TALLY FINALIST',
+        title: 'IEEE CIS team lead & Tally finalist',
         desc: 'Led a 4-member IEEE CIS team building Dual Random Forest malware detectors (174 pefile PE + 33 behavioral features); 1 of 30 Tally Code Brewers finalists (~30,000 entrants, Jun 2027 offer).',
         metrics: [
           { val: '174 + 33', lbl: 'Malware Vector' },
-          { val: '1 / 30K', lbl: 'Tally Finalist' },
+          { val: 'Top 30', lbl: 'Tally finalists' },
           { val: 'Jun 2027', lbl: 'Offer Earned' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playFurinChime();
-          if (window.openExperience) window.openExperience();
-        }
+        ]
       },
       timeline_2025: {
         seal: '25', code: 'JUL–DEC 2025 // INDUSTRY LEAD',
-        title: 'PASSION INFO TECH · AI TEAM LEAD',
+        title: 'Passion Info Tech · AI team lead',
         desc: 'Directed a 5-member engineering team delivering a semantic RAG retrieval & LLM synthesis platform indexing nearly the complete Bhagavad Gita, Quran, and Bible.',
         metrics: [
           { val: 'Jul–Dec 25', lbl: 'Tenure' },
           { val: '5 Devs', lbl: 'Team Led' },
           { val: 'RAG + LLM', lbl: 'Semantic Search' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTempleGong(150);
-          if (window.openExperience) window.openExperience();
-        }
+        ]
       },
       timeline_2026: {
         seal: '26', code: 'JAN–MAY 2026 // PRODUCTION AI',
-        title: 'ATLAS CORPCO · AI & COMPUTER VISION LEAD',
+        title: 'Atlas CorpCo · Computer vision lead',
         desc: 'Led OpenCV + Tesseract CAD error detection automating 5–6h/drawing reviews (with human security sign-off) and full-stack PDF chemical Alloy Identification.',
         metrics: [
           { val: '5–6h Saved', lbl: 'Per CAD Drawing' },
           { val: '2 Platforms', lbl: 'CAD + Alloy AI' },
           { val: 'CV + OCR', lbl: 'Human Verified' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playTempleGong(170);
-          if (window.openExperience) window.openExperience();
-        }
+        ]
       },
       timeline_next: {
         seal: 'NOW', code: '29+ REPOS // @NHR-09 & @MAX',
-        title: 'CHRONOS GATE · FULL ENGINEERING PORTFOLIO',
+        title: 'Engineering portfolio',
         desc: 'Spanning SDN OpenFlow defense (cp-cnt), Bekaert YOLO11n Edge Vision (head_count), Spring Boot EmPay HRMS, Solana tokenization (7/12 & Eventix), ARCHITECH & Route Resilience.',
         metrics: [
           { val: '2024–2028', lbl: 'Active Window' },
           { val: '29+ Repos', lbl: 'GitHub Vaults' },
           { val: 'Open', lbl: 'AI / SWE Roles' }
-        ],
-        testAction: () => {
-          if (this.audioEngine) this.audioEngine.playGraceChime();
-          if (window.openExperience) window.openExperience();
-        }
+        ]
       }
     };
 
-    const data = projectData[targetProject] || {
+    const isLab = targetChapter === 'studio';
+    const screen = isLab ? this.crtMonitors[targetProject] || this.crtMonitors[1] : null;
+    const data = isLab ? {
+      seal: '0' + (screen.index + 1), code: 'RETRO CRT LAB',
+      title: 'Pixel studio',
+      desc: 'Choose a color and drag to paint the ' + screen.name + ' screen. Saved on this device.',
+      metrics: []
+    } : projectData[targetProject] || {
       seal: '00', code: 'ATELIER // DOSSIER',
-      title: 'NIHAR MEHAKARE ATELIER',
+      title: 'Nihar Mehakare',
       desc: 'AI/ML Engineering, Distributed Systems, and High-Performance Spatial Architectures.',
       metrics: [
         { val: 'B.Tech', lbl: 'VIT Pune 2026' },
         { val: 'Team Lead', lbl: 'AI Industry' },
         { val: 'Top 1%', lbl: 'Hackathon Rank' }
-      ],
-      testAction: () => {
-        if (this.audioEngine) this.audioEngine.playTempleGong();
-      }
+      ]
     };
 
-    if (titleEl) titleEl.textContent = data.title;
-    if (descEl) descEl.textContent = data.desc;
-    if (codeEl) codeEl.textContent = data.code;
-    if (sealEl) sealEl.textContent = data.seal;
+    titleEl.textContent = data.title;
+    descEl.textContent = data.desc;
+    codeEl.textContent = data.code.replace(' // ', ' · ');
+    sealEl.textContent = data.seal;
+    metricsEl.hidden = isLab;
+    metricsEl.replaceChildren(...data.metrics.map(({ val, lbl }) => {
+      const row = document.createElement('div');
+      row.className = 'd-metric';
+      const label = document.createElement('dt');
+      const value = document.createElement('dd');
+      label.textContent = lbl;
+      value.textContent = val;
+      row.append(label, value);
+      return row;
+    }));
 
-    if (metricsEl) {
-      metricsEl.innerHTML = data.metrics.map(m => `
-        <div class="d-metric"><span class="d-val">${m.val}</span><span class="d-lbl">${m.lbl}</span></div>
-      `).join('');
+    editor.hidden = !isLab;
+    modal.classList.toggle('editing-crt', isLab);
+    if (isLab) {
+      this.pixelStudio ??= new PixelStudio(editor);
+      this.pixelStudio.open(screen);
     }
+    const [aboutLabel, section] = {
+      about_skills: ['Explore technical skills', 'journal-sec-3'],
+      about_education: ['View education', 'journal-sec-2'],
+      about_leadership: ['View leadership & honors', 'journal-sec-4']
+    }[targetProject] || ['Explore my profile', 'journal-sec-1'];
+    const actions = {
+      about: [aboutLabel, () => window.openAbout(section)],
+      experience: ['View full timeline', () => window.openExperience()],
+      projects: ['View project gallery', () => window.openProjects()],
+      gaming: ['Open game collection', () => window.openGamingOverlay()],
+      spotify: ['Open listening lounge', () => window.openSpotifyOverlay()],
+      contact: ['View contact options', () => window.openContact()],
+      studio: ['Save to CRT', () => this.pixelStudio.save()]
+    };
+    const [label, action] = actions[targetChapter];
+    expandBtn.querySelector('span').textContent = label;
+    expandBtn.onclick = () => {
+      this.hideDiegeticInspection();
+      action();
+    };
 
-    if (testBtn) {
-      testBtn.onclick = () => data.testAction();
+    if (!modal.open) {
+      this.resetJoystick?.();
+      for (const key in this.keys) this.keys[key] = false;
+      document.getElementById('webgl-interaction-reticle')?.classList.remove('visible');
+      document.body.classList.add('inspecting-3d');
+      modal.classList.add('active');
+      modal.showModal();
+      modal.scrollTop = 0;
+      this.syncAnimation();
     }
-
-    if (expandBtn) {
-      expandBtn.onclick = () => {
-        modal.classList.remove('active');
-        if (targetChapter === 'projects' && window.openProjects) window.openProjects();
-        else if (targetChapter === 'gaming' && window.openGamingOverlay) window.openGamingOverlay();
-        else if (targetChapter === 'spotify' && window.openSpotifyOverlay) window.openSpotifyOverlay();
-        else if (targetChapter === 'about') {
-          let sub = null;
-          if (targetProject === 'about_skills') sub = 'journal-sec-3';
-          else if (targetProject === 'about_education') sub = 'journal-sec-2';
-          else if (targetProject === 'about_leadership') sub = 'journal-sec-4';
-          if (window.openAbout) window.openAbout(sub);
-        }
-        else if (targetChapter === 'experience' && window.openExperience) window.openExperience();
-        else if (targetChapter === 'contact' && window.openContact) window.openContact();
-      };
-    }
-
-    modal.classList.add('active');
     if (!silent && this.audioEngine) this.audioEngine.playPaperRustle();
   }
 
@@ -9706,7 +9618,11 @@ class SpatialWorld3D {
     this._activeDiegeticChapter = null;
     this._activeDiegeticProject = null;
     const modal = document.getElementById('webgl-diegetic-modal');
-    if (modal) modal.classList.remove('active');
+    if (!modal?.open) return;
+    modal.close();
+    modal.classList.remove('active');
+    document.body.classList.remove('inspecting-3d');
+    this.syncAnimation();
   }
 
   /* ============================================
@@ -9789,6 +9705,7 @@ class SpatialWorld3D {
   }
 
   navigateToZone(zoneId) {
+    if (zoneId === 'gaming') this.loadDojoArt?.();
     let targetPos, targetLook, zoneName;
 
     if (zoneId === 'hero') {
@@ -9905,7 +9822,6 @@ class SpatialWorld3D {
     const reticle = document.getElementById('webgl-interaction-reticle');
 
     if (this.isFull3DMode) {
-      this.resumeAnimation();
       if (this.renderer && !this.isMobile) {
         this.renderer.shadowMap.needsUpdate = true;
       }
@@ -9983,10 +9899,8 @@ class SpatialWorld3D {
       if (reticle) reticle.classList.remove('visible');
       if (this.canvas) this.canvas.style.cursor = 'default';
       this.navigateToZone('hero');
-      if (this.isMobile || !this.isHeroInView) {
-        this.pauseAnimation();
-      }
     }
+    this.syncAnimation();
   }
 
   toggleFreeLookMode() {
@@ -10030,15 +9944,12 @@ class SpatialWorld3D {
       this.setRenderResolution();
     });
 
-    // Pause rendering when tab is hidden or backgrounded
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        this.pauseAnimation();
-      } else {
-        if (this.isFull3DMode || (!this.isMobile && this.isHeroInView)) {
-          this.resumeAnimation();
-        }
-      }
+    // Full-screen chapters cover the canvas even though the hero still intersects.
+    const sync = () => this.syncAnimation();
+    document.addEventListener('visibilitychange', sync);
+    const overlayObserver = new MutationObserver(sync);
+    document.querySelectorAll('.about-overlay').forEach(overlay => {
+      overlayObserver.observe(overlay, { attributes: true, attributeFilter: ['class'] });
     });
 
     // Pause rendering when Hero is scrolled out of view (unless in Full 3D mode)
@@ -10047,15 +9958,7 @@ class SpatialWorld3D {
       const heroObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           this.isHeroInView = entry.isIntersecting;
-          if (!this.isFull3DMode) {
-            if (entry.isIntersecting) {
-              if (!this.isMobile) {
-                this.resumeAnimation();
-              }
-            } else {
-              this.pauseAnimation();
-            }
-          }
+          sync();
         });
       }, { threshold: 0.05 });
       heroObserver.observe(heroEl);
@@ -10080,7 +9983,7 @@ class SpatialWorld3D {
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (this.photoMode.active) return;
+      if (this.isPaused || this.photoMode.active) return;
       const isLocked = !!(this.canvas && document.pointerLockElement === this.canvas);
       if (isLocked && this.isFull3DMode) {
         this.mouse.set(0, 0);
@@ -10149,17 +10052,13 @@ class SpatialWorld3D {
     const shortcuts = document.getElementById('webgl-shortcuts');
     shortcuts?.addEventListener('click', (event) => event.stopPropagation());
 
-    // Track pointerdown to distinguish deliberate clicks from orbit camera drags
-    this.pointerDownPos = { x: 0, y: 0, time: 0 };
-    window.addEventListener('pointerdown', (e) => {
-      if (shortcuts?.open && !shortcuts.contains(e.target)) shortcuts.open = false;
-      this.pointerDownPos.x = e.clientX;
-      this.pointerDownPos.y = e.clientY;
-      this.pointerDownPos.time = performance.now();
+    window.addEventListener('pointerdown', (event) => {
+      if (shortcuts?.open && !shortcuts.contains(event.target)) shortcuts.open = false;
     });
 
     // WASD & Arrow Key Ground Movement + Q/E Orbit + L Free Look + ESC to exit 3D mode
     window.addEventListener('keydown', (e) => {
+      if (this._activeDiegeticChapter) return;
       if (this.isFull3DMode && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey &&
           !e.target.closest?.('input, textarea, [contenteditable]')) {
         if (!e.repeat) this.photoMode.active ? this.photoMode.close() : this.photoMode.open();
@@ -10229,21 +10128,24 @@ class SpatialWorld3D {
       // Natural orbit zoom is preserved; abrupt stepZone jumping is disabled
     }, { passive: true });
 
-    // Click Raycaster for 3D Objects with Diegetic In-Scene Inspection
-    window.addEventListener('click', (e) => {
-      // Strict Isolation: Clicks in 2D mode must NEVER raycast or trigger 3D actions!
-      if (!this.isFull3DMode || this.photoMode.active) return;
-
-      // Filter out camera orbit rotations / drags
-      const dragDist = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
-      const dragDuration = performance.now() - this.pointerDownPos.time;
-      if (dragDist > 6 || dragDuration > 350) {
-        return; // Orbit drag, not a deliberate object click
-      }
-
-      if (e.target.closest('#main-nav, .about-overlay, .manuscript-map-modal, .webgl-diegetic-modal, .webgl-minimap-modal')) {
-        return;
-      }
+    // OrbitControls cancels touchstart, so mobile browsers may never synthesize
+    // a click. Handle a single short tap or left click directly on the canvas.
+    let press = null;
+    const moved = e => Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6;
+    this.canvas.addEventListener('pointerdown', e => {
+      press = e.isPrimary && e.button === 0
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp }
+        : null;
+    });
+    this.canvas.addEventListener('pointermove', e => {
+      if (press?.id === e.pointerId && moved(e)) press = null;
+    });
+    this.canvas.addEventListener('pointercancel', () => { press = null; });
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (press?.id !== e.pointerId) return;
+      const tapped = !moved(e) && e.timeStamp - press.time <= 350;
+      press = null;
+      if (!tapped || !this.isFull3DMode || this.isPaused || this.photoMode.active) return;
 
       const isLockedClick = !!(this.canvas && document.pointerLockElement === this.canvas);
       const clickMouse = isLockedClick
@@ -10320,7 +10222,7 @@ class SpatialWorld3D {
 
           // In full 3D mode, show diegetic in-world inspection first for seamless immersion
           if (this.isFull3DMode && (ch === 'projects' || ch === 'studio')) {
-            this.showDiegeticInspection(ch, prj || 'architech');
+            this.showDiegeticInspection(ch, prj ?? 'architech');
           } else if (this.isFull3DMode && ch === 'spotify') {
             if (this.audioEngine) this.audioEngine.playVinylChord();
             this.showDiegeticInspection('spotify', prj || 'spotify_turntable');
@@ -10338,7 +10240,7 @@ class SpatialWorld3D {
             else if (sub === 'journal-sec-3' || sub === 'journal-sec-5') diegeticKey = 'about_skills';
             this.showDiegeticInspection('about', diegeticKey);
           } else if (this.isFull3DMode && ch === 'experience') {
-            this.showDiegeticInspection('experience', 'chronicle');
+            this.showDiegeticInspection('experience', prj || 'timeline_next');
           } else {
             switch (ch) {
               case 'about':
@@ -10439,11 +10341,16 @@ class SpatialWorld3D {
       });
     }
 
-    // Diegetic Close Button
-    const diegeticClose = document.getElementById('diegetic-close-btn');
-    if (diegeticClose) {
-      diegeticClose.addEventListener('click', () => this.hideDiegeticInspection());
-    }
+    const preview = document.getElementById('webgl-diegetic-modal');
+    document.getElementById('diegetic-close-btn').addEventListener('click', () => this.hideDiegeticInspection());
+    preview.addEventListener('cancel', event => {
+      event.preventDefault();
+      this.hideDiegeticInspection();
+    });
+    preview.addEventListener('click', event => {
+      event.stopPropagation();
+      if (event.target === preview) this.hideDiegeticInspection();
+    });
 
     // Hero Enter Button Click
     const enterBtn = document.getElementById('hero-3d-enter-btn');
@@ -10670,8 +10577,8 @@ class SpatialWorld3D {
     ctx.fillRect(deckTop.x, deckTop.y, deckBottom.x - deckTop.x, deckBottom.y - deckTop.y);
 
     // Connecting cross branches (z = -16)
-    const atelierDeck = worldToCanvas(-26, -16);
-    const galleryDeck = worldToCanvas(26, -16);
+    const atelierDeck = worldToCanvas(this.boardwalkEnds[0], -16);
+    const galleryDeck = worldToCanvas(this.boardwalkEnds[1], -16);
     const crossY = worldToCanvas(0, -16).y;
     ctx.fillRect(atelierDeck.x, crossY - 3, deckTop.x - atelierDeck.x, 6);
     ctx.fillRect(deckBottom.x, crossY - 3, galleryDeck.x - deckBottom.x, 6);
@@ -10704,14 +10611,15 @@ class SpatialWorld3D {
     ctx.strokeStyle = 'rgba(150, 26, 20, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);
-    const centerPt = worldToCanvas(0, -16);
-    zones.forEach(z => {
-      const zp = worldToCanvas(z.x, z.z);
+    for (const path of this.gardenPaths) {
       ctx.beginPath();
-      ctx.moveTo(centerPt.x, centerPt.y);
-      ctx.lineTo(zp.x, zp.y);
+      path.forEach(([x, z], i) => {
+        const point = worldToCanvas(x, z);
+        if (i === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
       ctx.stroke();
-    });
+    }
     ctx.setLineDash([]);
 
     // Draw Zone nodes
@@ -10772,6 +10680,15 @@ class SpatialWorld3D {
   /* ============================================
      RENDER LOOP & DYNAMIC PHYSICS
      ============================================ */
+  syncAnimation() {
+    const visible = this.isFull3DMode || (!this.isMobile && this.isHeroInView);
+    if (visible && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !document.querySelector('.about-overlay.active')) {
+      this.resumeAnimation();
+    } else {
+      this.pauseAnimation();
+    }
+  }
+
   pauseAnimation() {
     this.isPaused = true;
     this.lastSampleFrame = this.nextRenderAt = this.sampleFrames = this.fastWindows = 0;
@@ -10796,7 +10713,6 @@ class SpatialWorld3D {
     }
     this.animationFrameId = requestAnimationFrame(this.nextFrame);
 
-    if (this.photoMode.file) return;
     const interval = this.isFull3DMode ? (this.isMobile ? 1000 / 30 : 1000 / 60) : 1000 / 20;
     if (nowMs + 0.8 < this.nextRenderAt) return;
     // Retain the sampling cadence through ordinary rAF jitter and discard backlog after a stall.
@@ -11209,17 +11125,6 @@ class SpatialWorld3D {
       // 18. Floating Kanji Revolve
       for (let idx = 0; idx < this.floatingKanjis.length; idx++) {
         this.floatingKanjis[idx].position.y += Math.sin(time * 2.2 + idx) * 0.003 * frameStep;
-      }
-
-      // 19. Orbiting Polyhedra in Retro CRT Lab
-      for (let i = 0; i < this.orbitingPolyhedra.length; i++) {
-        const poly = this.orbitingPolyhedra[i];
-        const angle = time * poly.speed + poly.phase;
-        poly.mesh.position.x = Math.cos(angle) * poly.radius;
-        poly.mesh.position.z = Math.sin(angle) * poly.radius;
-        poly.mesh.position.y = poly.height + Math.sin(time * 2.0 + poly.phase) * 0.25;
-        poly.mesh.rotation.x += 0.02 * frameStep;
-        poly.mesh.rotation.y += 0.03;
       }
 
       // 20b. Floating Crafts / Lanterns Bobbing

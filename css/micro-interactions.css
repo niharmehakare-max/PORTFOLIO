@@ -3,6 +3,8 @@
    ============================================ */
 .ink-cursor-dot {
   position: fixed;
+  left: 0;
+  top: 0;
   width: 6px;
   height: 6px;
   background-color: var(--accent);
@@ -11,11 +13,13 @@
   z-index: 100000;
   transform: translate(-50%, -50%);
   transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease;
-  will-change: left, top;
+  will-change: transform;
 }
 
 .ink-cursor-circle {
   position: fixed;
+  left: 0;
+  top: 0;
   width: 36px;
   height: 36px;
   border: 1.5px solid rgba(28, 26, 23, 0.45);
@@ -26,7 +30,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  will-change: left, top, width, height, border-color, background-color;
+  will-change: transform;
   transition: width 0.3s var(--ease-out-expo), 
               height 0.3s var(--ease-out-expo), 
               border-color 0.25s ease, 

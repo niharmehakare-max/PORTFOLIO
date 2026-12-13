@@ -91,7 +91,10 @@ class PhotoMode {
     for (const version of Object.values(this.versions || {})) URL.revokeObjectURL(version.url);
     this.versions = null;
     this.save.removeAttribute('href');
-    this.file = null;
+    if (this.file) {
+      this.file = null;
+      this.world.syncAnimation();
+    }
   }
 
   retake() {
@@ -150,6 +153,7 @@ class PhotoMode {
     this.versions = { original: this.makeVersion(blob, 'original') };
     // Hold the world on the captured frame while a separate worker develops it.
     this.file = this.versions.original.file;
+    this.world.syncAnimation();
     this.preview.src = this.versions.original.url;
     this.preview.hidden = false;
     this.tools.hidden = this.grid.hidden = true;

@@ -242,45 +242,37 @@
       <div class="reticle-label" id="reticle-label">INSPECT</div>
     </div>
 
-    <!-- 3D Diegetic In-Scene Inspection Modal (Seamless in-world dossier preview) -->
-    <div class="webgl-diegetic-modal" id="webgl-diegetic-modal" aria-hidden="true">
+    <dialog class="webgl-diegetic-modal" id="webgl-diegetic-modal" aria-labelledby="diegetic-title" aria-describedby="diegetic-desc">
       <div class="diegetic-modal-panel">
-        <button class="diegetic-close-btn" id="diegetic-close-btn" aria-label="Close Inspection Modal">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
+        <header class="diegetic-badge-row">
+          <span class="diegetic-seal" id="diegetic-seal"></span>
+          <span class="diegetic-code" id="diegetic-code"></span>
+          <button type="button" class="diegetic-close-btn" id="diegetic-close-btn" aria-label="Close preview" autofocus>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M6 18L18 6"/>
+            </svg>
+          </button>
+        </header>
+        <h3 class="diegetic-title" id="diegetic-title"></h3>
+        <p class="diegetic-desc" id="diegetic-desc"></p>
+        <dl class="diegetic-metrics" id="diegetic-metrics"></dl>
+        <div id="crt-editor" hidden>
+          <canvas width="512" height="384" tabindex="0" aria-label="Pixel drawing grid. Use arrow keys to move and Space to paint."></canvas>
+          <div class="crt-palette" role="group" aria-label="Paint colors"></div>
+          <div class="crt-tools">
+            <button type="button" data-tool="undo">Undo</button>
+            <button type="button" data-tool="clear">Clear</button>
+            <button type="button" data-tool="reset">Restore original</button>
+          </div>
+        </div>
+        <button type="button" class="diegetic-action-btn" id="diegetic-expand-btn">
+          <span></span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7"/>
           </svg>
         </button>
-        <div class="diegetic-badge-row">
-          <span class="diegetic-seal" id="diegetic-seal">01</span>
-          <span class="diegetic-code" id="diegetic-code">PRJ_01 // SCHEMATIC</span>
-        </div>
-        <h3 class="diegetic-title" id="diegetic-title">ARCHITECH KNOWLEDGE GRAPH</h3>
-        <p class="diegetic-desc" id="diegetic-desc">Automated abstract syntax tree extraction with sub-graph query
-          optimization.</p>
-        <div class="diegetic-metrics" id="diegetic-metrics">
-          <div class="d-metric"><span class="d-val">60 FPS</span><span class="d-lbl">GRAPH LATENCY</span></div>
-          <div class="d-metric"><span class="d-val">1,420</span><span class="d-lbl">AST NODES</span></div>
-          <div class="d-metric"><span class="d-val">Neo4j</span><span class="d-lbl">STORAGE ENGINE</span></div>
-        </div>
-        <div class="diegetic-actions">
-          <button class="diegetic-action-btn primary" id="diegetic-test-btn">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-            </svg>RUN DIAGNOSTIC
-          </button>
-          <button class="diegetic-action-btn secondary" id="diegetic-expand-btn">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px;">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-            </svg>OPEN FULL CHAPTER →
-          </button>
-        </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Spatial 3D HUD Overlay -->
     <div class="webgl-hud-overlay" id="webgl-hud-overlay">
@@ -3502,7 +3494,7 @@
           <!-- 01. Valorant (Flagship PC Main) -->
           <article class="game-parchment-card game-card--featured" data-game-id="valorant">
             <div class="game-card-media">
-              <img src="assets/gaming/valorant.jpg" alt="Valorant Tactical Shooter" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/valorant.jpg" alt="Valorant Tactical Shooter" loading="lazy" decoding="async">
               <span class="game-platform-badge">PC // RIOT GAMES</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>FLAGSHIP FPS</span>
             </div>
@@ -3530,7 +3522,7 @@
           <!-- 02. Clash of Clans -->
           <article class="game-parchment-card" data-game-id="clash-of-clans">
             <div class="game-card-media">
-              <img src="assets/gaming/clash-of-clans.jpg" alt="Clash of Clans Citadel Strategy" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/clash-of-clans.jpg" alt="Clash of Clans Citadel Strategy" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // SUPERCELL</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>WAR STRATEGY</span>
             </div>
@@ -3558,7 +3550,7 @@
           <!-- 03. Free Fire -->
           <article class="game-parchment-card" data-game-id="free-fire">
             <div class="game-card-media">
-              <img src="assets/gaming/free-fire.jpg" alt="Free Fire Battle Royale" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/free-fire.jpg" alt="Free Fire Battle Royale" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // GARENA</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>BATTLE ROYALE</span>
             </div>
@@ -3586,7 +3578,7 @@
           <!-- 04. Call of Duty: Mobile -->
           <article class="game-parchment-card" data-game-id="cod-mobile">
             <div class="game-card-media">
-              <img src="assets/gaming/cod-mobile.jpg" alt="Call of Duty Mobile Spec Ops" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/cod-mobile.jpg" alt="Call of Duty Mobile Spec Ops" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // ACTIVISION</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>MP / BR</span>
             </div>
@@ -3614,7 +3606,7 @@
           <!-- 05. FC Mobile -->
           <article class="game-parchment-card" data-game-id="fc-mobile">
             <div class="game-card-media">
-              <img src="assets/gaming/fc-mobile.jpg" alt="FC Mobile Football Stadium" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/fc-mobile.jpg" alt="FC Mobile Football Stadium" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // EA SPORTS</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>HEAD TO HEAD</span>
             </div>
@@ -3642,7 +3634,7 @@
           <!-- 06. Chess.com -->
           <article class="game-parchment-card" data-game-id="chess-com">
             <div class="game-card-media">
-              <img src="assets/gaming/chess-com.png" alt="Chess.com Grandmaster Board" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/chess-com.png" alt="Chess.com Grandmaster Board" loading="lazy" decoding="async">
               <span class="game-platform-badge">PC · MOBILE // CHESS.COM</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>MIND STRATEGY</span>
             </div>
@@ -3670,7 +3662,7 @@
           <!-- 07. Clash Royale -->
           <article class="game-parchment-card" data-game-id="clash-royale">
             <div class="game-card-media">
-              <img src="assets/gaming/clash-royale.jpg" alt="Clash Royale Arena Towers" loading="lazy" decoding="async">
+              <img data-src="assets/gaming/clash-royale.jpg" alt="Clash Royale Arena Towers" loading="lazy" decoding="async">
               <span class="game-platform-badge">MOBILE // SUPERCELL</span>
               <span class="game-status-stamp"><span class="game-status-dot"></span>REAL-TIME DUEL</span>
             </div>

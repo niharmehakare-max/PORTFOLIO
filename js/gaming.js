@@ -25,6 +25,10 @@ function initGaming() {
     });
 
     if (gamingOverlay) {
+      gamingOverlay.querySelectorAll('img[data-src]').forEach(image => {
+        image.src = image.dataset.src;
+        image.removeAttribute('data-src');
+      });
       gamingOverlay.classList.add('active');
       document.body.style.overflow = 'hidden';
       gamingOverlay.scrollTop = 0;

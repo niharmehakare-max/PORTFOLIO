@@ -74,8 +74,8 @@ function initSpotify() {
   function shouldAutoPoll() {
     if (document.hidden) return false;
     const isOverlayOpen = Boolean(spotifyOverlay && spotifyOverlay.classList.contains('active'));
-    const in3D = Boolean(window.spatialWorld && (window.spatialWorld.currentZone === 'spotify' || window.spatialWorld.isFull3DMode));
-    return isOverlayOpen || in3D;
+    const world = window.spatialWorld;
+    return isOverlayOpen || Boolean(world?.isFull3DMode && !world.isPaused);
   }
 
   function scheduleBoundaryRefresh(displayInfo) {
@@ -376,10 +376,6 @@ function initSpotify() {
     }
   });
 
-  // Sync 3D wall board immediately on page load & keep auto-refreshing every 5s when viewing Spotify or 3D world
-  setTimeout(() => loadSpotifyLive(currentRange, { forceTop: true }), 450);
-  ensurePolling();
-
   const refreshOnReturn = () => {
     if (shouldAutoPoll() && Date.now() - lastFetchAt >= 1200) {
       loadSpotifyLive(currentRange);
@@ -392,7 +388,11 @@ function initSpotify() {
   window.openSpotifyOverlay = openSpotify;
   window.closeSpotifyOverlay = closeSpotify;
   window.openSpotifySection = openSpotify;
-  window.refreshSpotifyLive = (forceTop = false) => loadSpotifyLive(currentRange, { forceTop });
+  window.refreshSpotifyLive = (forceTop = false) => {
+    ensurePolling();
+    return loadSpotifyLive(currentRange, { forceTop });
+  };
+  if (shouldAutoPoll()) window.refreshSpotifyLive();
 }
 
 window.initSpotify = initSpotify;

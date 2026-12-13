@@ -7,22 +7,14 @@ function initHero() {
   const loader = document.querySelector('.loader');
   const loaderFill = document.querySelector('.loader-bar-fill');
   const loaderPercent = document.querySelector('.loader-percent');
-  let progress = 0;
-
-  const loadInterval = setInterval(() => {
-    progress += Math.random() * 15 + 5;
-    if (progress > 100) progress = 100;
-    loaderFill.style.width = progress + '%';
-    loaderPercent.textContent = Math.floor(progress) + '%';
-
-    if (progress >= 100) {
-      clearInterval(loadInterval);
-      setTimeout(() => {
-        loader.classList.add('hidden');
-        startIntroSequence();
-      }, 400);
-    }
-  }, 200);
+  // The HTML and styles are ready at DOMContentLoaded. Let the bar finish
+  // while the optional 3D background loads independently.
+  loaderFill.style.width = '100%';
+  loaderPercent.textContent = '100%';
+  setTimeout(() => {
+    loader.classList.add('hidden');
+    startIntroSequence();
+  }, 300);
 
   // ============================================
   // DYNAMIC INK SPLATTER SYSTEM
@@ -378,22 +370,24 @@ function initHero() {
   let mouseX = 0, mouseY = 0;
   let followerX = 0, followerY = 0;
 
-  if (window.matchMedia('(pointer: fine)').matches) {
+  if (follower && window.matchMedia('(pointer: fine)').matches) {
+    let following = false;
     document.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      if (!following) {
+        following = true;
+        requestAnimationFrame(updateFollower);
+      }
     });
 
     function updateFollower() {
-      if (follower) {
-        followerX += (mouseX - followerX) * 0.08;
-        followerY += (mouseY - followerY) * 0.08;
-        follower.style.left = followerX + 'px';
-        follower.style.top = followerY + 'px';
-      }
-      requestAnimationFrame(updateFollower);
+      followerX += (mouseX - followerX) * 0.08;
+      followerY += (mouseY - followerY) * 0.08;
+      follower.style.transform = `translate3d(${followerX}px, ${followerY}px, 0) translate(-50%, -50%)`;
+      following = Math.abs(mouseX - followerX) + Math.abs(mouseY - followerY) > 0.1;
+      if (following) requestAnimationFrame(updateFollower);
     }
-    updateFollower();
 
     document.querySelectorAll('a, button').forEach(el => {
       el.addEventListener('mouseenter', () => follower && follower.classList.add('hovering'));
@@ -403,7 +397,8 @@ function initHero() {
 
   // ---------- Subtle Parallax on Mouse Move ----------
   document.addEventListener('mousemove', (e) => {
-    if (!window.matchMedia('(pointer: fine)').matches || window.innerWidth <= 1024) return;
+    if (document.body.classList.contains('mode-3d-fullscreen') ||
+        !window.matchMedia('(pointer: fine)').matches || window.innerWidth <= 1024) return;
 
     const cx = (e.clientX / window.innerWidth - 0.5) * 2;
     const cy = (e.clientY / window.innerHeight - 0.5) * 2;

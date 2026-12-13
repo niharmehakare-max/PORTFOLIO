@@ -343,16 +343,22 @@ function initMicroInteractions() {
     let mouseX = -100, mouseY = -100;
     let circleX = -100, circleY = -100;
     let activeMagneticTarget = null;
+    let cursorFrame = 0;
+
+    function scheduleCursor() {
+      if (!cursorFrame) cursorFrame = requestAnimationFrame(renderPaperCursor);
+    }
 
     window.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
 
-      inkDot.style.left = `${mouseX}px`;
-      inkDot.style.top = `${mouseY}px`;
+      inkDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      scheduleCursor();
     }, { passive: true });
 
     function renderPaperCursor() {
+      cursorFrame = 0;
       let targetX = mouseX;
       let targetY = mouseY;
 
@@ -367,12 +373,11 @@ function initMicroInteractions() {
 
       circleX += (targetX - circleX) * 0.22;
       circleY += (targetY - circleY) * 0.22;
-      inkCircle.style.left = `${circleX.toFixed(1)}px`;
-      inkCircle.style.top = `${circleY.toFixed(1)}px`;
+      inkCircle.style.transform = `translate3d(${circleX.toFixed(1)}px, ${circleY.toFixed(1)}px, 0) translate(-50%, -50%)`;
 
-      requestAnimationFrame(renderPaperCursor);
+      if (Math.abs(targetX - circleX) + Math.abs(targetY - circleY) > 0.1) scheduleCursor();
     }
-    requestAnimationFrame(renderPaperCursor);
+    scheduleCursor();
 
     // Magnetic and Contextual Hover Events
     const interactiveTargetSel = 'a, button, [role="button"], .paper-card, .paper-project-card, .paper-lead-card, .paper-edu-card, .journey-next-card, .radial-badge';
@@ -382,6 +387,7 @@ function initMicroInteractions() {
 
       if (target.matches('.nav-cta a, .nav-logo, .paper-close, .sound-toggle, .timeline-nav-btn')) {
         activeMagneticTarget = target;
+        scheduleCursor();
       }
 
       if (target.classList.contains('project-ext-link') || target.tagName === 'A' && target.target === '_blank') {
@@ -409,6 +415,7 @@ function initMicroInteractions() {
       const target = e.target.closest(interactiveTargetSel);
       if (target) {
         activeMagneticTarget = null;
+        scheduleCursor();
         inkCircle.className = 'ink-cursor-circle';
         if (inkIcon) inkIcon.textContent = '';
       }
@@ -446,16 +453,7 @@ function initMicroInteractions() {
   // ============================================
   window.addEventListener('keydown', (e) => {
     // When in 3D exploration mode, NEVER intercept movement keys (WASD, arrows) or letters
-    if (document.body.classList.contains('mode-3d-fullscreen')) {
-      if (e.key === 'Escape') {
-        const activeCloseBtn = document.querySelector('#diegetic-close-btn, #minimap-close-btn');
-        if (activeCloseBtn) {
-          playClickSound(420);
-          activeCloseBtn.click();
-        }
-      }
-      return;
-    }
+    if (document.body.classList.contains('mode-3d-fullscreen')) return;
 
     if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
       return;

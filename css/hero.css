@@ -1029,6 +1029,8 @@ body.mode-3d-fullscreen .global-scroll-progress {
 /* ---------- Mouse Follower ---------- */
 .cursor-follower {
   position: fixed;
+  left: 0;
+  top: 0;
   width: 180px;
   height: 180px;
   border: 1px solid var(--gray-200);
