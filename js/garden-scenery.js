@@ -392,13 +392,13 @@ class GardenScenery {
     return fish;
   }
 
-  updateVisibility(eye) {
+  updateVisibility(eye, full = false) {
     for (const meadow of this.meadows) {
       const { center, radius } = meadow.geometry.boundingSphere;
-      meadow.visible = eye.distanceToSquared(center) < (radius + 39) ** 2;
+      meadow.visible = full || eye.distanceToSquared(center) < (radius + 39) ** 2;
     }
-    this.plants.visible = Math.abs(eye.z + 50) < 40 && Math.abs(eye.x) < 58;
-    this.riverVisible = Math.abs(eye.z + 50) < 28 && Math.abs(eye.x) < 38;
+    this.plants.visible = full || (Math.abs(eye.z + 50) < 40 && Math.abs(eye.x) < 58);
+    this.riverVisible = full || (Math.abs(eye.z + 50) < 28 && Math.abs(eye.x) < 38);
     for (const mesh of this.fish) mesh.visible = this.riverVisible;
   }
 

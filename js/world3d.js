@@ -1618,7 +1618,8 @@ class SpatialWorld3D {
       }
       this.sprayGeometry.computeVertexNormals();
     }
-    const count = this.isMobile ? Math.ceil(density * 0.70) : density;
+    // The interleaved prefix is the usual mobile canopy. Keep the rest for photos.
+    const count = density;
     const sprays = new THREE.InstancedMesh(this.sprayGeometry, this.procTextures[key], lobes.length * count);
     const transform = new THREE.Object3D();
     const shade = new THREE.Color();
@@ -1640,7 +1641,7 @@ class SpatialWorld3D {
       }
     });
     sprays.userData.shadeLobes = lobes;
-    sprays.userData.sprayCount = sprays.count;
+    sprays.userData.sprayCount = lobes.length * (this.isMobile ? Math.ceil(density * .70) : density);
     sprays.userData.crownCenter = new THREE.Vector3(lobes[0].x, lobes[0].y, lobes[0].z);
     sprays.castShadow = sprays.receiveShadow = true;
     return sprays;
@@ -1649,18 +1650,28 @@ class SpatialWorld3D {
   setGardenSky(mode) {
     const key = 'sky-' + mode;
     if (!this.procTextures[key]) {
-      const panorama = this.gardenLoader.load(`assets/garden/${key}.webp`);
+      const loads = [];
+      const load = url => {
+        let texture;
+        loads.push(new Promise(resolve => {
+          texture = this.gardenLoader.load(url, () => resolve(true), undefined, () => resolve(false));
+        }));
+        return texture;
+      };
+      const panorama = load(`assets/garden/${key}.webp`);
       // These panoramas and their prefiltered reflection atlases share an sRGB color space.
       panorama.encoding = THREE.sRGBEncoding;
       panorama.minFilter = THREE.LinearFilter;
       panorama.generateMipmaps = false;
       this.procTextures[key] = panorama;
-      const reflection = this.gardenLoader.load(`assets/garden/reflection-${mode}.webp`);
+      const reflection = load(`assets/garden/reflection-${mode}.webp`);
       reflection.mapping = THREE.CubeUVReflectionMapping;
       reflection.encoding = THREE.sRGBEncoding;
       reflection.minFilter = reflection.magFilter = THREE.LinearFilter;
       reflection.generateMipmaps = false;
       this.procTextures['reflection-' + mode] = reflection;
+      this.skyLoads ??= {};
+      this.skyLoads[mode] = Promise.all(loads).then(results => results.every(Boolean));
     }
     // The sky bypasses tone mapping, so balance it separately from the lights.
     const sky = this.skyDome.material.color;
@@ -1876,7 +1887,7 @@ class SpatialWorld3D {
     this.scene.traverse((node) => {
       if (node.isPointLight) this.localLights.push({ light: node, position: node.getWorldPosition(new THREE.Vector3()), score: 0 });
       if (node.userData.sprayCount) {
-        this.foliageClusters.push({ mesh: node, position: node.localToWorld(new THREE.Vector3().copy(node.userData.crownCenter)), count: node.count });
+        this.foliageClusters.push({ mesh: node, position: node.localToWorld(new THREE.Vector3().copy(node.userData.crownCenter)), count: node.userData.sprayCount });
       }
     });
     const collect = (mesh) => {
@@ -2092,21 +2103,24 @@ class SpatialWorld3D {
     return batch;
   }
 
-  updateSceneBudget(force = false) {
+  updateSceneBudget(force = false, full = this.photoMode?.fullPreview ?? false) {
     const eye = this.camera.position;
-    if (!force && this.budgetPosition.distanceToSquared(eye) < 2.25) return;
+    const changed = this.fullScenery !== full;
+    if (!force && !changed && this.budgetPosition.distanceToSquared(eye) < 2.25) return;
+    this.fullScenery = full;
+    if (changed && this.renderer.shadowMap.enabled) this.renderer.shadowMap.needsUpdate = true;
     this.budgetPosition.copy(eye);
-    this.scenery.updateVisibility(eye);
-    if (this.loadDojoArt && eye.distanceToSquared(this.waypoints.gaming.pos) < 50 ** 2) {
+    this.scenery.updateVisibility(eye, full);
+    if (this.loadDojoArt && (full || eye.distanceToSquared(this.waypoints.gaming.pos) < 50 ** 2)) {
       this.loadDojoArt();
     }
     for (const item of this.distanceDetails) {
-      item.mesh.visible = item.position.distanceToSquared(eye) < item.distance ** 2;
+      item.mesh.visible = full || item.position.distanceToSquared(eye) < item.distance ** 2;
     }
     for (const item of this.foliageClusters) {
       const distance = eye.distanceTo(item.position);
       const fraction = distance < 18 ? 1 : distance < 36 ? 0.72 : 0.48;
-      item.mesh.count = Math.ceil(item.count * fraction);
+      item.mesh.count = full ? item.mesh.instanceMatrix.count : Math.ceil(item.count * fraction);
     }
     // A fixed number of lamps keeps the shader variant stable as the player travels.
     for (const item of this.localLights) item.score = item.position.distanceToSquared(eye) / Math.max(1, item.light.distance);
@@ -7294,12 +7308,14 @@ class SpatialWorld3D {
     const plaques = [];
     this.loadDojoArt = () => {
       this.loadDojoArt = null;
-      for (const { file, draw } of plaques) {
+      this.dojoArtReady = Promise.all(plaques.map(({ file, draw }) => new Promise(resolve => {
         const art = new Image();
         art.decoding = 'async';
-        art.onload = () => draw(art);
+        art.onload = () => { draw(art); resolve(); };
+        // Keep the labelled fallback plaque if an image is unavailable.
+        art.onerror = () => resolve();
         art.src = `assets/gaming/${file}`;
-      }
+      })));
     };
     const createGameWallPlaque = (cfg, w, h, x, y, z) => {
       const c = document.createElement('canvas');
@@ -10664,7 +10680,7 @@ class SpatialWorld3D {
      ============================================ */
   syncAnimation() {
     const visible = this.isFull3DMode || (!this.isMobile && this.isHeroInView);
-    if (visible && !this.minimapActive && !this.contextLost && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !document.querySelector('.about-overlay.active')) {
+    if (visible && !this.minimapActive && !this.contextLost && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !this.photoMode.pending && !document.querySelector('.about-overlay.active')) {
       this.resumeAnimation();
     } else {
       this.pauseAnimation();

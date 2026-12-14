@@ -505,6 +505,33 @@ body.photo-active .webgl-touch-actions,
   font-size: 12px;
 }
 
+#photo-detail {
+  margin-inline: auto 8px;
+  gap: 8px;
+  background: rgba(17,21,27,.78);
+  border: 1px solid #ffffff38;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#photo-detail span {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  width: 27px;
+  border-radius: 9px;
+  background: #ffffff45;
+}
+#photo-detail span::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fffdf8;
+}
+#photo-detail[aria-pressed="true"] span { background: #ffda9e; }
+#photo-detail[aria-pressed="true"] span::after { transform: translateX(10px); background: #392b20; }
+
 .photo-bar,
 #photo-looks,
 #photo-close {

@@ -11,6 +11,7 @@ class PhotoMode {
     this.status = document.getElementById('photo-status');
     this.shutter = document.getElementById('photo-shutter');
     this.avatar = document.getElementById('photo-avatar');
+    this.detail = document.getElementById('photo-detail');
     this.gridButton = document.getElementById('photo-grid');
     this.grid = this.panel.querySelector('.photo-grid');
     this.preview = this.panel.querySelector('.photo-preview');
@@ -28,6 +29,12 @@ class PhotoMode {
       if (look) this.selectLook(look);
     });
     this.avatar.addEventListener('click', () => this.showAvatar(!world.playerAvatar.visible));
+    this.detail.addEventListener('click', () => {
+      const full = !this.fullPreview;
+      this.detail.setAttribute('aria-pressed', String(full));
+      world.updateSceneBudget(true);
+      this.status.textContent = full ? 'Full scenery shown' : 'Lighter preview · Photos still include full scenery';
+    });
     this.gridButton.addEventListener('click', () => {
       this.grid.hidden = !this.grid.hidden;
       this.gridButton.setAttribute('aria-pressed', String(!this.grid.hidden));
@@ -36,6 +43,10 @@ class PhotoMode {
 
   get active() {
     return !this.panel.hidden;
+  }
+
+  get fullPreview() {
+    return this.active && this.detail.getAttribute('aria-pressed') === 'true';
   }
 
   open() {
@@ -50,6 +61,9 @@ class PhotoMode {
     for (const key in world.keys) world.keys[key] = false;
     const controls = world.controls;
     controls.saveState();
+    this.playDistance = controls.maxDistance;
+    controls.maxDistance = 120;
+    this.playScale = world.resolutionScale;
     controls.enablePan = true;
     controls.mouseButtons.RIGHT = THREE.MOUSE.PAN;
     controls.enableDamping = false;
@@ -58,6 +72,8 @@ class PhotoMode {
     document.getElementById('webgl-interaction-reticle').classList.remove('visible');
     document.body.classList.add('photo-active');
     this.panel.hidden = false;
+    world.loadDojoArt?.();
+    world.updateSceneBudget(true);
     this.retake();
   }
 
@@ -69,6 +85,7 @@ class PhotoMode {
 
   close() {
     if (!this.active) return;
+    clearTimeout(this.pending?.timer);
     this.pending = null;
     this.clearPreview();
     this.showAvatar(true);
@@ -77,11 +94,19 @@ class PhotoMode {
     if (trail?.markers) trail.markers.visible = Boolean(trail.id && trail.markers.count);
     const controls = this.world.controls;
     controls.enabled = true;
+    controls.maxDistance = this.playDistance;
     controls.reset();
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
     this.panel.hidden = true;
+    if (this.world.resolutionScale !== this.playScale && !this.world.contextLost) {
+      this.world.resolutionScale = this.playScale;
+      this.world.setRenderResolution();
+    }
+    this.world.lastSampleFrame = this.world.sampleFrames = this.world.fastWindows = 0;
+    this.world.updateSceneBudget(true);
+    this.world.syncAnimation();
     document.body.classList.remove('photo-active');
     const dock = document.getElementById('webgl-hud-dock-toggle');
     (dock.getAttribute('aria-expanded') === 'true' ? this.trigger : dock).focus({ preventScroll: true });
@@ -108,20 +133,32 @@ class PhotoMode {
     this.tools.hidden = false;
     this.grid.hidden = this.gridButton.getAttribute('aria-pressed') !== 'true';
     this.title.textContent = 'Photo mode';
+    this.detail.hidden = this.detail.disabled = false;
     this.status.textContent = matchMedia('(pointer: coarse)').matches
       ? 'Drag to orbit · Pinch to zoom · Two fingers to pan'
       : 'Drag to orbit · Scroll to zoom · Right-drag to pan';
     this.world.controls.enabled = true;
     this.shutter.disabled = false;
+    this.avatar.disabled = false;
     this.shutter.focus({ preventScroll: true });
   }
 
-  capture() {
+  async capture() {
     if (!this.active || this.pending || this.file) return;
-    const { renderer, scene, camera, canvas, isMobile, controls } = this.world;
+    const world = this.world;
+    const { renderer, scene, camera, canvas, isMobile, controls } = world;
     const request = this.pending = {};
-    this.shutter.disabled = true;
+    this.shutter.disabled = this.avatar.disabled = this.detail.disabled = true;
     controls.enabled = false;
+    world.pauseAnimation();
+    this.status.textContent = 'Preparing full scenery…';
+    const ready = await Promise.race([
+      Promise.all([world.skyLoads[world.timeOfDay], world.dojoArtReady]).then(([sky]) => sky),
+      new Promise(resolve => { request.timer = setTimeout(() => resolve(false), 12000); })
+    ]);
+    clearTimeout(request.timer);
+    if (this.pending !== request) return;
+    if (!ready) return this.captureFailed('Background still unavailable. Try again.');
     this.status.textContent = 'Capturing…';
     const ratio = renderer.getPixelRatio();
     const size = renderer.getSize(new THREE.Vector2());
@@ -129,6 +166,7 @@ class PhotoMode {
     const scale = Math.max(ratio, Math.min((isMobile ? 1600 : 2048) / Math.max(size.x, size.y),
       Math.sqrt((isMobile ? 1600000 : 3000000) / (size.x * size.y))));
     try {
+      world.updateSceneBudget(true, true);
       renderer.setPixelRatio(scale);
       this.world.skyDome.position.copy(camera.position);
       renderer.render(scene, camera);
@@ -142,15 +180,17 @@ class PhotoMode {
     } catch {
       this.captureFailed();
     } finally {
+      world.updateSceneBudget(true);
       renderer.setPixelRatio(ratio);
-      renderer.render(scene, camera);
+      if (!world.contextLost) renderer.render(scene, camera);
     }
   }
 
-  captureFailed() {
+  captureFailed(message = 'Couldn’t take the photo. Try again.') {
     this.pending = null;
     this.retake();
-    this.status.textContent = 'Couldn’t take the photo. Try again.';
+    this.world.syncAnimation();
+    this.status.textContent = message;
   }
 
   showPreview(blob) {
@@ -162,6 +202,7 @@ class PhotoMode {
     this.preview.src = this.versions.original.url;
     this.preview.hidden = false;
     this.tools.hidden = this.grid.hidden = true;
+    this.detail.hidden = true;
     this.actions.hidden = false;
     this.save.hidden = this.share.hidden = true;
     this.title.textContent = 'Photo preview';

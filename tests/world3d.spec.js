@@ -5,7 +5,7 @@ test.use({ deviceScaleFactor: 0.7, launchOptions: { args: ['--enable-unsafe-swif
 
 test('explore the garden, follow routes and collect paper planes', async ({ page, baseURL, isMobile }) => {
   // Share one real scene across the checks. Building it on a software GPU is expensive.
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
@@ -61,7 +61,39 @@ test('explore the garden, follow routes and collect paper planes', async ({ page
     await dock.click();
     await page.locator('#webgl-photo-btn').click();
     expect(await markers()).toEqual([false, false]);
+    const detail = page.locator('#photo-detail');
+    await expect(detail).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => spatialWorld.fullScenery && spatialWorld.controls.maxDistance === 120)).toBe(true);
+    await detail.click();
+    expect(await page.evaluate(() => spatialWorld.fullScenery)).toBe(false);
+
+    // Observe the actual PNG snapshot before the lighter preview is restored.
+    await page.evaluate(() => {
+      const w = spatialWorld;
+      const snapshot = w.canvas.toBlob;
+      w.canvas.toBlob = function (...args) {
+        w.canvas.toBlob = snapshot;
+        window.fullAtShutter = w.distanceDetails.every(item => item.mesh.visible) &&
+          w.foliageClusters.every(({ mesh }) => mesh.count === mesh.instanceMatrix.count) &&
+          w.scenery.meadows.every(mesh => mesh.visible) && w.scenery.riverVisible;
+        snapshot.apply(this, args);
+      };
+    });
+    await page.locator('#photo-shutter').click();
+    await expect(page.locator('#photo-save')).toBeVisible({ timeout: 45000 });
+    expect(await page.evaluate(() => [window.fullAtShutter, spatialWorld.photoMode.file.type,
+      spatialWorld.fullScenery])).toEqual([true, 'image/png', false]);
+    await page.locator('#photo-retake').click();
+    await expect(detail).toHaveAttribute('aria-pressed', 'false');
+    await page.evaluate(() => {
+      const w = spatialWorld;
+      w.dojoArtReady = new Promise(resolve => { window.finishArt = resolve; });
+      w.photoMode.capture();
+    });
     await page.locator('#photo-close').click();
+    await page.evaluate(() => window.finishArt());
+    expect(await page.evaluate(() => [spatialWorld.controls.maxDistance, spatialWorld.isPaused,
+      spatialWorld.photoMode.pending, spatialWorld.photoMode.file])).toEqual([12, false, null, null]);
     expect(await markers()).toEqual([true, true]);
   });
 
