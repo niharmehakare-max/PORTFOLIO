@@ -16,7 +16,7 @@ function initExperience() {
       startDate: "June 2026",
       endDate: "August 2026",
       role: "AI Team Lead",
-      company: "IEEE Computational Intelligence Society (CIS)",
+      company: "Computational Intelligence Society",
       title: "Dual-Model ML Malware Detection Pipeline",
       bullets: [
         "Led a 4-member team building an ML-based malware-detection pipeline that combines a 174-feature static PE analyzer with a 33-feature live-behavior model to classify executables as benign or malicious.",
@@ -66,12 +66,14 @@ function initExperience() {
     }
   ];
 
+  const shortDate = date => date.slice(0, 3) + ' ' + date.slice(-4);
   experiencesData.forEach((item, index) => {
     const entry = document.createElement('button');
     entry.type = 'button';
     entry.className = 'work-entry';
     entry.setAttribute('aria-haspopup', 'dialog');
-    entry.innerHTML = '<span class="work-date">' + item.startDate + ' – ' + item.endDate + '</span>' +
+    entry.innerHTML = '<span class="work-date">' + (index === 0 ? '<b>Latest</b>' : '') +
+      shortDate(item.startDate) + ' – ' + shortDate(item.endDate) + '</span>' +
       '<span class="work-title">' + item.title + '<small>' + item.company + '</small></span>' +
       '<span class="work-view">Details ↗</span>';
     entry.addEventListener('click', () => openExpModal(item, index));

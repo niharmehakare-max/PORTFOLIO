@@ -12,6 +12,7 @@
 
   window.__3dEngineStatus = 'idle';
   const status = document.getElementById('world-status');
+  const notice = status.closest('.world-status');
   const container = document.getElementById('webgl-container');
   let loading = null;
   let requested = null;
@@ -19,6 +20,7 @@
 
   function announce(message, duration) {
     clearTimeout(statusTimer);
+    notice.classList.toggle('is-loading', Boolean(requested));
     status.textContent = message;
     if (duration) statusTimer = setTimeout(() => { status.textContent = ''; }, duration);
   }
@@ -46,6 +48,7 @@
 
   async function buildWorld() {
     window.__3dEngineStatus = 'loading';
+    notice.classList.add('is-loading');
     // OrbitControls extends Three classes at evaluation time. A failed Three
     // request must not leave an unusable controls script cached for retries.
     await Promise.all([
@@ -60,7 +63,7 @@
     return world;
   }
 
-  // Background prefetch is silent. Only an explicit visit gets a status message.
+  // Background prefetch shows just the plane on the desktop preview.
   window.loadSpatial3DEngine = function (callback) {
     if (!loading) {
       loading = buildWorld().catch(error => {
@@ -69,7 +72,7 @@
         container.classList.remove('scene-ready');
         console.warn('3D preview unavailable', error);
         return null;
-      });
+      }).finally(() => notice.classList.remove('is-loading'));
     }
     if (callback) loading.then(callback);
     return loading;

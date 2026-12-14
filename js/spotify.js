@@ -31,9 +31,43 @@ function initSpotify() {
   cover.onload = () => { cover.hidden = false; };
   cover.onerror = () => { cover.hidden = true; };
 
-  function renderNowPlaying(track, isLive) {
+  const playback = nowPlayingBar.querySelector('.playback');
+  const elapsed = playback.querySelector('.elapsed');
+  const duration = playback.querySelector('.duration');
+  let progressTimer;
+
+  function clock(ms) {
+    return Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+  }
+
+  // Interpolate between existing Spotify polls, including seeks on the same song.
+  function syncProgress(track, isLive) {
+    clearTimeout(progressTimer);
+    const { progressMs, durationMs } = track;
+    playback.hidden = !Number.isFinite(progressMs) || !Number.isFinite(durationMs) || durationMs <= 0;
+    if (playback.hidden) {
+      nowPlayingBar.style.removeProperty('--played');
+      return;
+    }
+    const sampledAt = performance.now();
+    duration.textContent = clock(durationMs);
+    function tick() {
+      if (document.hidden || !spotifyOverlay.classList.contains('active')) return;
+      const time = Math.min(durationMs, Math.max(0, progressMs + (isLive ? performance.now() - sampledAt : 0)));
+      nowPlayingBar.style.setProperty('--played', time / durationMs);
+      elapsed.textContent = clock(time);
+      if (isLive && time < durationMs) {
+        progressTimer = setTimeout(tick, Math.min(durationMs - time, 1000 - time % 1000));
+      } else if (isLive) {
+        stopPlayback();
+      }
+    }
+    tick();
+  }
+
+  function renderNowPlaying(track, isLive, isPaused) {
     const url = trackUrl(track);
-    const signature = JSON.stringify([isLive, track.title, track.artist, track.cover, url]);
+    const signature = JSON.stringify([isLive, isPaused, track.title, track.artist, track.cover, url]);
     if (signature === lastNowSig) return;
     lastNowSig = signature;
 
@@ -46,8 +80,16 @@ function initSpotify() {
     nowPlayingBar.querySelector('.record-info').href = url;
     nowPlayingBar.querySelector('.now-playing-title').textContent = track.title;
     nowPlayingBar.querySelector('.now-playing-artist').textContent = track.artist;
-    nowPlayingBar.querySelector('.currently-script').textContent = isLive ? 'Now playing' : 'Last played';
-    nowPlayingBar.classList.toggle('is-live', isLive);
+    nowPlayingBar.querySelector('.currently-script').textContent = isLive ? 'Now playing' : isPaused ? 'Paused' : 'Last played';
+  }
+
+  function stopPlayback() {
+    if (!nowPlayingBar.classList.contains('is-live')) return;
+    clearTimeout(progressTimer);
+    playback.hidden = true;
+    nowPlayingBar.classList.remove('is-live');
+    nowPlayingBar.querySelector('.currently-script').textContent = 'Last played';
+    lastNowSig = '';
   }
 
   function renderTracks(list, tracks) {
@@ -137,9 +179,9 @@ function initSpotify() {
     const request = (async () => {
       try {
         const res = await fetch(`/api/spotify?range=${encodeURIComponent(range)}${liveQuery}&_t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) return stopPlayback();
         const data = await res.json();
-        if (!data || !data.configured) return;
+        if (!data?.configured) return stopPlayback();
 
         lastFetchAt = Date.now();
         if (needTop && data.topTracks && data.topTracks.length > 0) {
@@ -149,7 +191,7 @@ function initSpotify() {
         // Keep the chapter and the 3D listening room on the same song.
         const current = data.currentlyPlaying;
         const isLive = Boolean(current?.isPlaying && current.title);
-        const track = isLive ? current : data.recentlyPlayed?.[0] || current;
+        const track = current?.title ? current : data.recentlyPlayed?.[0];
         if (track?.title) {
           const displayInfo = {
             isLive,
@@ -164,8 +206,10 @@ function initSpotify() {
           window.__latestSpotifyDisplay = displayInfo;
           window.spatialWorld?.updateSpotifyDisplay?.(displayInfo);
           scheduleBoundaryRefresh(displayInfo);
-          renderNowPlaying(track, isLive);
-        }
+          renderNowPlaying(track, isLive, !isLive && track === current);
+          nowPlayingBar.classList.toggle('is-live', isLive);
+          syncProgress(track, isLive);
+        } else stopPlayback();
 
         if (data.recentlyPlayed?.length) {
           const signature = JSON.stringify(data.recentlyPlayed);
@@ -180,6 +224,7 @@ function initSpotify() {
           renderTopTracks(data.topTracks, range);
         }
       } catch (err) {
+        stopPlayback();
         console.log('Spotify live sync:', err);
       }
     })().finally(() => {
@@ -303,7 +348,11 @@ function initSpotify() {
       loadSpotifyLive(currentRange);
     }
   };
-  document.addEventListener('visibilitychange', refreshOnReturn);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearTimeout(progressTimer);
+    else if (spotifyOverlay.classList.contains('active')) loadSpotifyLive();
+    else refreshOnReturn();
+  });
   window.addEventListener('focus', refreshOnReturn);
 
   // Global exports

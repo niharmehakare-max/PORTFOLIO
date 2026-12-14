@@ -13,6 +13,17 @@ function initAbout() {
 
   const aboutReturn3D = document.getElementById('about-return-3d');
 
+  const signature = aboutOverlay.querySelector('.about-signature');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    signature.classList.add('ready');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .5 || !aboutOverlay.classList.contains('active')) return;
+      observer.disconnect();
+      signature.classList.add('writing');
+    }, { root: aboutScroll, threshold: .5 });
+    observer.observe(signature);
+  }
+
   function openAbout(targetSubSection) {
     if (projectsOverlay) projectsOverlay.classList.remove('active');
     if (experienceOverlay) experienceOverlay.classList.remove('active');

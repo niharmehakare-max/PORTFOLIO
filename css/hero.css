@@ -737,7 +737,7 @@ body:not(.mode-3d-fullscreen) .webgl-container {
 .scene-ready #webgl-canvas { opacity: 1; }
 body.mode-3d-fullscreen .scene-ready #webgl-canvas { transition-duration: .16s; }
 body.mode-3d-fullscreen .hero { visibility: hidden; }
-.world-status:not(:empty) {
+.world-status {
   position: fixed;
   z-index: 3000;
   inset: auto 50% calc(20px + var(--sab)) auto;
@@ -751,7 +751,37 @@ body.mode-3d-fullscreen .hero { visibility: hidden; }
   pointer-events: none;
   text-align: center;
 }
-body:not(:has(.about-overlay.active)) .world-status:not(:empty) {
+.garden-flight, .world-status:has(#world-status:empty):not(.is-loading),
+body:has(.about-overlay.active) .world-status:has(#world-status:empty),
+.mode-3d-fullscreen .world-status {
+  display: none;
+}
+.world-status.is-loading {
+  color: #653d2f;
+  background: #fffaf0f5;
+  box-shadow: 0 5px 22px #2e170f20;
+  padding: 3px 18px 12px;
+  border-radius: 4px;
+}
+.world-status.is-loading:has(#world-status:empty) { padding: 0 10px; }
+.is-loading .garden-flight { display: block; margin: auto; }
+.garden-plane { transform: translate(127px, 28px) rotate(-25deg); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: url(#flight-path)) {
+    .is-loading .garden-plane {
+      transform: none;
+      offset-path: url(#flight-path);
+      offset-anchor: 0 0;
+      animation: garden-flight 2.8s ease-in-out infinite;
+    }
+    @keyframes garden-flight {
+      0% { offset-distance: 0%; opacity: 0; }
+      12%, 88% { opacity: 1; }
+      100% { offset-distance: 100%; opacity: 0; }
+    }
+  }
+}
+body:not(:has(.about-overlay.active)) .world-status {
   right: calc((100vw - var(--cover-width)) / 2);
   max-width: 48vw;
 }
@@ -792,7 +822,7 @@ body:not(:has(.about-overlay.active)) .world-status:not(:empty) {
     inset: 0;
     clip-path: none;
   }
-  body:not(:has(.about-overlay.active)) .world-status:not(:empty) {
+  body:not(:has(.about-overlay.active)) .world-status {
     right: 50%;
     bottom: calc(var(--sab) + 125px);
     max-width: 90vw;

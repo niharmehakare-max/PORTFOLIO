@@ -30,7 +30,18 @@
 
 <body>
 
-  <div class="world-status" id="world-status" role="status" aria-live="polite"></div>
+  <div class="world-status">
+    <svg class="garden-flight" aria-hidden="true" width="166" height="52" viewBox="0 0 166 52" fill="none">
+      <path id="flight-path" d="M13 37 C44 37 83 5 64 12 S64 68 153 15"
+        stroke="currentColor" stroke-width="1.4" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <g class="garden-plane" stroke="#34291f" stroke-linejoin="round" stroke-width="1.2">
+        <path d="M-12 -9 14 0 -12 9 -7 0Z" fill="#fffaf0"/>
+        <path d="M-7 0 14 0 -12 9Z" fill="#bf5234"/>
+        <path d="M-7 0 -6 4 14 0Z" fill="#823821"/>
+      </g>
+    </svg>
+    <span id="world-status" role="status" aria-live="polite"></span>
+  </div>
 
   <!-- Organic Washi Paper Fiber Grain Texture (Niccolò Miranda / Danilo De Marco) -->
   <div class="washi-grain-overlay" aria-hidden="true"></div>
@@ -1236,6 +1247,17 @@
               <button type="button" onclick="window.openSpotifyOverlay()">Listening room ↗</button>
             </nav>
 
+            <svg class="about-signature" viewBox="0 0 310 76" role="img" aria-label="Nihar Mehakare"
+              fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(-4 155 38)">
+                <path pathLength="1" d="M5 37 Q15 17 28 13 C41 9 10 60 11 52 Q18 21 30 13 C35 9 28 70 37 51 C47 26 58 3 65 8 Q69 12 53 26"/>
+                <path pathLength="1" d="M43 48 L60 35 Q49 55 62 46 C78 35 92 9 85 12 Q78 13 64 51 Q85 25 79 41 C72 57 87 44 93 38 C101 31 103 39 97 36 Q89 34 86 46 Q86 56 101 35 Q91 60 113 36 C119 27 107 31 109 38 Q112 41 108 48 Q114 33 121 37 M62 27 l2 -2"/>
+                <path pathLength="1" d="M123 45 Q156 3 151 21 L136 54 Q174 2 166 22 L155 48 C167 30 195 1 185 19 Q159 69 187 42"/>
+                <path pathLength="1" d="M186 43 C207 35 194 29 187 41 C177 61 210 42 218 18 Q220 8 212 20 L199 51 Q223 24 213 43 Q208 55 224 39 C234 28 234 40 229 36 Q221 34 219 47 Q220 54 233 35 Q224 55 237 44 C250 32 262 7 253 16 Q246 23 236 50 L250 36 L241 43 Q248 55 258 39 C265 30 270 39 264 36 Q256 36 254 46 Q254 54 268 35 Q258 59 279 36 Q287 26 277 32 Q279 38 275 48 Q281 34 293 36 C304 39 283 48 285 41 C288 29 303 34 289 41 Q281 56 305 39"/>
+                <path pathLength="1" d="M66 63 Q151 47 288 57 Q260 57 233 61" stroke-width="1.4"/>
+              </g>
+            </svg>
+
             <button type="button" class="turn-page" id="journey-to-projects"><small>Next</small> Selected projects <span aria-hidden="true">↗</span></button>
 
           </div>
@@ -2036,7 +2058,7 @@
           <div class="chapter-type">
             <p class="chapter-kicker"><span>03</span>Field journal</p>
             <h2>Experience<em>.</em></h2>
-            <p class="chapter-deck">From my first industry project in Pune to leading an AI team at IEEE CIS. Open an entry for the work, results and tools.</p>
+            <p class="chapter-deck">I led AI teams on industry projects in Pune and at the Computational Intelligence Society. Open an entry for the work, results and tools.</p>
           </div>
           <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/trail.svg" decoding="async">
         </header>
@@ -2340,14 +2362,36 @@
 
             <div id="spotify-now-playing">
               <a class="record-info" href="https://open.spotify.com/search/Everything%20In%20Its%20Right%20Place%20Radiohead" target="_blank" rel="noopener noreferrer">
-                <img class="now-playing-cover" width="112" height="112" alt="" hidden decoding="async">
-                <span class="record-caption" aria-live="polite" aria-atomic="true">
-                  <span class="record-status">
-                    <span class="equalizer-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-                    <span class="currently-script">From my collection</span>
+                <span class="turntable" aria-hidden="true">
+                  <span class="vinyl">
+                    <span class="vinyl-label">
+                      <img class="now-playing-cover" width="112" height="112" alt="" hidden decoding="async">
+                    </span>
                   </span>
-                  <strong class="now-playing-title">Everything In Its Right Place</strong>
-                  <span class="now-playing-artist">Radiohead</span>
+                  <svg class="tonearm" viewBox="0 0 118 100" fill="none">
+                    <g stroke="#342f2a" stroke-linecap="round">
+                      <circle cx="107" cy="13" r="8" fill="#93806a"/>
+                      <path d="M107 6V61L103 74" stroke-width="5"/>
+                      <path d="M107 6V61L103 74" stroke="#e7d8bc" stroke-width="2.7"/>
+                      <circle cx="107" cy="13" r="3.5" fill="#f9f1df"/>
+                      <path d="M103 67l6 2-4 12-6-2z" fill="#993a20"/>
+                    </g>
+                  </svg>
+                </span>
+                <span class="record-caption">
+                  <span aria-live="polite" aria-atomic="true">
+                    <span class="record-status">
+                      <span class="equalizer-waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                      <span class="currently-script">From my collection</span>
+                    </span>
+                    <strong class="now-playing-title">Everything In Its Right Place</strong>
+                    <span class="now-playing-artist">Radiohead</span>
+                  </span>
+                  <span class="playback" hidden>
+                    <span class="elapsed"></span>
+                    <span class="playback-rule" aria-hidden="true"></span>
+                    <span class="duration"></span>
+                  </span>
                 </span>
               </a>
               <a class="listen-link" href="https://open.spotify.com/user/31g4h27krgsjgtuplfle5beft3mu" target="_blank" rel="noopener noreferrer">Open Spotify profile ↗</a>
