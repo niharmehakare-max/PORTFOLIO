@@ -6,7 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description"
     content="Nihar Mehakare — AI/ML Engineer & Full-Stack Developer. Building intelligent systems with RAG, LLMs, Computer Vision, and scalable backend architectures.">
-  <title>NHR : GOAT</title>
+  <title>Nihar Mehakare — AI/ML Engineer &amp; Systems Architect</title>
+  <style>html, body { margin: 0; background: #f7f3e9; }</style>
+  <link rel="preload" as="image" href="assets/garden/entrance.webp" media="(min-width: 761px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/garden/entrance-small.webp" media="(max-width: 760px)" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@100;200;300;400;500;600;700;800;900&amp;family=Space+Mono:wght@400;700&amp;family=Noto+Serif+JP:wght@200;300;400;500;600;700;900&amp;display=swap" media="print" onload="this.media='all'">
   <!-- Section-Based Modular Stylesheets -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
@@ -24,30 +30,13 @@
 
 <body>
 
-  <!-- Loading Screen -->
-  <div class="loader" id="loader">
-    <div class="loader-text">Initializing</div>
-    <div class="loader-bar-track">
-      <div class="loader-bar-fill" id="loader-fill"></div>
-    </div>
-    <div class="loader-percent" id="loader-percent">0%</div>
-  </div>
-
-  <!-- Intro Overlay (Slice Reveal) -->
-  <div class="intro-overlay">
-    <div class="slice"></div>
-    <div class="slice"></div>
-    <div class="slice"></div>
-  </div>
+  <div class="world-status" id="world-status" role="status" aria-live="polite"></div>
 
   <!-- Organic Washi Paper Fiber Grain Texture (Niccolò Miranda / Danilo De Marco) -->
   <div class="washi-grain-overlay" aria-hidden="true"></div>
 
   <!-- Global Scroll Progress Line (Miranda / Ollivere style) -->
   <div class="global-scroll-progress" id="global-scroll-progress"></div>
-
-  <!-- Custom Cursor -->
-  <div class="cursor-follower"></div>
 
   <!-- Navigation -->
   <nav class="nav" id="main-nav">
@@ -235,6 +224,10 @@
 
   <!-- True 3D WebGL Spatial World (Three.js Spatial Engine) -->
   <div id="webgl-container" class="webgl-container" aria-label="3D portfolio">
+    <picture class="garden-preview" aria-hidden="true">
+      <source media="(max-width: 760px)" srcset="assets/garden/entrance-small.webp">
+      <img src="assets/garden/entrance.webp" alt="" width="1440" height="896" fetchpriority="high">
+    </picture>
     <canvas id="webgl-canvas"></canvas>
 
     <!-- 3D Interactive Hover Tooltip & Crosshair -->
@@ -331,204 +324,139 @@
         </div>
       </div>
 
-      <button class="webgl-hud-dock-toggle" id="webgl-hud-dock-toggle" aria-expanded="false"
-        aria-label="Toggle Zones &amp; Scene Tools">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="21" x2="4" y2="14" />
-          <line x1="4" y1="10" x2="4" y2="3" />
-          <line x1="12" y1="21" x2="12" y2="12" />
-          <line x1="12" y1="8" x2="12" y2="3" />
-          <line x1="20" y1="21" x2="20" y2="16" />
-          <line x1="20" y1="12" x2="20" y2="3" />
-          <line x1="1" y1="14" x2="7" y2="14" />
-          <line x1="9" y1="8" x2="15" y2="8" />
-          <line x1="17" y1="16" x2="23" y2="16" />
-        </svg>
-        <span class="dock-toggle-label">ZONES &amp; TOOLS</span>
-        <svg class="dock-toggle-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
-          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="18 15 12 9 6 15" />
-        </svg>
-      </button>
+      <div class="webgl-dock">
+        <button class="webgl-hud-dock-toggle" id="webgl-hud-dock-toggle" aria-expanded="false"
+          aria-controls="webgl-hud-bottom" aria-label="Zones and tools" title="Zones and tools">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </svg>
+          <span class="dock-toggle-label">Zones &amp; tools</span>
+          <svg class="dock-toggle-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
+        </button>
 
-      <div class="webgl-hud-bottom">
-        <div class="webgl-room-rail">
-          <button class="webgl-rail-btn active" data-rail-zone="hero"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('hero');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-            </svg>
-            Entrance
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="about"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('about');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M20 21a8 8 0 0 0-16 0" />
-            </svg>
-            Atelier
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="projects"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('projects');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="7" height="7" />
-              <rect x="14" y="3" width="7" height="7" />
-              <rect x="14" y="14" width="7" height="7" />
-              <rect x="3" y="14" width="7" height="7" />
-            </svg>
-            Gallery
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="studio"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('studio');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="3" width="20" height="14" rx="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
-            CRT Lab
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="experience"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('experience');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            Garden
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="gaming"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('gaming');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="6" width="20" height="12" rx="3" />
-              <line x1="6" y1="12" x2="10" y2="12" />
-              <line x1="8" y1="10" x2="8" y2="14" />
-              <circle cx="15" cy="11" r="1" />
-              <circle cx="17" cy="13" r="1" />
-            </svg>
-            Gaming
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="spotify"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('spotify');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13" />
-              <circle cx="6" cy="18" r="3" />
-              <circle cx="18" cy="16" r="3" />
-            </svg>
-            Sound
-          </button>
-          <button class="webgl-rail-btn" data-rail-zone="contact"
-            onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('contact');">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-              <polyline points="22,6 12,13 2,6" />
-            </svg>
-            Dock
-          </button>
-        </div>
+        <div class="webgl-hud-bottom" id="webgl-hud-bottom">
+          <div class="webgl-room-rail" role="group" aria-label="Destinations">
+            <button class="webgl-rail-btn active" aria-current="location" data-rail-zone="hero"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('hero');">Entrance</button>
+            <button class="webgl-rail-btn" data-rail-zone="about"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('about');">Atelier</button>
+            <button class="webgl-rail-btn" data-rail-zone="projects"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('projects');">Gallery</button>
+            <button class="webgl-rail-btn" data-rail-zone="studio"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('studio');">CRT Lab</button>
+            <button class="webgl-rail-btn" data-rail-zone="experience"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('experience');">Garden</button>
+            <button class="webgl-rail-btn" data-rail-zone="gaming"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('gaming');">Gaming</button>
+            <button class="webgl-rail-btn" data-rail-zone="spotify"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('spotify');">Music</button>
+            <button class="webgl-rail-btn" data-rail-zone="contact"
+              onclick="if(window.spatialWorld) window.spatialWorld.navigateToZone('contact');">Dock</button>
+          </div>
 
-        <div class="webgl-hud-actions-dock" id="webgl-hud-actions-dock">
-          <button class="webgl-hud-btn" id="webgl-photo-btn" title="Photo mode (P)" aria-label="Photo mode" aria-keyshortcuts="P">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
-              <circle cx="12" cy="13" r="4"/>
-            </svg>
-            PHOTO
-          </button>
-
-          <!-- Architectural Minimap Toggle -->
-          <button class="webgl-hud-btn" id="webgl-minimap-btn" title="Toggle Sanctuary Architectural Map"
-            aria-label="Toggle Sanctuary Map">
-            <span class="map-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-                <line x1="8" y1="2" x2="8" y2="18" />
-                <line x1="16" y1="6" x2="16" y2="22" />
+          <div class="webgl-hud-actions-dock" id="webgl-hud-actions-dock" role="group" aria-label="Scene tools">
+            <button class="webgl-hud-btn" id="webgl-photo-btn" aria-label="Photo mode" aria-keyshortcuts="P">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/>
+                <circle cx="12" cy="13" r="4"/>
               </svg>
-            </span>
-            <span class="map-label">MAP</span>
-          </button>
+              <span>Photo<span class="long-label"> (P)</span></span>
+            </button>
 
-          <!-- Time of Day Switcher (Day / Dusk / Night) -->
-          <button class="webgl-hud-btn" id="webgl-tod-btn" title="Cycle Atmosphere (Day / Dusk / Night)"
-            aria-label="Cycle Atmosphere">
-            <span class="tod-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2" />
-                <path d="M12 20v2" />
-                <path d="m4.93 4.93 1.41 1.41" />
-                <path d="m17.66 17.66 1.41 1.41" />
-                <path d="M2 12h2" />
-                <path d="M20 12h2" />
-                <path d="m6.34 17.66-1.41 1.41" />
-                <path d="m19.07 4.93-1.41 1.41" />
-              </svg>
-            </span>
-            <span class="tod-label">DAY</span>
-          </button>
+            <!-- Architectural Minimap Toggle -->
+            <button class="webgl-hud-btn" id="webgl-minimap-btn" aria-label="Toggle Sanctuary Map">
+              <span class="map-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                  <line x1="8" y1="2" x2="8" y2="18" />
+                  <line x1="16" y1="6" x2="16" y2="22" />
+                </svg>
+              </span>
+              <span class="map-label">Map</span>
+            </button>
 
-          <!-- Spatial Ambience Sound Switcher -->
-          <button class="webgl-hud-btn" id="webgl-sound-btn" title="Toggle Spatial Audio Ambience"
-            aria-label="Toggle Spatial Audio Ambience">
-            <span class="sound-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-              </svg>
-            </span>
-            <span class="sound-label">SOUND</span>
-          </button>
+            <!-- Time of Day Switcher (Day / Dusk / Night) -->
+            <button class="webgl-hud-btn" id="webgl-tod-btn" aria-label="Cycle Atmosphere">
+              <span class="tod-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              </span>
+              <span class="tod-label">Day</span>
+            </button>
 
-          <button class="webgl-hud-btn" id="webgl-freelook-btn"
-            title="Toggle Free-Look Camera (L) — Rotate with mouse without holding click"
-            aria-label="Toggle Free-Look Camera">
-            <span class="freelook-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="2.5" />
-                <line x1="12" y1="3" x2="12" y2="6" />
-                <line x1="12" y1="18" x2="12" y2="21" />
-                <line x1="3" y1="12" x2="6" y2="12" />
-                <line x1="18" y1="12" x2="21" y2="12" />
-              </svg>
-            </span>
-            <span class="freelook-label">FREE LOOK</span>
-          </button>
+            <!-- Spatial Ambience Sound Switcher -->
+            <button class="webgl-hud-btn" id="webgl-sound-btn" aria-label="Toggle Spatial Audio Ambience">
+              <span class="sound-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </span>
+              <span class="sound-label">Sound</span>
+            </button>
 
-          <button class="webgl-tour-btn" id="webgl-tour-btn" title="Toggle Cinematic Auto-Tour"
-            aria-label="Toggle Cinematic Auto-Tour">
-            <span class="tour-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="3 11 22 2 13 21 11 13 3 11" />
-              </svg>
-            </span>
-            <span class="tour-label">AUTO-TOUR</span>
-          </button>
-          <button class="webgl-reset-cam" id="webgl-reset-cam" title="Reset 3D Perspective"
-            aria-label="Reset 3D Perspective">
-            <span class="reset-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-            </span>
-            <span>RESET VIEW</span>
-          </button>
+            <button class="webgl-hud-btn" id="webgl-freelook-btn"
+              aria-keyshortcuts="L"
+              aria-label="Free look" aria-pressed="false">
+              <span class="freelook-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  <line x1="12" y1="3" x2="12" y2="6" />
+                  <line x1="12" y1="18" x2="12" y2="21" />
+                  <line x1="3" y1="12" x2="6" y2="12" />
+                  <line x1="18" y1="12" x2="21" y2="12" />
+                </svg>
+              </span>
+              <span class="freelook-label"><span class="long-label">Free </span>Look<span class="long-label"> (L)</span></span>
+            </button>
+
+            <button class="webgl-tour-btn" id="webgl-tour-btn" aria-label="Auto tour" aria-pressed="false">
+              <span class="tour-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+              </span>
+              <span class="tour-label"><span class="long-label">Auto </span>Tour</span>
+            </button>
+            <button class="webgl-reset-cam" id="webgl-reset-cam" aria-label="Reset 3D Perspective">
+              <span class="reset-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </span>
+              <span>Reset<span class="long-label"> view</span></span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -661,114 +589,39 @@
     </div>
   </div>
 
-  <!-- Hero Section -->
-  <section class="hero" id="hero">
-
-    <!-- Subtle Grid BG via CSS ::before -->
-
-    <!-- Hero Left Editorial Showcase -->
+  <!-- Portfolio cover -->
+  <main class="hero" id="hero">
     <div class="hero-left">
-      <div class="hero-scrim" aria-hidden="true"></div>
-
-      <div class="hero-title-wrapper">
-        <h1 class="hero-title text-scramble" data-scramble="Nihar Mehakare" data-text="Nihar Mehakare">
-          <span class="line"><span class="line-inner">Nihar Mehakare</span></span>
-        </h1>
+      <p class="cover-role">AI/ML Engineer &amp; Systems Architect</p>
+      <h1 class="hero-title">Nihar <em>Mehakare.</em></h1>
+      <div class="cover-mascot">
+        <img src="assets/chapters/nihar-casual.webp" alt="Nihar in a rust overshirt with a laptop tucked under his arm" width="384" height="1080" fetchpriority="high">
       </div>
-
-      <div class="hero-subtitle">
-        <span class="subtitle-badge">AI/ML ENGINEER &amp; SYSTEMS ARCHITECT</span>
-        <p class="subtitle-text">Building malware-detection ML pipelines, AST knowledge graphs, RAG search engines &amp;
-          full-stack systems.
-        </p>
-      </div>
-
-      <button class="browse-chapters" type="button" id="browse-chapters" aria-haspopup="dialog">Browse chapters <span aria-hidden="true">↗</span></button>
-
-      <!-- Hero 3D Spatial World CTA -->
-      <div class="hero-3d-enter-wrapper">
-        <button class="hero-3d-enter-btn" id="hero-3d-enter-btn" aria-label="Enter 3D Atelier">
-          <span class="enter-btn-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path
-                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-              <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg>
-          </span>
-          <span class="enter-btn-label">ENTER 3D ATELIER</span>
-          <span class="enter-btn-arrow-wrap" aria-hidden="true">
-            <svg class="enter-btn-arrow" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </span>
+      <svg class="cover-flight" viewBox="0 0 200 115" aria-hidden="true" fill="none" stroke="#362e25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 109C40 111 92 72 66 63S29 118 131 44" stroke-width="1.4" stroke-dasharray="5 6"/>
+        <g stroke-width="1.8">
+          <path d="M103 33 190 5 145 62 132 46 118 55Z" fill="#b75031"/>
+          <path d="M103 33 190 5 122 40 118 55Z" fill="#fff9ea"/>
+          <path d="M118 55 190 5 133 46Z" fill="#88331f"/>
+        </g>
+      </svg>
+      <p class="cover-deck">I build tools to search documents, understand code and catch errors in engineering drawings.</p>
+      <div class="cover-actions">
+        <button class="hero-3d-enter-btn" id="hero-3d-enter-btn" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 21 7V17L12 22 3 17V7Z M3 7 12 12 21 7 M12 12V22"/>
+          </svg>
+          <span>Explore in 3D</span>
         </button>
-      </div>
-
-      <!-- Mobile Quick Channels Dock (Active on Mobile / Tablet) -->
-      <div class="mobile-hero-dock" id="mobile-hero-dock" aria-label="Quick Channels">
-        <!-- Tactile Mobile Socials Bar -->
-        <div class="mobile-channels-bar">
-          <div class="m-chan-icons">
-            <a href="https://github.com/NHR-09" target="_blank" rel="noopener noreferrer" class="m-chan-btn" aria-label="GitHub"
-              title="GitHub: @NHR-09">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path
-                  d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-                </path>
-              </svg>
-            </a>
-            <a href="https://www.linkedin.com/in/nihar-mehakare-37a461335/" target="_blank" rel="noopener noreferrer" class="m-chan-btn" aria-label="LinkedIn" title="LinkedIn: Nihar Mehakare">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                <rect x="2" y="9" width="4" height="12" />
-                <circle cx="4" cy="4" r="2" />
-              </svg>
-            </a>
-            <a href="https://instagram.com/nhr_092" target="_blank" class="m-chan-btn m-chan-insta"
-              aria-label="Instagram" title="Instagram: @nhr_092">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-              </svg>
-            </a>
-            <a href="https://t.me/nhr_091" target="_blank" class="m-chan-btn m-chan-tg" aria-label="Telegram"
-              title="Telegram: @nhr_091">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-            </a>
-            <a href="https://open.spotify.com/user/31g4h27krgsjgtuplfle5beft3mu" target="_blank"
-              class="m-chan-btn m-chan-spotify" aria-label="Spotify" title="Spotify Profile">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="#1DB954">
-                <path
-                  d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.498 17.306c-.215.353-.674.464-1.026.249-2.812-1.718-6.352-2.107-10.521-1.155-.403.092-.803-.16-.895-.563-.092-.403.16-.803.563-.895 4.568-1.044 8.484-.597 11.63 1.338.352.215.464.674.249 1.026zm1.467-3.262c-.27.441-.849.579-1.29.31-3.22-1.979-8.128-2.551-11.936-1.395-.497.151-1.028-.135-1.179-.632-.151-.497.135-1.028.632-1.179 4.356-1.322 9.774-.683 13.463 1.583.441.27.579.849.31 1.29zm.126-3.41c-3.861-2.293-10.228-2.505-13.896-1.391-.592.18-1.222-.158-1.402-.75-.18-.592.158-1.222.75-1.402 4.226-1.283 11.26-1.037 15.688 1.593.533.316.708 1.009.392 1.542-.316.533-1.009.708-1.542.392z" />
-              </svg>
-            </a>
-          </div>
-        </div>
+        <button class="cover-projects" type="button" id="cover-projects">View projects <span aria-hidden="true">↗</span></button>
+        <button class="browse-chapters" type="button" id="browse-chapters" aria-haspopup="dialog">Browse chapters <span aria-hidden="true">↗</span></button>
       </div>
     </div>
 
-    <!-- Ink Splatter Overlay -->
-    <div class="ink-overlay">
-      <img src="assets/ink-splatter.webp" alt="" loading="lazy" decoding="async">
-    </div>
-
-    <!-- Dynamic Ink System (populated by JS) -->
-    <div class="ink-system" id="ink-system"></div>
-
+    <footer class="cover-footer">
     <!-- Sound Toggle -->
-    <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound">
-      <div class="sound-bars">
+    <button class="sound-toggle" id="sound-toggle" aria-label="Toggle sound" aria-pressed="false">
+      <div class="sound-bars" aria-hidden="true">
         <span></span>
         <span></span>
         <span></span>
@@ -777,7 +630,7 @@
       <span class="sound-label">SFX</span>
     </button>
 
-    <!-- Pinned Tactile Socials & Media Dock (Always directly visible on Desktop Hero) -->
+    <!-- Social links and media -->
     <aside class="hero-social-dock" id="hero-social-dock" aria-label="Direct Social Channels and Media Lounges">
       <div class="dock-icons-cluster">
         <a href="https://github.com/NHR-09" target="_blank" rel="noopener noreferrer" class="dock-btn" title="GitHub: @NHR-09"
@@ -839,8 +692,8 @@
         </button>
       </div>
     </aside>
-
-  </section>
+    </footer>
+  </main>
 
   <!-- About Overlay (Paper Parchment Vintage Journal UI) -->
   <div class="about-overlay parchment-about-overlay" id="about-overlay">
@@ -872,7 +725,7 @@
           <div class="chapter-type">
             <p class="chapter-kicker"><span>01</span>Personal notes</p>
             <h2>About <em>me.</em></h2>
-            <p class="chapter-deck">I’m Nihar Mehakare, a computer engineering student in Pune. I build software that makes sense of code, drawings and documents.</p>
+            <p class="chapter-deck">I’m Nihar, a computer engineering student in Pune.</p>
           </div>
           <img class="chapter-illustration" width="1152" height="768" alt="Illustrated Nihar adjusting his tie while leaning on a vintage computer" src="assets/chapters/nihar.webp" decoding="async" fetchpriority="low">
         </header>
@@ -1099,72 +952,37 @@
 
               <h3 class="journal-sec-title">Education & Training</h3>
 
-              <div class="paper-edu-card">
-                <div class="edu-building-sketch">
-                  <svg viewBox="0 0 100 80" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M 10 70 L 10 30 L 50 10 L 90 30 L 90 70 Z M 10 70 L 90 70" />
-                    <path d="M 30 70 L 30 45 L 45 45 L 45 70 M 55 70 L 55 45 L 70 45 L 70 70" />
-                    <path d="M 20 35 L 35 35 M 65 35 L 80 35 M 42 25 L 58 25" />
+              <div class="education">
+                <div class="degree">
+                  <svg viewBox="0 0 80 70" fill="none" stroke="#42362b" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M40 19V3m0 1h18l-5 5 5 4H40" fill="#b94e2c"/>
+                    <path d="M7 60h66v5H7zM11 30h58v5H11zM5 30l35-15 35 15Z" fill="#e6d2af"/>
+                    <path d="M14 35h6v25h-6zm16 0h6v25h-6zm15 0h6v25h-6zm15 0h6v25h-6Z" fill="#fff9eb"/>
+                    <circle cx="40" cy="24" r="3" fill="#b94e2c"/>
                   </svg>
-                </div>
-                <div class="edu-card-body">
-                  <h4 class="edu-institution">Vishwakarma Institute of Technology (VIT Pune)</h4>
-                  <div class="edu-degree-text">Bachelor of Technology in CSE (AI & ML)</div>
-                  <div class="edu-pills-row">
-                    <span class="paper-pill">
-                      <svg class="pill-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                      </svg>
-                      Expected 04/2028
-                    </span>
-                    <span class="paper-pill accent-pill">
-                      <svg class="pill-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#8b1022" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                      </svg>
-                      CGPA: 9.13 / 10.0
-                    </span>
-                    <span class="paper-pill">
-                      <svg class="pill-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 21.7C17.3 17 20 13 20 9a8 8 0 1 0-16 0c0 4 2.7 8 8 12.7z" />
-                        <circle cx="12" cy="9" r="3" />
-                      </svg>
-                      Pune, India 411037
-                    </span>
+                  <div>
+                    <h4>Vishwakarma Institute of Technology, Pune</h4>
+                    <p>B.Tech in CSE (AI &amp; ML)</p>
+                  </div>
+                  <div class="degree-facts">
+                    <span>CGPA <strong>9.13 / 10</strong></span>
+                    <span>Expected <time datetime="2028-04">Apr 2028</time></span>
                   </div>
                 </div>
-              </div>
-
-              <!-- Certifications, Courses & Academic Research -->
-              <div class="paper-leadership-list" style="margin-top: 1.4rem;">
-                <div class="paper-lead-card">
-                  <div class="lead-left-content">
-                    <h4 class="lead-title">Decentralized Finance (DeFi) Infrastructure</h4>
-                    <div class="lead-sub">Duke University · Coursera · Completed</div>
-                    <p class="lead-desc">Studied decentralized settlement, on-chain protocols and the design of smart contract markets alongside my Solana and Rust projects.</p>
+                <div class="training">
+                  <h4>Completed on Coursera</h4>
+                  <div class="course-pair">
+                    <details>
+                      <summary><span>Duke University</span>Decentralized Finance (DeFi) Infrastructure</summary>
+                      <p>I studied decentralized settlement, on-chain protocols and smart contract markets alongside my Solana and Rust projects.</p>
+                    </details>
+                    <details>
+                      <summary><span>IBM</span>Full Stack Software Development</summary>
+                      <p>I completed five labs on GitHub (@NHR-09) covering React, Django, Node/Express, Flask, VADER, Docker and Kubernetes.</p>
+                    </details>
                   </div>
                 </div>
-                <div class="paper-lead-card">
-                  <div class="lead-left-content">
-                    <h4 class="lead-title">IBM Full Stack Software Development</h4>
-                    <div class="lead-sub">IBM · Coursera · Completed</div>
-                    <p class="lead-desc">Completed five cloud-native full-stack &amp; AI lab repositories on GitHub (@NHR-09) spanning React, Django, Node/Express, Flask VADER NLP, Docker &amp; Kubernetes.</p>
-                  </div>
-                </div>
-                <div class="paper-lead-card">
-                  <div class="lead-left-content">
-                    <h4 class="lead-title">ResearchGate Academic Profile</h4>
-                    <div class="lead-sub">Vishwakarma Institute of Technology (VIT Pune)</div>
-                    <p class="lead-desc">Documented computer engineering research work at VIT Pune — <a href="https://www.researchgate.net/profile/Nihar-Mehakare" target="_blank" rel="noopener noreferrer" style="color:#8c2a22; text-decoration:underline;">ResearchGate ↗</a></p>
-                  </div>
-                </div>
+                <a class="research-link" href="https://www.researchgate.net/profile/Nihar-Mehakare" target="_blank" rel="noopener noreferrer">My VIT Pune research on ResearchGate <span aria-hidden="true">↗</span></a>
               </div>
             </div>
 
@@ -1243,62 +1061,64 @@
               </div>
             </div>
 
-            <!-- SECTION 04: Impact & Management -->
+            <!-- Honors and leadership -->
             <div class="journal-section" id="journal-sec-4">
               <div class="journal-step-badge">
                 <span class="step-num">05</span>
-                <span class="step-script">Leading & Growing</span>
+                <span class="step-script">Campus life</span>
               </div>
+              <h3 class="journal-sec-title">Honors &amp; leadership</h3>
 
-              <h3 class="journal-sec-title">Leadership roles</h3>
-
-              <div class="paper-leadership-list">
-                <div class="paper-lead-card">
-                  <div class="lead-left-content">
-                    <h4 class="lead-title">Tally Code Brewers Finalist (1 of 30 / ~30,000)</h4>
-                    <div class="lead-sub">National Hackathon · Tally Solutions · June 2027 Internship Offer</div>
-                    <p class="lead-desc">Selected among the top 30 finalists out of ~30,000 registrants nationwide in Tally Code Brewers by Tally Solutions, earning a Summer Internship offer for June 2027.</p>
+              <ul class="campus-roles">
+                <li>
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <g transform="rotate(10 32 32)">
+                      <path d="m20 30-6 28 10-6 6 8 3-25 7 25 5-10 10 5-12-26" fill="#b95436"/>
+                      <path d="m24 34-4 17m20-15 6 12"/>
+                      <path d="m32 4 6 3 7 1 3 6 4 6-1 7-1 6-6 5-5 4-7-1-7 1-6-4-5-5-1-6-1-7 5-6 3-6 7-1Z" fill="#efd4a6"/>
+                      <circle cx="32" cy="23" r="14" fill="#fffaeb"/>
+                      <path d="m32 13 3 7 8 1-6 5 2 7-7-4-7 4 2-7-6-5 8-1Z" fill="#b95436"/>
+                    </g>
+                  </svg>
+                  <div>
+                    <h4 class="lead-title">Tally Code Brewers</h4>
+                    <p class="lead-sub">National finalist · Tally Solutions</p>
+                    <p class="lead-desc">I was one of 30 finalists from around 30,000 entrants and received an internship offer for June 2027.</p>
                   </div>
-                  <div class="lead-sketch-img">
-                    <svg viewBox="0 0 120 80" fill="none" stroke="#8c2a22" stroke-width="1.3" stroke-linecap="round">
-                      <polygon points="60,12 69,34 92,36 74,50 80,72 60,60 40,72 46,50 28,36 51,34" />
-                    </svg>
+                </li>
+                <li>
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <g transform="rotate(-16 32 32)">
+                      <path d="M10 23h13v17H10a8.5 8.5 0 0 1 0-17Zm2 17 1 15h9l-2-15" fill="#ba5132"/>
+                      <path d="M18 23Q30 23 45 10v43Q32 41 18 40Z" fill="#fff9ec"/>
+                      <ellipse cx="45" cy="31.5" rx="7" ry="22" fill="#e1caa6"/>
+                      <path d="M39 26h4q6 6 0 11h-4Z" fill="#382f29"/>
+                      <path d="M13 24v15m9-3q9 1 14 5m-14-8 10 2"/>
+                      <path d="m54 22 5-4m-3 13h6m-8 9 5 4" stroke="#b95436"/>
+                    </g>
+                  </svg>
+                  <div>
+                    <h4 class="lead-title">CSM Head</h4>
+                    <p class="lead-sub">GedIT Coding Club · VIT Pune</p>
+                    <p class="lead-desc">I planned the club’s content and led its social media outreach to student developers.</p>
                   </div>
-                </div>
-
-                <div class="paper-lead-card">
-                  <div class="lead-left-content">
-                    <h4 class="lead-title">CSM Head | GedIT Coding Club</h4>
-                    <div class="lead-sub">VIT Pune</div>
-                    <p class="lead-desc">Led content and social media initiatives for the institute's official coding club, directing media strategy and developer engagement.</p>
+                </li>
+                <li>
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <path d="M7 13h34v44H7Z" fill="#dfc7a1" transform="rotate(-8 24 35)"/>
+                    <path d="m12 9 36 3-3 44-36-3Z" fill="#fffaec"/>
+                    <path d="m18 18 15 1m-16 5 22 2m-22 4 16 1m-17 6 11 1m-11 9q8-6 5-1t9-1"/>
+                    <path d="M30 45l3-13L54 5q5-2 6 4L40 37Z" fill="#b95436"/>
+                    <path d="m30 45 3-13 7 5Z" fill="#efd4a6"/>
+                    <path d="m50 10 6 5m-21 18 14-19m-16 29-2-2"/>
+                  </svg>
+                  <div>
+                    <h4 class="lead-title">Content Secretary</h4>
+                    <p class="lead-sub">Abhivriddhi · VIT Pune</p>
+                    <p class="lead-desc">I managed communications and promoted events for the Student Training &amp; Development Committee.</p>
                   </div>
-                  <div class="lead-sketch-img">
-                    <svg viewBox="0 0 120 80" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
-                      <circle cx="40" cy="30" r="10" />
-                      <path d="M 25 60 C 25 45 55 45 55 60" />
-                      <circle cx="80" cy="30" r="10" />
-                      <path d="M 65 60 C 65 45 95 45 95 60" />
-                      <path d="M 45 40 L 75 40" stroke-dasharray="2,2" />
-                    </svg>
-                  </div>
-                </div>
-
-                <div class="paper-lead-card">
-                  <div class="lead-left-content">
-                    <h4 class="lead-title">Content Secretary | Abhivriddhi</h4>
-                    <div class="lead-sub">Student Training &amp; Development Committee · VIT Pune</div>
-                    <p class="lead-desc">Managed official content, communications, and event promotions. Collaborated with committee members to increase student participation and outreach.</p>
-                  </div>
-                  <div class="lead-sketch-img">
-                    <svg viewBox="0 0 120 80" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
-                      <ellipse cx="60" cy="50" rx="35" ry="12" />
-                      <circle cx="30" cy="25" r="8" />
-                      <circle cx="60" cy="22" r="8" />
-                      <circle cx="90" cy="25" r="8" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+                </li>
+              </ul>
             </div>
 
             <!-- SECTION: Peer & Industry Endorsement Ledger -->
@@ -1343,129 +1163,69 @@
                 <span class="step-script">Beyond Code</span>
               </div>
 
-              <!-- Header with top-right handwritten note -->
-              <div class="offscreen-header-row">
-                <div class="offscreen-title-group">
-                  <h3 class="journal-sec-title">Away from the screen</h3>
-                  <p class="offscreen-subtitle">The balance that keeps me creative.</p>
-                </div>
-              </div>
-
+              <h3 class="journal-sec-title">Away from the screen</h3>
               <div class="offscreen-cards-grid">
-                <!-- Card 1: Design & UI -->
-                <div class="offscreen-card">
-                  <div class="offscreen-art-box">
-                    <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <!-- Spiral Notebook -->
-                      <rect x="35" y="15" width="80" height="85" rx="3" fill="#fcf9f2" stroke="#2c2825"
-                        stroke-width="1.6" />
-                      <line x1="35" y1="25" x2="31" y2="25" stroke="#2c2825" stroke-width="2" />
-                      <line x1="35" y1="35" x2="31" y2="35" stroke="#2c2825" stroke-width="2" />
-                      <line x1="35" y1="45" x2="31" y2="45" stroke="#2c2825" stroke-width="2" />
-                      <line x1="35" y1="55" x2="31" y2="55" stroke="#2c2825" stroke-width="2" />
-                      <line x1="35" y1="65" x2="31" y2="65" stroke="#2c2825" stroke-width="2" />
-                      <line x1="35" y1="75" x2="31" y2="75" stroke="#2c2825" stroke-width="2" />
-                      <line x1="35" y1="85" x2="31" y2="85" stroke="#2c2825" stroke-width="2" />
-                      <!-- Mountain Sketch inside notebook -->
-                      <path d="M 45 75 L 68 40 L 85 62 L 98 48 L 108 75 Z" stroke="#3a342c" stroke-width="1.3"
-                        fill="rgba(200, 185, 165, 0.2)" />
-                      <line x1="68" y1="40" x2="74" y2="75" stroke="#7a7063" stroke-width="1"
-                        stroke-dasharray="1.5,1.5" />
-                      <!-- Pen on right -->
-                      <rect x="122" y="25" width="7" height="65" rx="2" fill="#2c2825" transform="rotate(8 122 25)" />
-                      <polygon points="121,90 128,91 124,98" fill="#2c2825" />
-                    </svg>
-                  </div>
-                  <h4 class="offscreen-card-title">Design & UI</h4>
-                  <p class="offscreen-card-desc">Crafting clean interfaces, exploring <span
-                      class="highlight-ink">typography</span>, and visual storytelling.</p>
+                <div>
+                  <svg class="offscreen-art-svg" viewBox="0 0 160 96" aria-hidden="true">
+                    <path d="m23 83 85 7 34-13-76-8Z" fill="#443329" opacity=".14" stroke="none"/>
+                    <g transform="rotate(-9 76 47)">
+                      <path d="M33 12h76v69H33Z" fill="#b95032"/>
+                      <path d="M30 8h74v68H30Z" fill="#fffaf0"/>
+                      <path d="M26 15h9m-9 9h9m-9 9h9m-9 9h9m-9 9h9m-9 9h9m-9 9h9M43 19h50v33H43Z"/>
+                      <circle cx="80" cy="29" r="5" fill="#cd6848"/>
+                      <path d="m43 49 16-20 17 23H43Zm27 3 16-14 7 10v4Z" fill="#e4d1ad"/>
+                      <path d="M44 59h34m-34 6h21m21-8h7v7h-7Z"/>
+                    </g>
+                    <path d="m106 78 3-14 23-49q5-3 9 4l-24 49Z" fill="#c05937"/>
+                    <path d="m106 78 3-14 8 4Z" fill="#eddfbf"/>
+                    <path d="m130 20 8 4m-25 42 19-40m-25 48 2 1"/>
+                  </svg>
+                  <h4 class="offscreen-card-title">Design &amp; UI</h4>
+                  <p class="offscreen-card-desc">I sketch layouts and try out type pairings.</p>
                 </div>
-
-                <!-- Card 2: Reading -->
-                <div class="offscreen-card">
-                  <div class="offscreen-art-box">
-                    <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <!-- Open Book -->
-                      <path d="M 25 75 Q 55 68 75 75 Q 95 68 125 75 L 125 35 Q 95 28 75 35 Q 55 28 25 35 Z"
-                        fill="#fcf9f2" stroke="#2c2825" stroke-width="1.6" />
-                      <line x1="75" y1="35" x2="75" y2="75" stroke="#2c2825" stroke-width="1.5" />
-                      <!-- Book Lines -->
-                      <line x1="35" y1="45" x2="65" y2="45" stroke="#8a8073" stroke-width="1" />
-                      <line x1="35" y1="53" x2="65" y2="53" stroke="#8a8073" stroke-width="1" />
-                      <line x1="35" y1="61" x2="60" y2="61" stroke="#8a8073" stroke-width="1" />
-                      <line x1="85" y1="45" x2="115" y2="45" stroke="#8a8073" stroke-width="1" />
-                      <line x1="85" y1="53" x2="115" y2="53" stroke="#8a8073" stroke-width="1" />
-                      <line x1="85" y1="61" x2="110" y2="61" stroke="#8a8073" stroke-width="1" />
-                      <!-- Coffee Mug on right -->
-                      <rect x="130" y="45" width="22" height="30" rx="3" fill="#eae1d2" stroke="#2c2825"
-                        stroke-width="1.5" />
-                      <path d="M 152 50 Q 158 55 152 65" stroke="#2c2825" stroke-width="1.5" fill="none" />
-                      <!-- Steam -->
-                      <path d="M 136 38 Q 138 32 136 28 M 143 40 Q 146 34 143 28" stroke="#7a7063" stroke-width="1.2"
-                        stroke-linecap="round" />
-                    </svg>
-                  </div>
+                <div>
+                  <img class="offscreen-art-svg" src="assets/chapters/book.svg" loading="lazy" alt="" width="160" height="96">
                   <h4 class="offscreen-card-title">Reading</h4>
-                  <p class="offscreen-card-desc">Dive into tech blogs, research papers, and the occasional <span
-                      class="highlight-ink">sci-fi</span>.</p>
+                  <p class="offscreen-card-desc">Tech blogs, research papers and a little sci-fi.</p>
                 </div>
-
-                <!-- Card 3: Fitness -->
-                <div class="offscreen-card">
-                  <div class="offscreen-art-box">
-                    <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <!-- Dumbbells -->
-                      <g transform="rotate(-15 80 55)">
-                        <!-- Main Bar -->
-                        <line x1="45" y1="55" x2="115" y2="55" stroke="#2c2825" stroke-width="4.5" />
-                        <!-- Left Weights -->
-                        <rect x="35" y="38" width="10" height="34" rx="2" fill="#2c2825" />
-                        <rect x="25" y="42" width="10" height="26" rx="2" fill="#3a342c" />
-                        <!-- Right Weights -->
-                        <rect x="115" y="38" width="10" height="34" rx="2" fill="#2c2825" />
-                        <rect x="125" y="42" width="10" height="26" rx="2" fill="#3a342c" />
-                      </g>
-                      <!-- Second Dumbbell in background -->
-                      <line x1="60" y1="75" x2="110" y2="75" stroke="#7a7063" stroke-width="3.5" opacity="0.6" />
-                      <rect x="52" y="65" width="8" height="20" rx="2" fill="#7a7063" opacity="0.6" />
-                      <rect x="110" y="65" width="8" height="20" rx="2" fill="#7a7063" opacity="0.6" />
-                    </svg>
-                  </div>
+                <div>
+                  <svg class="offscreen-art-svg" viewBox="0 0 160 96" aria-hidden="true">
+                    <path d="m14 83 36 7 98-17-41-4Z" fill="#443329" opacity=".15" stroke="none"/>
+                    <g transform="rotate(-15 80 47)">
+                      <path d="M12 41h135v13H12Z" fill="#ead7b3"/>
+                      <path d="M12 50h135M59 47h42" stroke-dasharray="2 3"/>
+                      <path d="M20 27h13v40H20Zm107 0h13v40h-13Z" fill="#534e44"/>
+                      <path d="M33 19h19v56H33Zm75 0h19v56h-19Z" fill="#b95032"/>
+                      <path d="M39 19v56m81-56v56M25 28v38m109-38v38"/>
+                      <path d="M43 24v33m69-33v33" stroke="#efb18b"/>
+                    </g>
+                    <path d="M22 27 13 20m19 3-4-11m107 58 10 5m-17 0 7 10" stroke="#a74728"/>
+                  </svg>
                   <h4 class="offscreen-card-title">Fitness</h4>
-                  <p class="offscreen-card-desc">Gym is my <span class="highlight-ink">reset</span> button. Discipline
-                    there, translates to code.</p>
+                  <p class="offscreen-card-desc">The gym helps me reset after a long coding session.</p>
                 </div>
-
-                <!-- Card 4: Anime & Cinema -->
-                <div class="offscreen-card">
-                  <div class="offscreen-art-box">
-                    <svg class="offscreen-art-svg" viewBox="0 0 160 110" fill="none" stroke="#2c2825"
-                      stroke-linecap="round" stroke-linejoin="round">
-                      <!-- Film Reel -->
-                      <circle cx="58" cy="62" r="28" fill="#eae1d2" stroke="#2c2825" stroke-width="1.8" />
-                      <circle cx="58" cy="62" r="8" fill="#2c2825" />
-                      <circle cx="58" cy="45" r="4.5" fill="#2c2825" />
-                      <circle cx="58" cy="79" r="4.5" fill="#2c2825" />
-                      <circle cx="41" cy="62" r="4.5" fill="#2c2825" />
-                      <circle cx="75" cy="62" r="4.5" fill="#2c2825" />
-                      <!-- Clapperboard on right -->
-                      <rect x="95" y="42" width="45" height="38" rx="2" fill="#2c2825" stroke="#2c2825"
-                        stroke-width="1.5" />
-                      <!-- Top Clapper sticks -->
-                      <g transform="rotate(-15 95 42)">
-                        <rect x="95" y="32" width="45" height="10" fill="#2c2825" />
-                        <polygon points="102,32 107,32 103,42 98,42" fill="#ffffff" />
-                        <polygon points="114,32 119,32 115,42 110,42" fill="#ffffff" />
-                        <polygon points="126,32 131,32 127,42 122,42" fill="#ffffff" />
-                      </g>
-                    </svg>
-                  </div>
-                  <h4 class="offscreen-card-title">Anime & Cinema</h4>
-                  <p class="offscreen-card-desc">Stories that <span class="highlight-ink">inspire</span>, visuals that
-                    stay, and worlds I love.</p>
+                <div>
+                  <svg class="offscreen-art-svg" viewBox="0 0 160 96" aria-hidden="true">
+                    <path d="M13 81q65 16 136-2l-67-7Z" fill="#443329" opacity=".15" stroke="none"/>
+                    <g transform="rotate(6 98 53)">
+                      <path d="M62 34h76v44H62Z" fill="#39322d"/>
+                      <path d="M62 34h76v11H62Zm0-1-3-11 72-19 3 11Z" fill="#fff8e5"/>
+                      <path d="m79 35-7 9m26-9-7 9m26-9-7 9m25-9-7 9M73 19l-5 11m23-16-5 11m23-16-5 11m23-16-5 11" stroke-width="7"/>
+                      <path d="M84 56h47m-47 9h47m-21-8v13" stroke="#f3e6cf"/>
+                    </g>
+                    <circle cx="48" cy="55" r="30" fill="#b95032"/>
+                    <circle cx="45" cy="54" r="28" fill="#efdab3"/>
+                    <g fill="#3b342e">
+                      <circle cx="45" cy="54" r="3"/>
+                      <circle cx="45" cy="37" r="6"/>
+                      <circle cx="29" cy="49" r="6"/>
+                      <circle cx="61" cy="49" r="6"/>
+                      <circle cx="35" cy="67" r="6"/>
+                      <circle cx="55" cy="67" r="6"/>
+                    </g>
+                  </svg>
+                  <h4 class="offscreen-card-title">Anime &amp; Cinema</h4>
+                  <p class="offscreen-card-desc">I love films where a single frame tells a story.</p>
                 </div>
               </div>
             </div>
@@ -2683,12 +2443,6 @@
       <button type="button" data-map-dest="hero"><small>00</small>Cover</button>
     </nav>
   </dialog>
-
-  <!-- Custom Paper Ink Cursor Elements -->
-  <div class="ink-cursor-dot" id="ink-cursor-dot"></div>
-  <div class="ink-cursor-circle" id="ink-cursor-circle">
-    <span class="ink-cursor-icon" id="ink-cursor-icon"></span>
-  </div>
 
   <!-- Lazy 3D WebGL Engine Loader (On-demand for mobile, idle-prefetched for desktop) -->
   <script src="js/lazy-3d-loader.js" defer></script>

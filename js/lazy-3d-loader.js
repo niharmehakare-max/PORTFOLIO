@@ -10,171 +10,126 @@
     /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 1 && window.innerWidth <= 1024);
 
-  window.__3dEngineStatus = 'idle'; // 'idle', 'loading', 'loaded'
-  const pendingCallbacks = [];
+  window.__3dEngineStatus = 'idle';
+  const status = document.getElementById('world-status');
+  const container = document.getElementById('webgl-container');
+  let loading = null;
+  let requested = null;
+  let statusTimer;
 
-  function getLoadingIndicator() {
-    let el = document.getElementById('spatial-lazy-indicator');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'spatial-lazy-indicator';
-      el.className = 'spatial-lazy-indicator';
-      el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = `
-        <div class="lazy-badge-card">
-          <span class="lazy-badge-kanji" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-              <line x1="12" y1="22.08" x2="12" y2="12"/>
-            </svg>
-          </span>
-          <div class="lazy-badge-body">
-            <span class="lazy-badge-title">INITIALIZING 3D WORLD</span>
-            <span class="lazy-badge-sub">Loading Spatial Assets...</span>
-          </div>
-          <div class="lazy-badge-spinner"></div>
-        </div>
-      `;
-      document.body.appendChild(el);
-    }
-    return el;
-  }
-
-  function showLoadingIndicator(show) {
-    const el = getLoadingIndicator();
-    if (show) {
-      el.classList.add('active');
-    } else {
-      el.classList.remove('active');
-    }
+  function announce(message, duration) {
+    clearTimeout(statusTimer);
+    status.textContent = message;
+    if (duration) statusTimer = setTimeout(() => { status.textContent = ''; }, duration);
   }
 
   function loadScript(src) {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing?.dataset.loaded) return Promise.resolve();
     return new Promise((resolve, reject) => {
-      // Check if already injected
-      const existing = document.querySelector(`script[src="${src}"]`);
-      if (existing) {
-        if (existing.dataset.loaded === 'true') {
-          resolve();
-          return;
-        }
-        existing.addEventListener('load', () => resolve());
-        existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)));
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = src;
-      script.async = false;
-      script.onload = () => {
+      const script = existing || document.createElement('script');
+      script.addEventListener('load', () => {
         script.dataset.loaded = 'true';
         resolve();
-      };
-      script.onerror = (e) => reject(new Error(`Failed to load ${src}`));
-      document.body.appendChild(script);
+      }, { once: true });
+      script.addEventListener('error', () => {
+        script.remove();
+        reject(new Error('Could not load ' + src));
+      }, { once: true });
+      if (!existing) {
+        script.async = false;
+        script.src = src;
+        document.body.appendChild(script);
+      }
     });
   }
 
-  window.loadSpatial3DEngine = function (callback) {
-    if (window.spatialWorld) {
-      if (typeof callback === 'function') callback(window.spatialWorld);
-      return;
-    }
-
-    if (typeof callback === 'function') {
-      pendingCallbacks.push(callback);
-    }
-
-    if (window.__3dEngineStatus === 'loading') {
-      return;
-    }
-
+  async function buildWorld() {
     window.__3dEngineStatus = 'loading';
-    showLoadingIndicator(true);
+    // OrbitControls extends Three classes at evaluation time. A failed Three
+    // request must not leave an unusable controls script cached for retries.
+    await Promise.all([
+      loadScript('js/three.min.js').then(() => loadScript('js/OrbitControls.js')),
+      loadScript('js/photo-mode.js'), loadScript('js/crt-lab.js'), loadScript('js/world3d.js')
+    ]);
+    if (!window.THREE?.OrbitControls || !window.SpatialWorld3D) throw new Error('Missing 3D engine');
+    const world = new window.SpatialWorld3D();
+    await world.ready;
+    window.spatialWorld = world;
+    window.__3dEngineStatus = 'loaded';
+    return world;
+  }
 
-    // async=false preserves execution order while the 3D scripts download together.
-    Promise.all(['js/three.min.js', 'js/OrbitControls.js', 'js/photo-mode.js', 'js/crt-lab.js', 'js/world3d.js'].map(loadScript))
-      .then(() => {
-        window.__3dEngineStatus = 'loaded';
-        showLoadingIndicator(false);
-
-        // Ensure SpatialWorld3D instance is created
-        if (!window.spatialWorld && typeof SpatialWorld3D !== 'undefined') {
-          window.spatialWorld = new SpatialWorld3D();
-        }
-
-        while (pendingCallbacks.length > 0) {
-          const cb = pendingCallbacks.shift();
-          try {
-            cb(window.spatialWorld);
-          } catch (err) {
-            console.error('Error executing 3D callback:', err);
-          }
-        }
-      })
-      .catch((err) => {
-        console.error('Error loading 3D spatial engine:', err);
-        window.__3dEngineStatus = 'idle';
-        showLoadingIndicator(false);
+  // Background prefetch is silent. Only an explicit visit gets a status message.
+  window.loadSpatial3DEngine = function (callback) {
+    if (!loading) {
+      loading = buildWorld().catch(error => {
+        loading = null;
+        window.__3dEngineStatus = 'failed';
+        container.classList.remove('scene-ready');
+        console.warn('3D preview unavailable', error);
+        return null;
       });
+    }
+    if (callback) loading.then(callback);
+    return loading;
   };
 
-  // Intercept 3D trigger buttons so they trigger on-demand loading
-  function bind3DTriggers() {
-    const triggerSelectors = [
-      '#mob-nav-3d-btn',
-      '#hero-3d-enter-btn',
-      '.return-to-3d-btn'
-    ];
+  const triggers = '#mob-nav-3d-btn, #hero-3d-enter-btn, .return-to-3d-btn';
+  document.addEventListener('click', async event => {
+    const target = event.target.closest(triggers);
+    if (!target) {
+      // If the visitor has moved on, do not jump into 3D when a slow load completes.
+      if (requested && event.target.closest('button, a, select')) {
+        requested = null;
+        announce('');
+      }
+      return;
+    }
+    if (window.spatialWorld && !window.spatialWorld.contextLost) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (window.spatialWorld?.contextLost) {
+      announce('3D is unavailable right now. You can still browse the chapters.', 5000);
+      return;
+    }
+    if (requested) return;
+    const visit = {};
+    requested = visit;
+    const chapter = target.closest('.about-overlay');
+    window.closeMobileNav?.();
+    announce('Preparing the 3D garden…');
+    const world = await window.loadSpatial3DEngine();
+    if (requested !== visit) return;
+    requested = null;
+    if (!world) {
+      announce('Couldn’t load 3D. Try again or browse the chapters.', 5000);
+      return;
+    }
+    announce('');
+    if (document.querySelector('.about-overlay.active') !== chapter || document.querySelector('dialog[open]')) return;
+    if (chapter) {
+      chapter.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    if (target.id === 'hero-3d-enter-btn') {
+      world.openEntranceDoors();
+    } else {
+      world.toggleFull3DMode();
+      if (chapter) world.navigateToZone(chapter.id.replace('-overlay', ''));
+    }
+  }, true);
 
-    const zoneMap = {
-      'about-return-3d': 'about',
-      'projects-return-3d': 'projects',
-      'experience-return-3d': 'experience',
-      'contact-return-3d': 'contact',
-      'gaming-return-3d': 'gaming',
-      'spotify-return-3d': 'spotify'
-    };
-
-    document.addEventListener(
-      'click',
-      (e) => {
-        const target = e.target.closest(triggerSelectors.join(','));
-        if (!target) return;
-
-        if (!window.spatialWorld) {
-          e.preventDefault();
-          e.stopPropagation();
-
-          if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
-          document.querySelectorAll('.about-overlay.active').forEach(ov => ov.classList.remove('active'));
-          document.body.style.overflow = '';
-
-          window.loadSpatial3DEngine((world) => {
-            if (world) {
-              world.toggleFull3DMode();
-              const zone = zoneMap[target.id];
-              if (zone) {
-                world.navigateToZone(zone);
-              }
-            }
-          });
-        }
-      },
-      true
-    );
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bind3DTriggers);
-  } else {
-    bind3DTriggers();
-  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && requested) {
+      requested = null;
+      announce('');
+    }
+  });
 
   // An idle callback can run mid-scroll. Only build the desktop scene
   // when its hero is visible. Explicit 3D buttons still load immediately.
-  if (!isMobile) {
+  if (!isMobile && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
     function prefetchWhenVisible() {
       if (window.__3dEngineStatus !== 'idle') return;
       if (!document.querySelector('.about-overlay.active')) {

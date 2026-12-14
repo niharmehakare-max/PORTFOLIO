@@ -108,15 +108,45 @@
 .archive-build-title { font-size: clamp(24px,2vw,30px); }
 .archive-build-tags { margin-top: 16px; }
 
-@media (max-width: 940px) {
+@media (max-width: 679px) {
   .project-card-body-grid { grid-template-columns: minmax(0,1fr); gap: 36px; }
   .project-card-right-panel { width: min(100%,480px); margin: auto; }
 }
 @media (max-width: 760px) {
-  .project-index, .additional-builds-grid { grid-template-columns: 1fr; }
-  .project-index h3 { margin-bottom: 12px; }
-  .project-index a { gap: 8px; }
-  .project-index span { font-size: 12px; }
+  .project-index { grid-template-columns: minmax(0,1fr); margin-bottom: 22px; }
+  .project-index h3, .additional-builds-title { font-size: 27px; margin-bottom: 6px; }
+  .project-index > div, .additional-builds-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 5%; }
+  .project-index a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    font-size: clamp(15px,3.8vw,18px);
+    gap: 2px 6px;
+    padding-block: 8px;
+  }
+  .project-index a::after { content: none; }
+  .project-index small { font-size: 11px; }
+  .project-index span { margin-left: 0; grid-column: 2; font-size: 12px; }
+  .paper-project-card-wrapper, .additional-builds-section { padding: 20px 0; }
+  .project-card-body-grid { gap: 18px; }
+  .panel-insights-box { margin-top: 10px; }
+  .graph-illustration-box, .architecture-diagram-box { margin-block: 10px; padding-block: 12px; }
+  .paper-project-title { font-size: 24px; }
+  .project-node-badge-group { gap: 8px; margin-bottom: 9px; }
+  .project-node-label, .tech-stack-label, .panel-meta-title, .insights-title, .additional-builds-sub { font-size: 11px; }
+  .paper-project-desc, .paper-project-bullets { margin-top: 10px; font-size: 15px; line-height: 1.45; }
+  .paper-project-tech-footer { margin-top: 14px; }
+  .additional-builds-grid { margin-top: 16px; row-gap: 16px; }
+  .archive-build-card { padding-top: 12px; overflow-wrap: anywhere; }
+  .archive-build-title { font-size: 20px; }
+  .archive-build-desc { font-size: 14px; line-height: 1.42; margin-top: 8px; }
+  .archive-build-top { float: none; margin: 0 0 5px; }
+  .archive-build-top .project-ext-link { margin-left: 0; }
+  .archive-build-tags { column-gap: 7px; }
+  #projects-overlay .archive-build-tags .paper-pill { font-size: 13px; }
   .arch-flow-row, .arch-subnode, .step-item { font-size: 11px; gap: 3px; }
+}
+@media (max-width: 940px) {
   .stepper-row { flex-wrap: wrap; }
+  .project-card-left { min-width: 0; }
+  .paper-project-title { overflow-wrap: anywhere; }
 }

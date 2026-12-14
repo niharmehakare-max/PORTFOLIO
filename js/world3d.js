@@ -21,6 +21,7 @@ class ProceduralSpatialAudio {
   constructor() {
     this.ctx = null;
     this.enabled = localStorage.getItem('spatial_audio_enabled') !== 'false';
+    this.syncSoundButton();
   }
 
   ensureContext() {
@@ -36,26 +37,31 @@ class ProceduralSpatialAudio {
   toggle() {
     this.enabled = !this.enabled;
     localStorage.setItem('spatial_audio_enabled', this.enabled ? 'true' : 'false');
+    this.syncSoundButton();
+    if (this.enabled) this.playTempleGong(130);
+    return this.enabled;
+  }
+
+  syncSoundButton() {
     const sBtn = document.getElementById('webgl-sound-btn');
     if (sBtn) {
+      sBtn.setAttribute('aria-pressed', String(this.enabled));
       const icon = sBtn.querySelector('.sound-icon');
       const label = sBtn.querySelector('.sound-label');
       if (this.enabled) {
         if (icon) {
           icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
         }
-        if (label) label.textContent = 'SOUND';
+        if (label) label.textContent = 'Sound';
         sBtn.classList.remove('muted');
-        this.playTempleGong(130);
       } else {
         if (icon) {
           icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
         }
-        if (label) label.textContent = 'MUTED';
+        if (label) label.textContent = 'Muted';
         sBtn.classList.add('muted');
       }
     }
-    return this.enabled;
   }
 
   // Sacred Temple Bell (Bonshō 梵鐘)
@@ -430,8 +436,7 @@ class SpatialWorld3D {
     this.container = document.getElementById('webgl-container');
     this.canvas = document.getElementById('webgl-canvas');
     if (!this.canvas || typeof THREE === 'undefined') {
-      console.warn('Three.js or WebGL canvas not found. Retrying on load.');
-      return;
+      throw new Error('Missing WebGL canvas or Three.js');
     }
 
     this.scene = null;
@@ -587,7 +592,7 @@ class SpatialWorld3D {
     this.cyberpunkHolo = null;
     this.gamingNeonRings = [];
     this.procTextures = {};
-    this.gardenLoader = new THREE.TextureLoader();
+    this.gardenLoader = new THREE.TextureLoader(new THREE.LoadingManager());
 
     // Advanced Detailing & Spatial Connectivity Elements
     this.waypointPortals = [];
@@ -653,11 +658,29 @@ class SpatialWorld3D {
     this.buildPathEnergyBeacons();
     this.prepareSceneBudget();
 
-    this.photoMode = new PhotoMode(this);
-    this.bindEvents();
-    this.syncAnimation();
-    this.isInitialized = true;
-    console.log('✓ SpatialWorld3D: Museum-Grade Connected Japanese Atelier Engine Ready.');
+    // TextureLoader returns a texture before its image is available. Keep the
+    // poster in place until every initial garden image has finished decoding.
+    const manager = this.gardenLoader.manager;
+    this.ready = new Promise((resolve, reject) => {
+      let missing = false;
+      manager.onError = () => { missing = true; };
+      manager.onLoad = () => {
+        manager.onError = manager.onLoad = undefined;
+        if (missing || this.renderer.getContext().isContextLost()) {
+          this.controls?.dispose();
+          this.renderer.dispose();
+          reject(new Error('Garden textures or WebGL context unavailable'));
+          return;
+        }
+        resolve();
+      };
+    }).then(() => {
+      this.photoMode = new PhotoMode(this);
+      this.bindEvents();
+      this.resizeViewport();
+      this.isInitialized = true;
+      this.syncAnimation();
+    });
   }
 
   /* ============================================
@@ -1961,7 +1984,7 @@ class SpatialWorld3D {
   }
 
   setRenderResolution() {
-    const area = window.innerWidth * Math.max(1, window.innerHeight);
+    const area = Math.max(1, this.container.clientWidth * this.container.clientHeight);
     const pixelBudget = this.isMobile ? 570000 : 2400000;
     this.maxRenderRatio = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.15 : 1.35, Math.sqrt(pixelBudget / area));
     this.renderer.setPixelRatio(this.maxRenderRatio * this.resolutionScale);
@@ -1992,6 +2015,7 @@ class SpatialWorld3D {
   }
 
   getResponsiveFov() {
+    if (!this.isFull3DMode) return 52;
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
     return aspect < 0.85 ? 68 : 52;
   }
@@ -2001,23 +2025,21 @@ class SpatialWorld3D {
     return aspect < 0.85 ? 5.9 : 4.5;
   }
 
-  updateResponsiveCamera() {
-    if (!this.camera) return;
-    const width = window.innerWidth;
-    const height = Math.max(1, window.innerHeight);
+  resizeViewport() {
+    const width = Math.max(1, this.container.clientWidth);
+    const height = Math.max(1, this.container.clientHeight);
     this.camera.aspect = width / height;
     this.camera.fov = this.getResponsiveFov();
     this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+    this.setRenderResolution();
   }
 
   /* ============================================
      RENDERER & SCENE SETUP
      ============================================ */
   setupRenderer() {
-    const width = window.innerWidth;
-    const height = Math.max(1, window.innerHeight);
-
-    this.camera = new THREE.PerspectiveCamera(this.getResponsiveFov(), width / height, 0.1, 950);
+    this.camera = new THREE.PerspectiveCamera(this.getResponsiveFov(), 1, 0.1, 950);
     this.camera.position.copy(this.waypoints.hero.pos);
     this.camera.lookAt(this.waypoints.hero.look);
 
@@ -2029,8 +2051,7 @@ class SpatialWorld3D {
       // Preserve texture coordinates and lighting gradients on mobile GPUs.
       precision: 'highp'
     });
-    this.renderer.setSize(width, height);
-    this.setRenderResolution();
+    this.resizeViewport();
     if (!this.isMobile) {
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -9197,23 +9218,24 @@ class SpatialWorld3D {
     this.timeOfDay = mode;
     const todBtn = document.getElementById('webgl-tod-btn');
     if (todBtn) {
+      todBtn.setAttribute('aria-label', 'Cycle time of day, currently ' + mode);
       const icon = todBtn.querySelector('.tod-icon');
       const label = todBtn.querySelector('.tod-label');
       if (mode === 'day') {
         if (icon) {
           icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
         }
-        if (label) label.textContent = 'DAY';
+        if (label) label.textContent = 'Day';
       } else if (mode === 'dusk') {
         if (icon) {
           icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 18a4 4 0 0 0-8 0"/></svg>';
         }
-        if (label) label.textContent = 'DUSK';
+        if (label) label.textContent = 'Dusk';
       } else if (mode === 'night') {
         if (icon) {
           icon.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
         }
-        if (label) label.textContent = 'NIGHT';
+        if (label) label.textContent = 'Night';
       }
     }
 
@@ -9673,11 +9695,10 @@ class SpatialWorld3D {
     }
 
     document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
-      if (btn.getAttribute('data-rail-zone') === 'hero') {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const current = btn.dataset.railZone === 'hero';
+      btn.classList.toggle('active', current);
+      if (current) btn.setAttribute('aria-current', 'location');
+      else btn.removeAttribute('aria-current');
     });
 
     let startTime = performance.now();
@@ -9778,11 +9799,10 @@ class SpatialWorld3D {
     }
 
     document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
-      if (btn.getAttribute('data-rail-zone') === zoneId) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const current = btn.dataset.railZone === zoneId;
+      btn.classList.toggle('active', current);
+      if (current) btn.setAttribute('aria-current', 'location');
+      else btn.removeAttribute('aria-current');
     });
   }
 
@@ -9800,15 +9820,8 @@ class SpatialWorld3D {
   toggleAutoTour() {
     this.autoTourActive = !this.autoTourActive;
     const tourBtn = document.getElementById('webgl-tour-btn');
-    if (tourBtn) {
-      if (this.autoTourActive) {
-        tourBtn.classList.add('active');
-        tourBtn.querySelector('.tour-label').textContent = 'AUTO-TOUR: ON';
-      } else {
-        tourBtn.classList.remove('active');
-        tourBtn.querySelector('.tour-label').textContent = 'AUTO-TOUR: OFF';
-      }
-    }
+    tourBtn.classList.toggle('active', this.autoTourActive);
+    tourBtn.setAttribute('aria-pressed', String(this.autoTourActive));
     if (this.autoTourActive && !this.isFull3DMode) {
       this.toggleFull3DMode();
     }
@@ -9870,22 +9883,18 @@ class SpatialWorld3D {
       this.resetJoystick?.();
       document.getElementById('webgl-shortcuts')?.removeAttribute('open');
       if (this.playerAvatar) this.playerAvatar.visible = false;
-      if (this.renderer && !this.isMobile) {
-        this.setRenderResolution();
-      }
+      if (this.isMobile) this.container.classList.remove('scene-ready');
       const hudOverlayEl = document.getElementById('webgl-hud-overlay');
       const dockToggleEl = document.getElementById('webgl-hud-dock-toggle');
       if (hudOverlayEl) hudOverlayEl.classList.remove('hud-dock-open');
       if (dockToggleEl) {
-        dockToggleEl.classList.remove('active');
         dockToggleEl.setAttribute('aria-expanded', 'false');
-        const lbl = dockToggleEl.querySelector('.dock-toggle-label');
-        if (lbl) lbl.textContent = 'ZONES & TOOLS';
+        dockToggleEl.title = 'Zones and tools';
       }
       container.classList.remove('cinematic-3d-active');
       if (toggleBtn) toggleBtn.classList.remove('active');
       document.body.classList.remove('mode-3d-fullscreen');
-      this.autoTourActive = false;
+      if (this.autoTourActive) this.toggleAutoTour();
       this.hideDiegeticInspection();
       if (this.controls) {
         this.exitFreeLookMode();
@@ -9900,6 +9909,7 @@ class SpatialWorld3D {
       if (this.canvas) this.canvas.style.cursor = 'default';
       this.navigateToZone('hero');
     }
+    if (!this.contextLost) this.resizeViewport();
     this.syncAnimation();
   }
 
@@ -9927,8 +9937,7 @@ class SpatialWorld3D {
     const freeLookBtn = document.getElementById('webgl-freelook-btn');
     if (freeLookBtn) {
       freeLookBtn.classList.remove('active');
-      const lbl = freeLookBtn.querySelector('.freelook-label');
-      if (lbl) lbl.textContent = 'FREE LOOK';
+      freeLookBtn.setAttribute('aria-pressed', 'false');
     }
   }
 
@@ -9936,12 +9945,18 @@ class SpatialWorld3D {
      EVENT BINDINGS & USER INTERACTION
      ============================================ */
   bindEvents() {
-    window.addEventListener('resize', () => {
-      const w = window.innerWidth;
-      const h = Math.max(1, window.innerHeight);
-      this.updateResponsiveCamera();
-      this.renderer.setSize(w, h);
-      this.setRenderResolution();
+    window.addEventListener('resize', () => this.resizeViewport());
+    this.canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      this.contextLost = true;
+      this.container.classList.remove('scene-ready');
+      this.pauseAnimation();
+      if (this.isFull3DMode) this.toggleFull3DMode();
+    });
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      this.resizeViewport();
+      this.syncAnimation();
     });
 
     // Full-screen chapters cover the canvas even though the hero still intersects.
@@ -9977,8 +9992,7 @@ class SpatialWorld3D {
       const freeLookBtn = document.getElementById('webgl-freelook-btn');
       if (freeLookBtn) {
         freeLookBtn.classList.toggle('active', locked);
-        const lbl = freeLookBtn.querySelector('.freelook-label');
-        if (lbl) lbl.textContent = locked ? 'FREE LOOK: ON' : 'FREE LOOK';
+        freeLookBtn.setAttribute('aria-pressed', String(locked));
       }
     });
 
@@ -10075,7 +10089,7 @@ class SpatialWorld3D {
         shortcuts.open = false;
         return;
       }
-      if (e.target.closest?.('summary, #webgl-photo-btn') && (e.key === 'Enter' || e.code === 'Space')) return;
+      if (e.target.closest?.('summary, .webgl-dock button') && (e.key === 'Enter' || e.code === 'Space')) return;
       if (e.key === 'Escape') {
         if ((this.canvas && document.pointerLockElement === this.canvas) || (performance.now() - this._lastPointerLockExitAt < 300)) {
           return;
@@ -10326,10 +10340,8 @@ class SpatialWorld3D {
         e.preventDefault();
         e.stopPropagation();
         const isOpen = hudOverlay.classList.toggle('hud-dock-open');
-        dockToggleBtn.classList.toggle('active', isOpen);
         dockToggleBtn.setAttribute('aria-expanded', String(isOpen));
-        const label = dockToggleBtn.querySelector('.dock-toggle-label');
-        if (label) label.textContent = isOpen ? 'HIDE MENU' : 'ZONES & TOOLS';
+        dockToggleBtn.title = isOpen ? 'Hide menu' : 'Zones and tools';
       });
     }
 
@@ -10674,7 +10686,7 @@ class SpatialWorld3D {
      ============================================ */
   syncAnimation() {
     const visible = this.isFull3DMode || (!this.isMobile && this.isHeroInView);
-    if (visible && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !document.querySelector('.about-overlay.active')) {
+    if (visible && !this.contextLost && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !document.querySelector('.about-overlay.active')) {
       this.resumeAnimation();
     } else {
       this.pauseAnimation();
@@ -11320,20 +11332,11 @@ class SpatialWorld3D {
     this.updateAvatarLighting(nowMs, delta);
     this.skyDome.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
+    if (!this.container.classList.contains('scene-ready') && !this.renderer.getContext().isContextLost()) {
+      this.container.classList.add('scene-ready');
+    }
   }
 }
 
-// Global Export & Auto-Initialization
+// The lazy loader owns construction and waits for the initial textures.
 window.SpatialWorld3D = SpatialWorld3D;
-
-function init3DWorld() {
-  if (!window.spatialWorld && typeof THREE !== 'undefined') {
-    window.spatialWorld = new SpatialWorld3D();
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init3DWorld);
-} else {
-  init3DWorld();
-}

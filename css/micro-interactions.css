@@ -1,104 +1,4 @@
-/* ============================================
-   1. GLOBAL TACTILE INK CURSOR (Miranda / Thibaut / Bleibtgleich)
-   ============================================ */
-.ink-cursor-dot {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 6px;
-  height: 6px;
-  background-color: var(--accent);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 100000;
-  transform: translate(-50%, -50%);
-  transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease;
-  will-change: transform;
-}
-
-.ink-cursor-circle {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 36px;
-  height: 36px;
-  border: 1.5px solid rgba(28, 26, 23, 0.45);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 99999;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  will-change: transform;
-  transition: width 0.3s var(--ease-out-expo), 
-              height 0.3s var(--ease-out-expo), 
-              border-color 0.25s ease, 
-              background-color 0.25s ease,
-              border-radius 0.3s ease;
-}
-
-.ink-cursor-circle.active {
-  width: 54px;
-  height: 54px;
-  border-color: var(--accent);
-  background-color: rgba(200, 16, 46, 0.08);
-}
-
-.ink-cursor-circle.link {
-  width: 68px;
-  height: 68px;
-  border-color: var(--accent);
-  background-color: rgba(200, 16, 46, 0.09);
-}
-
-.ink-cursor-circle.spotify {
-  width: 62px;
-  height: 62px;
-  border-color: #1DB954;
-  background-color: rgba(29, 185, 84, 0.08);
-}
-
-.ink-cursor-circle.drag {
-  width: 72px;
-  height: 72px;
-  border-style: dashed;
-  border-color: #1c1a17;
-  background-color: rgba(28, 26, 23, 0.05);
-}
-
-.ink-cursor-icon {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #1c1a17;
-  pointer-events: none;
-  white-space: nowrap;
-  text-align: center;
-}
-
-.ink-cursor-circle.spotify .ink-cursor-icon {
-  color: #1DB954;
-}
-
-.ink-cursor-circle.active .ink-cursor-icon,
-.ink-cursor-circle.link .ink-cursor-icon {
-  color: var(--accent);
-}
-
-@media (hover: none), (pointer: coarse), (max-width: 1024px) {
-  .cursor-follower,
-  .ink-cursor-dot,
-  .ink-cursor-circle {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-}
-
-/* ============================================
+/*
    2. INK DRAW UNDERLINE EFFECT (Left -> Right)
    ============================================ */
 .ink-draw-link,
@@ -139,13 +39,6 @@
    ============================================ */
 .nav-links li.active a::after {
   transform: scaleX(1);
-}
-
-/* ============================================
-   Hero title
-   ============================================ */
-.text-scramble {
-  font-feature-settings: "tnum" 1, "ss01" 1;
 }
 
 /* ============================================

@@ -65,25 +65,6 @@ function initMicroInteractions() {
     } catch (e) { }
   }
 
-  // Fountain pen nib / typewriter carriage tick
-  function playScrambleTick() {
-    if (!soundEnabled || !audioCtx) return;
-    try {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(780 + Math.random() * 320, audioCtx.currentTime);
-
-      gain.gain.setValueAtTime(0.012, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.018);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.018);
-    } catch (e) { }
-  }
-
   // Shishi-Odoshi (Bamboo Water Drop / Ceramic Ring) for section opening transitions
   function playShishiOdoshiSound() {
     if (!soundEnabled || !audioCtx) return;
@@ -126,78 +107,11 @@ function initMicroInteractions() {
       soundEnabled = !soundEnabled;
       soundToggles.forEach(b => {
         b.classList.toggle('active', soundEnabled);
+        b.setAttribute('aria-pressed', String(soundEnabled));
         const label = b.querySelector('.sound-label');
         if (label) label.textContent = soundEnabled ? 'SFX ON' : 'SFX';
       });
       if (soundEnabled) playClickSound(560);
-    });
-  });
-
-  // ============================================
-  // 2. KINETIC TEXT SCRAMBLE / MONOSPACE SHIMMER
-  // ============================================
-  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-*/=_';
-
-  function scrambleElement(el, targetText, duration = 650) {
-    if (el._isScrambling) return;
-    el._isScrambling = true;
-
-    const originalText = targetText || el.dataset.scramble || el.textContent.trim();
-    const length = originalText.length;
-    const startTime = performance.now();
-
-    function updateFrame(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      const revealedCount = Math.floor(progress * length);
-
-      let output = '';
-      for (let i = 0; i < length; i++) {
-        if (originalText[i] === ' ' || originalText[i] === '\n') {
-          output += originalText[i];
-        } else if (i < revealedCount) {
-          output += originalText[i];
-        } else {
-          output += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        }
-      }
-
-      el.textContent = output;
-
-      if (Math.random() < 0.25) {
-        playScrambleTick();
-      }
-
-      if (progress < 1) {
-        requestAnimationFrame(updateFrame);
-      } else {
-        el.textContent = originalText;
-        el._isScrambling = false;
-      }
-    }
-
-    requestAnimationFrame(updateFrame);
-  }
-
-  // Keep chapter headings stable as they enter the viewport.
-  const scrambleObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const targetText = el.dataset.scramble || el.textContent.trim();
-        scrambleElement(el, targetText, 600);
-      }
-    });
-  }, { threshold: 0.2 });
-
-  document.querySelectorAll('.text-scramble, [data-scramble]').forEach(el => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!el.closest('.about-overlay')) scrambleObserver.observe(el);
-    if (el.children.length || !matchMedia('(hover: hover)').matches) return;
-    // Also scramble on hover for an interactive micro-delight
-    el.addEventListener('mouseenter', () => {
-      scrambleElement(el, el.dataset.scramble || el.textContent.trim(), 450);
-      playHoverSound();
     });
   });
 
@@ -226,112 +140,6 @@ function initMicroInteractions() {
     window.addEventListener('scroll', scheduleProgress, { passive: true });
     window.addEventListener('resize', scheduleProgress);
     scheduleProgress();
-  }
-
-  // ============================================
-  // 5. GLOBAL ADAPTIVE INK CURSOR (Miranda / Bleibtgleich style)
-  // ============================================
-  const inkDot = document.getElementById('ink-cursor-dot');
-  const inkCircle = document.getElementById('ink-cursor-circle');
-  const inkIcon = document.getElementById('ink-cursor-icon');
-
-  if (inkDot && inkCircle && window.matchMedia('(pointer: fine)').matches) {
-    let mouseX = -100, mouseY = -100;
-    let circleX = -100, circleY = -100;
-    let activeMagneticTarget = null;
-    let cursorFrame = 0;
-
-    function scheduleCursor() {
-      if (!cursorFrame) cursorFrame = requestAnimationFrame(renderPaperCursor);
-    }
-
-    window.addEventListener('mousemove', (e) => {
-      if (e.target.closest('.about-overlay, dialog')) return;
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-
-      inkDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
-      scheduleCursor();
-    }, { passive: true });
-
-    function renderPaperCursor() {
-      cursorFrame = 0;
-      let targetX = mouseX;
-      let targetY = mouseY;
-
-      // Magnetic pull when hovering over primary buttons
-      if (activeMagneticTarget) {
-        const rect = activeMagneticTarget.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        targetX = centerX + (mouseX - centerX) * 0.28;
-        targetY = centerY + (mouseY - centerY) * 0.28;
-      }
-
-      circleX += (targetX - circleX) * 0.22;
-      circleY += (targetY - circleY) * 0.22;
-      inkCircle.style.transform = `translate3d(${circleX.toFixed(1)}px, ${circleY.toFixed(1)}px, 0) translate(-50%, -50%)`;
-
-      if (Math.abs(targetX - circleX) + Math.abs(targetY - circleY) > 0.1) scheduleCursor();
-    }
-    scheduleCursor();
-
-    // Magnetic and Contextual Hover Events
-    const interactiveTargetSel = 'a, button, [role="button"], .radial-badge';
-    document.addEventListener('mouseover', (e) => {
-      const target = e.target.closest(interactiveTargetSel);
-      if (!target || target.closest('.about-overlay, dialog')) return;
-
-      if (target.matches('.nav-cta a, .nav-logo, .paper-close, .sound-toggle, .timeline-nav-btn')) {
-        activeMagneticTarget = target;
-        scheduleCursor();
-      }
-
-      if (target.classList.contains('project-ext-link') || target.tagName === 'A' && target.target === '_blank') {
-        inkCircle.className = 'ink-cursor-circle link';
-        if (inkIcon) inkIcon.textContent = 'EXPLORE ↗';
-      } else {
-        inkCircle.className = 'ink-cursor-circle active';
-        if (inkIcon) inkIcon.textContent = '';
-      }
-    });
-
-    document.addEventListener('mouseout', (e) => {
-      const target = e.target.closest(interactiveTargetSel);
-      if (target) {
-        activeMagneticTarget = null;
-        scheduleCursor();
-        inkCircle.className = 'ink-cursor-circle';
-        if (inkIcon) inkIcon.textContent = '';
-      }
-    });
-
-    // Ink ripple on the cover
-    window.addEventListener('click', (e) => {
-      playClickSound(480);
-      if (e.target.closest('.about-overlay, dialog') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const ripple = document.createElement('div');
-      ripple.className = 'ink-click-ripple';
-      ripple.style.position = 'fixed';
-      ripple.style.left = `${e.clientX}px`;
-      ripple.style.top = `${e.clientY}px`;
-      ripple.style.width = '6px';
-      ripple.style.height = '6px';
-      ripple.style.borderRadius = '50%';
-      ripple.style.pointerEvents = 'none';
-      ripple.style.zIndex = '99998';
-      ripple.style.background = 'radial-gradient(circle, rgba(140,42,34,0.65) 0%, rgba(140,42,34,0.18) 45%, rgba(140,42,34,0) 75%)';
-      ripple.style.transform = 'translate(-50%, -50%) scale(1)';
-      ripple.style.transition = 'transform 0.45s var(--power-2-ease-out), opacity 0.45s ease';
-      document.body.appendChild(ripple);
-
-      requestAnimationFrame(() => {
-        ripple.style.transform = 'translate(-50%, -50%) scale(9)';
-        ripple.style.opacity = '0';
-      });
-
-      setTimeout(() => ripple.remove(), 500);
-    });
   }
 
   // ============================================
@@ -405,6 +213,5 @@ function initMicroInteractions() {
   window.playPortfolioClick = playClickSound;
   window.playPortfolioHover = playHoverSound;
   window.playShishiOdoshi = playShishiOdoshiSound;
-  window.scrambleElement = scrambleElement;
 }
 

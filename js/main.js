@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Pre-emptively initialize if user taps any nav or hero dock trigger before idle fires
   const navTriggers = [
-    '#nav-projects-btn', '#mob-nav-projects-btn',
+    '#nav-projects-btn', '#mob-nav-projects-btn', '#cover-projects',
     '#nav-experience-btn', '#mob-nav-experience-btn',
     '#nav-contact-btn', '#mob-nav-contact-btn',
     '#nav-gaming-btn', '#mob-nav-gaming-btn', '#hero-gaming-dock-btn',
