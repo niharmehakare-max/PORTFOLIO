@@ -1281,781 +1281,725 @@
 
         <nav class="project-index" aria-label="Project index">
           <h3>Build notes</h3>
-          <div>
-            <a href="#prj-sec-1"><small>01</small>ARCHITECH<span>Code analysis</span></a>
-            <a href="#prj-sec-2"><small>02</small>Eventix<span>Ticketing</span></a>
-            <a href="#prj-sec-3"><small>03</small>AgriSakhsham<span>Agriculture</span></a>
-            <a href="#prj-sec-4"><small>04</small>SDN Defense<span>Networking</span></a>
-            <a href="#prj-sec-5"><small>05</small>Bekaert<span>Computer vision</span></a>
-            <a href="#prj-sec-6"><small>06</small>EmPay<span>Human resources</span></a>
-            <a href="#prj-sec-7"><small>07</small>7/12<span>Real estate</span></a>
-          </div>
+          <details>
+            <summary>Jump to project</summary>
+            <div>
+              <a href="#prj-sec-1"><small>01</small>ARCHITECH<span>Code analysis</span></a>
+              <a href="#prj-sec-2"><small>02</small>Eventix<span>Ticketing</span></a>
+              <a href="#prj-sec-3"><small>03</small>AgriSakhsham<span>Agriculture</span></a>
+              <a href="#prj-sec-4"><small>04</small>SDN Defense<span>Networking</span></a>
+              <a href="#prj-sec-5"><small>05</small>Bekaert<span>Computer vision</span></a>
+              <a href="#prj-sec-6"><small>06</small>EmPay<span>Human resources</span></a>
+              <a href="#prj-sec-7"><small>07</small>7/12<span>Real estate</span></a>
+            </div>
+          </details>
         </nav>
 
-        <div class="projects-body-grid">
-          <div class="projects-cards-column">
-
-            <!-- PROJECT 1: ARCHITECH -->
-            <div class="paper-project-card-wrapper" id="prj-sec-1" tabindex="-1">
-
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-1">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <circle cx="16" cy="8" r="3" />
                     <circle cx="8" cy="22" r="3" />
                     <circle cx="24" cy="22" r="3" />
                     <line x1="14" y1="10" x2="10" y2="20" />
                     <line x1="18" y1="10" x2="22" y2="20" />
                     <line x1="11" y1="22" x2="21" y2="22" />
+                  </svg><span>01</span></span>
+              <span class="project-name">ARCHITECH</span>
+              <span class="project-brief">Maps code dependencies and shows what a change could affect.</span>
+              <span class="project-subtitle">Architectural recovery and semantic synthesis</span>
+            </summary>
+            <div class="project-card-body-grid">
+
+              <div class="project-card-left">
+
+                <p class="paper-project-desc">
+                  Developed a full-stack software architecture analysis platform that extracts repository structure
+                  using AST parsing and builds knowledge graphs for architectural insights.
+                </p>
+
+                <ul class="paper-project-bullets">
+                  <li>Implemented dependency analysis, coupling measurement, blast-radius estimation, and
+                    architectural pattern detection using Neo4j 5.x and NetworkX.</li>
+                  <li>Added a dedicated Model Context Protocol (MCP) server for AI coding agents backed by Qdrant
+                    embedded vector search and Hugging Face <code>BAAI/bge-base-en-v1.5</code> 768d embeddings.</li>
+                  <li>Integrated Groq Llama 3.3 70B reasoning with React 18, D3.js &amp; Three.js graph canvases
+                    to generate interactive architectural explanations.</li>
+                </ul>
+
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">FastAPI</span>
+                    <span class="paper-pill">React</span>
+                    <span class="paper-pill">Neo4j</span>
+                    <span class="paper-pill">Qdrant</span>
+                    <span class="paper-pill">MCP Server</span>
+                    <span class="paper-pill">NetworkX</span>
+                    <span class="paper-pill">Tree-sitter</span>
+                    <span class="paper-pill">Groq LLM</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">ARCHITECTURAL KNOWLEDGE GRAPH</span>
+
+                <!-- Network Graph Illustration -->
+                <div class="graph-illustration-box">
+                  <svg viewBox="0 0 280 120" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
+                    <line x1="40" y1="30" x2="90" y2="20" />
+                    <line x1="40" y1="30" x2="80" y2="70" />
+                    <line x1="90" y1="20" x2="140" y2="40" />
+                    <line x1="90" y1="20" x2="150" y2="15" />
+                    <line x1="80" y1="70" x2="140" y2="40" />
+                    <line x1="80" y1="70" x2="130" y2="95" />
+                    <line x1="140" y1="40" x2="200" y2="30" />
+                    <line x1="140" y1="40" x2="190" y2="80" />
+                    <line x1="200" y1="30" x2="250" y2="55" />
+                    <line x1="190" y1="80" x2="250" y2="55" />
+                    <circle cx="40" cy="30" r="10" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="90" cy="20" r="8" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="80" cy="70" r="9" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="140" cy="40" r="14" fill="#ebe1d0" stroke="#8b1022" stroke-width="1.8" />
+                    <circle cx="150" cy="15" r="5" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="130" cy="95" r="6" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="200" cy="30" r="9" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="190" cy="80" r="8" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <circle cx="250" cy="55" r="11" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
+                    <text x="140" y="44" font-family="Space Mono, monospace" font-size="9" font-weight="700"
+                      fill="#8b1022" text-anchor="middle">AST</text>
                   </svg>
                 </div>
-                <span class="project-node-label">PRJ_01</span>
-              </div>
 
-              <!-- Main Project Card Container -->
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
-
-                  <!-- Left Column: Details -->
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      ARCHITECH – Architectural Recovery & Semantic Synthesis
-                      <a href="https://github.com/NHR-09/repoanayliser" target="_blank" class="project-ext-link"
-                        title="GitHub Repository">Repo ↗</a>
-                    </h3>
-
-                    <p class="paper-project-desc">
-                      Developed a full-stack software architecture analysis platform that extracts repository structure
-                      using AST parsing and builds knowledge graphs for architectural insights.
-                    </p>
-
-                    <ul class="paper-project-bullets">
-                      <li>Implemented dependency analysis, coupling measurement, blast-radius estimation, and
-                        architectural pattern detection using Neo4j 5.x and NetworkX.</li>
-                      <li>Added a dedicated Model Context Protocol (MCP) server for AI coding agents backed by Qdrant
-                        embedded vector search and Hugging Face <code>BAAI/bge-base-en-v1.5</code> 768d embeddings.</li>
-                      <li>Integrated Groq Llama 3.3 70B reasoning with React 18, D3.js &amp; Three.js graph canvases
-                        to generate interactive architectural explanations.</li>
-                    </ul>
-
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">FastAPI</span>
-                        <span class="paper-pill">React</span>
-                        <span class="paper-pill">Neo4j</span>
-                        <span class="paper-pill">Qdrant</span>
-                        <span class="paper-pill">MCP Server</span>
-                        <span class="paper-pill">NetworkX</span>
-                        <span class="paper-pill">Tree-sitter</span>
-                        <span class="paper-pill">Groq LLM</span>
-                      </div>
+                <!-- Interactive Insights & Blast Radius Metrics -->
+                <div class="panel-insights-box">
+                  <span class="insights-title">ANALYSIS METRICS</span>
+                  <div class="metrics-grid">
+                    <div class="metric-col">
+                      <span class="metric-val">84.2%</span>
+                      <span class="metric-label">Coupling Precision</span>
+                    </div>
+                    <div class="metric-col">
+                      <span class="metric-val">&lt; 250ms</span>
+                      <span class="metric-label">Graph Query Latency</span>
+                    </div>
+                    <div class="metric-col">
+                      <span class="metric-val">12</span>
+                      <span class="metric-label">Pattern Detectors</span>
                     </div>
                   </div>
-
-                  <!-- Right Column: Architectural Visual Diagram Panel -->
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">ARCHITECTURAL KNOWLEDGE GRAPH</span>
-
-                    <!-- Network Graph Illustration -->
-                    <div class="graph-illustration-box">
-                      <svg viewBox="0 0 280 120" fill="none" stroke="#4a433a" stroke-width="1.2" stroke-linecap="round">
-                        <line x1="40" y1="30" x2="90" y2="20" />
-                        <line x1="40" y1="30" x2="80" y2="70" />
-                        <line x1="90" y1="20" x2="140" y2="40" />
-                        <line x1="90" y1="20" x2="150" y2="15" />
-                        <line x1="80" y1="70" x2="140" y2="40" />
-                        <line x1="80" y1="70" x2="130" y2="95" />
-                        <line x1="140" y1="40" x2="200" y2="30" />
-                        <line x1="140" y1="40" x2="190" y2="80" />
-                        <line x1="200" y1="30" x2="250" y2="55" />
-                        <line x1="190" y1="80" x2="250" y2="55" />
-                        <circle cx="40" cy="30" r="10" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="90" cy="20" r="8" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="80" cy="70" r="9" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="140" cy="40" r="14" fill="#ebe1d0" stroke="#8b1022" stroke-width="1.8" />
-                        <circle cx="150" cy="15" r="5" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="130" cy="95" r="6" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="200" cy="30" r="9" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="190" cy="80" r="8" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <circle cx="250" cy="55" r="11" fill="#f4ede1" stroke="#3a342c" stroke-width="1.5" />
-                        <text x="140" y="44" font-family="Space Mono, monospace" font-size="9" font-weight="700"
-                          fill="#8b1022" text-anchor="middle">AST</text>
-                      </svg>
-                    </div>
-
-                    <!-- Interactive Insights & Blast Radius Metrics -->
-                    <div class="panel-insights-box">
-                      <span class="insights-title">ANALYSIS METRICS</span>
-                      <div class="metrics-grid">
-                        <div class="metric-col">
-                          <span class="metric-val">84.2%</span>
-                          <span class="metric-label">Coupling Precision</span>
-                        </div>
-                        <div class="metric-col">
-                          <span class="metric-val">&lt; 250ms</span>
-                          <span class="metric-label">Graph Query Latency</span>
-                        </div>
-                        <div class="metric-col">
-                          <span class="metric-val">12</span>
-                          <span class="metric-label">Pattern Detectors</span>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-
                 </div>
               </div>
-
             </div>
+          </details>
+          <div class="project-links">
+            <a href="https://github.com/NHR-09/repoanayliser" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="ARCHITECH repository">Repo ↗</a>
+          </div>
+        </article>
 
-            <!-- PROJECT 2: Eventix -->
-            <div class="paper-project-card-wrapper" id="prj-sec-2" tabindex="-1">
-
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-2">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <rect x="10" y="4" width="12" height="12" rx="2" />
                     <rect x="4" y="16" width="10" height="10" rx="2" />
                     <rect x="18" y="16" width="10" height="10" rx="2" />
                     <line x1="12" y1="16" x2="9" y2="16" />
                     <line x1="20" y1="16" x2="23" y2="16" />
-                  </svg>
-                </div>
-                <span class="project-node-label">PRJ_02</span>
-              </div>
+                  </svg><span>02</span></span>
+              <span class="project-name">Eventix</span>
+              <span class="project-brief">Issues event tickets on Solana and verifies who owns them.</span>
+              <span class="project-subtitle">Blockchain event ticketing platform</span>
+            </summary>
+            <div class="project-card-body-grid">
 
-              <!-- Main Project Card Container -->
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
+              <div class="project-card-left">
 
-                  <!-- Left Column: Details -->
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      Eventix – Blockchain Event Ticketing Platform
-                      <a href="https://eventix-blockchain.web.app" target="_blank" class="project-ext-link live-btn"
-                        title="Live Demo: eventix-blockchain.web.app"><span class="live-dot"></span> Live ↗</a>
-                      <a href="https://github.com/NHR-09/eventix-blockchain-ticketing" target="_blank"
-                        class="project-ext-link repo-btn" title="GitHub Repository"><svg width="13" height="13"
-                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                          stroke-linejoin="round" style="margin-right:2px">
-                          <path
-                            d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-                          </path>
-                        </svg>Repo ↗</a>
-                    </h3>
+                <p class="paper-project-desc">
+                  Developed a decentralized ticketing platform leveraging Solana NFTs, smart contracts, and IPFS for
+                  secure event ticket ownership and verification.
+                </p>
 
-                    <p class="paper-project-desc">
-                      Developed a decentralized ticketing platform leveraging Solana NFTs, smart contracts, and IPFS for
-                      secure event ticket ownership and verification.
-                    </p>
+                <ul class="paper-project-bullets">
+                  <li>Implemented anti-scalping mechanisms through Rust smart contracts, enforcing resale limits and
+                    price markup restrictions on-chain.</li>
+                  <li>Designed NFT minting workflows, wallet integration, decentralized metadata storage, and
+                    QR-based ticket validation.</li>
+                  <li>Engineered secure token minting & validation workflows with Solana ecosystem tools.</li>
+                </ul>
 
-                    <ul class="paper-project-bullets">
-                      <li>Implemented anti-scalping mechanisms through Rust smart contracts, enforcing resale limits and
-                        price markup restrictions on-chain.</li>
-                      <li>Designed NFT minting workflows, wallet integration, decentralized metadata storage, and
-                        QR-based ticket validation.</li>
-                      <li>Engineered secure token minting & validation workflows with Solana ecosystem tools.</li>
-                    </ul>
-
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">Solana</span>
-                        <span class="paper-pill">Rust</span>
-                        <span class="paper-pill">Anchor</span>
-                        <span class="paper-pill">Node.js</span>
-                        <span class="paper-pill">MySQL</span>
-                        <span class="paper-pill">IPFS</span>
-                        <span class="paper-pill">Metaplex</span>
-                      </div>
-                    </div>
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">Solana</span>
+                    <span class="paper-pill">Rust</span>
+                    <span class="paper-pill">Anchor</span>
+                    <span class="paper-pill">Node.js</span>
+                    <span class="paper-pill">MySQL</span>
+                    <span class="paper-pill">IPFS</span>
+                    <span class="paper-pill">Metaplex</span>
                   </div>
-
-                  <!-- Right Column: System Architecture Visual Diagram Panel -->
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">SYSTEM ARCHITECTURE</span>
-
-                    <div class="architecture-diagram-box">
-                      <div class="arch-flow-row">
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                            <circle cx="12" cy="7" r="4" />
-                          </svg>
-                          <span>User</span>
-                        </div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <rect x="2" y="3" width="20" height="14" rx="2" />
-                            <line x1="8" y1="21" x2="16" y2="21" />
-                            <line x1="12" y1="17" x2="12" y2="21" />
-                          </svg>
-                          <span>Web / App</span>
-                        </div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                            <line x1="16" y1="13" x2="8" y2="13" />
-                            <line x1="16" y1="17" x2="8" y2="17" />
-                          </svg>
-                          <span>Smart Contract (Rust)</span>
-                        </div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <path
-                              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                          </svg>
-                          <span>NFT (Mint)</span>
-                        </div>
-                      </div>
-
-                      <div class="arch-storage-row">
-                        <div class="arch-subnode">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <polygon points="12 2 2 7 12 12 22 7 12 2" />
-                            <polyline points="2 17 12 22 22 17" />
-                            <polyline points="2 12 12 17 22 12" />
-                          </svg>
-                          <span>IPFS (Metadata)</span>
-                        </div>
-                        <div class="arch-subnode">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <ellipse cx="12" cy="5" rx="9" ry="3" />
-                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                          </svg>
-                          <span>DB (MySQL)</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- On-Chain Workflow Stepper -->
-                    <div class="panel-insights-box">
-                      <span class="insights-title">ON-CHAIN WORKFLOW</span>
-                      <div class="stepper-row">
-                        <div class="step-item"><span class="step-circle">1</span><span>Mint</span></div>
-                        <span class="step-dash">--</span>
-                        <div class="step-item"><span class="step-circle">2</span><span>Validate</span></div>
-                        <span class="step-arrow">→</span>
-                        <div class="step-item"><span class="step-circle">3</span><span>Transfer</span></div>
-                        <span class="step-arrow">→</span>
-                        <div class="step-item"><span class="step-circle">4</span><span>Verify</span></div>
-                      </div>
-                    </div>
-
-                  </div>
-
                 </div>
               </div>
 
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">SYSTEM ARCHITECTURE</span>
+
+                <div class="architecture-diagram-box">
+                  <div class="arch-flow-row">
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      <span>User</span>
+                    </div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <rect x="2" y="3" width="20" height="14" rx="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                      </svg>
+                      <span>Web / App</span>
+                    </div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                      </svg>
+                      <span>Smart Contract (Rust)</span>
+                    </div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <path
+                          d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                      </svg>
+                      <span>NFT (Mint)</span>
+                    </div>
+                  </div>
+
+                  <div class="arch-storage-row">
+                    <div class="arch-subnode">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                        <polyline points="2 17 12 22 22 17" />
+                        <polyline points="2 12 12 17 22 12" />
+                      </svg>
+                      <span>IPFS (Metadata)</span>
+                    </div>
+                    <div class="arch-subnode">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <ellipse cx="12" cy="5" rx="9" ry="3" />
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                      </svg>
+                      <span>DB (MySQL)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- On-Chain Workflow Stepper -->
+                <div class="panel-insights-box">
+                  <span class="insights-title">ON-CHAIN WORKFLOW</span>
+                  <div class="stepper-row">
+                    <div class="step-item"><span class="step-circle">1</span><span>Mint</span></div>
+                    <span class="step-dash">--</span>
+                    <div class="step-item"><span class="step-circle">2</span><span>Validate</span></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step-item"><span class="step-circle">3</span><span>Transfer</span></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step-item"><span class="step-circle">4</span><span>Verify</span></div>
+                  </div>
+                </div>
+              </div>
             </div>
+          </details>
+          <div class="project-links">
+            <a href="https://eventix-blockchain.web.app" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="Eventix live demo">Live ↗</a>
+            <a href="https://github.com/NHR-09/eventix-blockchain-ticketing" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="Eventix repository">Repo ↗</a>
+          </div>
+        </article>
 
-            <!-- PROJECT 3: AgriSakhsham -->
-            <div class="paper-project-card-wrapper" id="prj-sec-3" tabindex="-1">
-
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-3">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <circle cx="16" cy="16" r="6" />
                     <path d="M 16 4 L 16 10 M 16 22 L 16 28 M 4 16 L 10 16 M 22 16 L 28 16" />
                     <path
                       d="M 7.5 7.5 L 11.7 11.7 M 20.3 20.3 L 24.5 24.5 M 7.5 24.5 L 11.7 20.3 M 20.3 11.7 L 24.5 7.5" />
-                  </svg>
-                </div>
-                <span class="project-node-label">PRJ_03</span>
-              </div>
+                  </svg><span>03</span></span>
+              <span class="project-name">AgriSakhsham</span>
+              <span class="project-brief">Helps farmers identify crop diseases and choose fertilizers.</span>
+              <span class="project-subtitle">AI farming assistant</span>
+            </summary>
+            <div class="project-card-body-grid">
 
-              <!-- Main Project Card Container -->
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
+              <div class="project-card-left">
 
-                  <!-- Left Column: Details -->
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      AgriSakhsham – AI-Powered Farming Assistant
-                      <a href="https://github.com/Krishna-yamsalwar/AgriSakhsham" target="_blank" rel="noopener noreferrer"
-                        class="project-ext-link" title="GitHub Repository">Repo ↗</a>
-                    </h3>
+                <p class="paper-project-desc">
+                  Developed an AI-driven agricultural platform providing crop disease detection, fertilizer
+                  recommendations, and intelligent chatbot assistance.
+                </p>
 
-                    <p class="paper-project-desc">
-                      Developed an AI-driven agricultural platform providing crop disease detection, fertilizer
-                      recommendations, and intelligent chatbot assistance.
-                    </p>
+                <ul class="paper-project-bullets">
+                  <li>Integrated machine learning models for disease prediction and fertilizer recommendation using
+                    TensorFlow and Scikit-Learn.</li>
+                  <li>Implemented voice-enabled interactions using speech recognition and text-to-speech
+                    technologies for improved accessibility.</li>
+                  <li>Engineered an end-to-end intelligent agricultural assistant for real-time diagnosis.</li>
+                </ul>
 
-                    <ul class="paper-project-bullets">
-                      <li>Integrated machine learning models for disease prediction and fertilizer recommendation using
-                        TensorFlow and Scikit-Learn.</li>
-                      <li>Implemented voice-enabled interactions using speech recognition and text-to-speech
-                        technologies for improved accessibility.</li>
-                      <li>Engineered an end-to-end intelligent agricultural assistant for real-time diagnosis.</li>
-                    </ul>
-
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">Python</span>
-                        <span class="paper-pill">Flask</span>
-                        <span class="paper-pill">TensorFlow</span>
-                        <span class="paper-pill">Scikit-Learn</span>
-                        <span class="paper-pill">Vosk</span>
-                        <span class="paper-pill">pyttsx3</span>
-                      </div>
-                    </div>
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">Python</span>
+                    <span class="paper-pill">Flask</span>
+                    <span class="paper-pill">TensorFlow</span>
+                    <span class="paper-pill">Scikit-Learn</span>
+                    <span class="paper-pill">Vosk</span>
+                    <span class="paper-pill">pyttsx3</span>
                   </div>
-
-                  <!-- Right Column: AI Platform Architecture Diagram Panel -->
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">AI PLATFORM ARCHITECTURE</span>
-
-                    <div class="architecture-diagram-box">
-                      <div class="arch-flow-row">
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                            <circle cx="12" cy="7" r="4" />
-                          </svg>
-                          <span>User</span>
-                        </div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                            <line x1="12" y1="19" x2="12" y2="23" />
-                          </svg>
-                          <span>Voice Input</span>
-                        </div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <circle cx="12" cy="12" r="3" />
-                            <circle cx="6" cy="6" r="2" />
-                            <circle cx="18" cy="6" r="2" />
-                            <circle cx="6" cy="18" r="2" />
-                            <circle cx="18" cy="18" r="2" />
-                            <line x1="8" y1="8" x2="10" y2="10" />
-                            <line x1="16" y1="8" x2="14" y2="10" />
-                          </svg>
-                          <span>AI Engine</span>
-                        </div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                          </svg>
-                          <span>Response</span>
-                        </div>
-                      </div>
-
-                      <div class="ai-models-row">
-                        <div class="ai-model-box">
-                          <span class="model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
-                              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                              stroke-linejoin="round">
-                              <path
-                                d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-                            </svg></span>
-                          <span class="model-title">Disease Detection</span>
-                          <span class="model-sub">(Model)</span>
-                        </div>
-                        <div class="ai-model-box">
-                          <span class="model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
-                              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                              stroke-linejoin="round">
-                              <path d="M9 3h6" />
-                              <path d="M10 9h4" />
-                              <path d="M10 3v6l-4 9a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-9V3" />
-                            </svg></span>
-                          <span class="model-title">Fertilizer Recommend</span>
-                          <span class="model-sub">(Model)</span>
-                        </div>
-                        <div class="ai-model-box">
-                          <span class="model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
-                              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                              stroke-linejoin="round">
-                              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                            </svg></span>
-                          <span class="model-title">Chatbot</span>
-                          <span class="model-sub">(Assistant)</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Tech Snapshot Metrics -->
-                    <div class="panel-insights-box">
-                      <span class="insights-title">TECH SNAPSHOT</span>
-                      <div class="metrics-grid">
-                        <div class="metric-col">
-                          <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"
-                              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                              stroke-linejoin="round">
-                              <circle cx="12" cy="12" r="10" />
-                              <circle cx="12" cy="12" r="6" />
-                              <circle cx="12" cy="12" r="2" />
-                            </svg></span>
-                          <span class="metric-val">92%</span>
-                          <span class="metric-label">Accuracy</span>
-                        </div>
-                        <div class="metric-col">
-                          <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"
-                              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                              stroke-linejoin="round">
-                              <path d="M2 20h.01" />
-                              <path d="M7 20v-4" />
-                              <path d="M12 20v-8" />
-                              <path d="M17 20V8" />
-                              <path d="M22 4v16" />
-                            </svg></span>
-                          <span class="metric-val">&lt; 1.2s</span>
-                          <span class="metric-label">Voice Latency</span>
-                        </div>
-                        <div class="metric-col">
-                          <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"
-                              fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                              stroke-linejoin="round">
-                              <path
-                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                            </svg></span>
-                          <span class="metric-val">3</span>
-                          <span class="metric-label">Models Deployed</span>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-
                 </div>
               </div>
 
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">AI PLATFORM ARCHITECTURE</span>
+
+                <div class="architecture-diagram-box">
+                  <div class="arch-flow-row">
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      <span>User</span>
+                    </div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" y1="19" x2="12" y2="23" />
+                      </svg>
+                      <span>Voice Input</span>
+                    </div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="3" />
+                        <circle cx="6" cy="6" r="2" />
+                        <circle cx="18" cy="6" r="2" />
+                        <circle cx="6" cy="18" r="2" />
+                        <circle cx="18" cy="18" r="2" />
+                        <line x1="8" y1="8" x2="10" y2="10" />
+                        <line x1="16" y1="8" x2="14" y2="10" />
+                      </svg>
+                      <span>AI Engine</span>
+                    </div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#4a433a" stroke-width="1.8">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                      <span>Response</span>
+                    </div>
+                  </div>
+
+                  <div class="ai-models-row">
+                    <div class="ai-model-box">
+                      <span class="model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
+                          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path
+                            d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                        </svg></span>
+                      <span class="model-title">Disease Detection</span>
+                      <span class="model-sub">(Model)</span>
+                    </div>
+                    <div class="ai-model-box">
+                      <span class="model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
+                          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M9 3h6" />
+                          <path d="M10 9h4" />
+                          <path d="M10 3v6l-4 9a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-9V3" />
+                        </svg></span>
+                      <span class="model-title">Fertilizer Recommend</span>
+                      <span class="model-sub">(Model)</span>
+                    </div>
+                    <div class="ai-model-box">
+                      <span class="model-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
+                          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg></span>
+                      <span class="model-title">Chatbot</span>
+                      <span class="model-sub">(Assistant)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tech Snapshot Metrics -->
+                <div class="panel-insights-box">
+                  <span class="insights-title">TECH SNAPSHOT</span>
+                  <div class="metrics-grid">
+                    <div class="metric-col">
+                      <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"
+                          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <circle cx="12" cy="12" r="6" />
+                          <circle cx="12" cy="12" r="2" />
+                        </svg></span>
+                      <span class="metric-val">92%</span>
+                      <span class="metric-label">Accuracy</span>
+                    </div>
+                    <div class="metric-col">
+                      <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"
+                          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path d="M2 20h.01" />
+                          <path d="M7 20v-4" />
+                          <path d="M12 20v-8" />
+                          <path d="M17 20V8" />
+                          <path d="M22 4v16" />
+                        </svg></span>
+                      <span class="metric-val">&lt; 1.2s</span>
+                      <span class="metric-label">Voice Latency</span>
+                    </div>
+                    <div class="metric-col">
+                      <span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"
+                          fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round">
+                          <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        </svg></span>
+                      <span class="metric-val">3</span>
+                      <span class="metric-label">Models Deployed</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+          </details>
+          <div class="project-links">
+            <a href="https://github.com/Krishna-yamsalwar/AgriSakhsham" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="AgriSakhsham repository">Repo ↗</a>
+          </div>
+        </article>
 
-            <!-- PROJECT 4: SDN Dynamic Defense & Operator Control Center -->
-            <div class="paper-project-card-wrapper" id="prj-sec-4" tabindex="-1">
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-4">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <path d="M16 4 L26 8 V16 C26 22 21 26 16 28 C11 26 6 22 6 16 V8 Z" />
                     <path d="M12 16 L15 19 L21 13" />
-                  </svg>
-                </div>
-                <span class="project-node-label">PRJ_04</span>
-              </div>
-
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      SDN Dynamic Defense &amp; Operator Control Center
-                      <a href="https://github.com/NHR-09/cp-cnt" target="_blank" rel="noopener noreferrer"
-                        class="project-ext-link" title="GitHub Repository">Repo ↗</a>
-                    </h3>
-                    <p class="paper-project-desc">
-                      Enterprise-grade Software-Defined Networking cybersecurity platform detecting and autonomously
-                      mitigating Layer 4 &amp; Layer 7 DDoS floods (1k–30k pps) in real time.
-                    </p>
-                    <ul class="paper-project-bullets">
-                      <li>Paired a Ryu OpenFlow 1.3 SDN Controller and Open vSwitch / Mininet topology with a zero-wait
-                        Online EWMA spike detection engine.</li>
-                      <li>Engineered autonomous TCAM drop/meter flow modulation and an emergency kill-switch across a
-                        3-window Next.js 16 / React 19 operator console.</li>
-                    </ul>
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">Ryu OpenFlow 1.3</span>
-                        <span class="paper-pill">Open vSwitch</span>
-                        <span class="paper-pill">Python EWMA</span>
-                        <span class="paper-pill">Next.js 16</span>
-                        <span class="paper-pill">Docker / K8s</span>
-                      </div>
-                    </div>
+                  </svg><span>04</span></span>
+              <span class="project-name">SDN Defense</span>
+              <span class="project-brief">Detects unusual network traffic and responds to DDoS attacks in real time.</span>
+              <span class="project-subtitle">Dynamic defense and operator control center</span>
+            </summary>
+            <div class="project-card-body-grid">
+              <div class="project-card-left">
+                <p class="paper-project-desc">
+                  Enterprise-grade Software-Defined Networking cybersecurity platform detecting and autonomously
+                  mitigating Layer 4 &amp; Layer 7 DDoS floods (1k–30k pps) in real time.
+                </p>
+                <ul class="paper-project-bullets">
+                  <li>Paired a Ryu OpenFlow 1.3 SDN Controller and Open vSwitch / Mininet topology with a zero-wait
+                    Online EWMA spike detection engine.</li>
+                  <li>Engineered autonomous TCAM drop/meter flow modulation and an emergency kill-switch across a
+                    3-window Next.js 16 / React 19 operator console.</li>
+                </ul>
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">Ryu OpenFlow 1.3</span>
+                    <span class="paper-pill">Open vSwitch</span>
+                    <span class="paper-pill">Python EWMA</span>
+                    <span class="paper-pill">Next.js 16</span>
+                    <span class="paper-pill">Docker / K8s</span>
                   </div>
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">THREE-WINDOW DEFENSE TOPOLOGY</span>
-                    <div class="architecture-diagram-box">
-                      <div class="arch-flow-row">
-                        <div class="arch-node"><span>Botnet Simulation</span></div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node"><span>OVS + Ryu 1.3</span></div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node"><span>EWMA Spike Guard</span></div>
-                        <span class="arch-arrow">→</span>
-                        <div class="arch-node"><span>TCAM Mitigation</span></div>
-                      </div>
-                    </div>
-                    <div class="panel-insights-box">
-                      <span class="insights-title">NETWORK TELEMETRY</span>
-                      <div class="metrics-grid">
-                        <div class="metric-col"><span class="metric-val">L4 / L7</span><span class="metric-label">Flood Coverage</span></div>
-                        <div class="metric-col"><span class="metric-val">EWMA</span><span class="metric-label">Zero-Wait Detector</span></div>
-                        <div class="metric-col"><span class="metric-val">30k pps</span><span class="metric-label">Load Benchmarked</span></div>
-                      </div>
-                    </div>
+                </div>
+              </div>
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">THREE-WINDOW DEFENSE TOPOLOGY</span>
+                <div class="architecture-diagram-box">
+                  <div class="arch-flow-row">
+                    <div class="arch-node"><span>Botnet Simulation</span></div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node"><span>OVS + Ryu 1.3</span></div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node"><span>EWMA Spike Guard</span></div>
+                    <span class="arch-arrow">→</span>
+                    <div class="arch-node"><span>TCAM Mitigation</span></div>
+                  </div>
+                </div>
+                <div class="panel-insights-box">
+                  <span class="insights-title">NETWORK TELEMETRY</span>
+                  <div class="metrics-grid">
+                    <div class="metric-col"><span class="metric-val">L4 / L7</span><span class="metric-label">Flood Coverage</span></div>
+                    <div class="metric-col"><span class="metric-val">EWMA</span><span class="metric-label">Zero-Wait Detector</span></div>
+                    <div class="metric-col"><span class="metric-val">30k pps</span><span class="metric-label">Load Benchmarked</span></div>
                   </div>
                 </div>
               </div>
             </div>
+          </details>
+          <div class="project-links">
+            <a href="https://github.com/NHR-09/cp-cnt" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="SDN Defense repository">Repo ↗</a>
+          </div>
+        </article>
 
-            <!-- PROJECT 5: Bekaert Edge-AI Outdoor People Counting System -->
-            <div class="paper-project-card-wrapper" id="prj-sec-5" tabindex="-1">
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-5">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <circle cx="16" cy="11" r="4" />
                     <path d="M8 25 C8 20 24 20 24 25" />
                     <rect x="4" y="4" width="24" height="24" rx="4" />
-                  </svg>
-                </div>
-                <span class="project-node-label">PRJ_05</span>
-              </div>
-
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      Bekaert AI-Based Outdoor People Counting System
-                      <a href="https://github.com/NHR-09/head_count" target="_blank" rel="noopener noreferrer"
-                        class="project-ext-link" title="GitHub Repository">Repo ↗</a>
-                    </h3>
-                    <p class="paper-project-desc">
-                      Edge-AI outdoor occupancy and safety-zone monitoring system engineered for Bekaert industrial sites
-                      running on Raspberry Pi 5 hardware.
-                    </p>
-                    <ul class="paper-project-bullets">
-                      <li>Implemented multi-source threaded RTSP/webcam/video ingestion with automatic TCP reconnection and
-                        ROI zone configuration (~15m × 15m, up to ~50 people).</li>
-                      <li>Integrated Ultralytics YOLO11n detection with ByteTrack tracking, FastAPI REST endpoints, SQLite
-                        logging, and a React + TypeScript live dashboard.</li>
-                    </ul>
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">Python 3.11+</span>
-                        <span class="paper-pill">YOLO11n</span>
-                        <span class="paper-pill">ByteTrack</span>
-                        <span class="paper-pill">OpenCV</span>
-                        <span class="paper-pill">FastAPI</span>
-                        <span class="paper-pill">React + TS</span>
-                      </div>
-                    </div>
+                  </svg><span>05</span></span>
+              <span class="project-name">Bekaert</span>
+              <span class="project-brief">Counts people in outdoor safety zones on a Raspberry Pi 5.</span>
+              <span class="project-subtitle">Outdoor people counting system</span>
+            </summary>
+            <div class="project-card-body-grid">
+              <div class="project-card-left">
+                <p class="paper-project-desc">
+                  Edge-AI outdoor occupancy and safety-zone monitoring system engineered for Bekaert industrial sites
+                  running on Raspberry Pi 5 hardware.
+                </p>
+                <ul class="paper-project-bullets">
+                  <li>Implemented multi-source threaded RTSP/webcam/video ingestion with automatic TCP reconnection and
+                    ROI zone configuration (~15m × 15m, up to ~50 people).</li>
+                  <li>Integrated Ultralytics YOLO11n detection with ByteTrack tracking, FastAPI REST endpoints, SQLite
+                    logging, and a React + TypeScript live dashboard.</li>
+                </ul>
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">Python 3.11+</span>
+                    <span class="paper-pill">YOLO11n</span>
+                    <span class="paper-pill">ByteTrack</span>
+                    <span class="paper-pill">OpenCV</span>
+                    <span class="paper-pill">FastAPI</span>
+                    <span class="paper-pill">React + TS</span>
                   </div>
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">EDGE INFERENCE TARGET</span>
-                    <div class="panel-insights-box">
-                      <span class="insights-title">DEPLOYMENT SPECS</span>
-                      <div class="metrics-grid">
-                        <div class="metric-col"><span class="metric-val">RPi 5</span><span class="metric-label">8GB Edge Target</span></div>
-                        <div class="metric-col"><span class="metric-val">4K PoE</span><span class="metric-label">RTSP Stream</span></div>
-                        <div class="metric-col"><span class="metric-val">15×15m</span><span class="metric-label">Configurable ROI</span></div>
-                      </div>
-                    </div>
+                </div>
+              </div>
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">EDGE INFERENCE TARGET</span>
+                <div class="panel-insights-box">
+                  <span class="insights-title">DEPLOYMENT SPECS</span>
+                  <div class="metrics-grid">
+                    <div class="metric-col"><span class="metric-val">RPi 5</span><span class="metric-label">8GB Edge Target</span></div>
+                    <div class="metric-col"><span class="metric-val">4K PoE</span><span class="metric-label">RTSP Stream</span></div>
+                    <div class="metric-col"><span class="metric-val">15×15m</span><span class="metric-label">Configurable ROI</span></div>
                   </div>
                 </div>
               </div>
             </div>
+          </details>
+          <div class="project-links">
+            <a href="https://github.com/NHR-09/head_count" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="Bekaert repository">Repo ↗</a>
+          </div>
+        </article>
 
-            <!-- PROJECT 6: EmPay Enterprise HRMS -->
-            <div class="paper-project-card-wrapper" id="prj-sec-6" tabindex="-1">
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-6">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <rect x="6" y="7" width="20" height="18" rx="3" />
                     <line x1="6" y1="13" x2="26" y2="13" />
                     <circle cx="16" cy="19" r="2.5" />
-                  </svg>
-                </div>
-                <span class="project-node-label">PRJ_06</span>
-              </div>
-
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      EmPay HRMS — Human Resource Management System
-                      <a href="https://github.com/NHR-09/empay" target="_blank" rel="noopener noreferrer"
-                        class="project-ext-link" title="GitHub Repository">Repo ↗</a>
-                    </h3>
-                    <p class="paper-project-desc">
-                      Enterprise HR, attendance, and payroll backend built with Java 17, Spring Boot 3.2, and
-                      PostgreSQL 15+, emphasizing strong RBAC security and relational integrity.
-                    </p>
-                    <ul class="paper-project-bullets">
-                      <li>Implemented multi-role authentication across Admin, HR Officer, Payroll Officer, and Employee
-                        roles using JWT sessions and BCrypt password hashing.</li>
-                      <li>Engineered transactional SQL migrations, caching workflows, employee lifecycle tracking, and
-                        automated payroll computation.</li>
-                    </ul>
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">Java 17</span>
-                        <span class="paper-pill">Spring Boot 3.2</span>
-                        <span class="paper-pill">PostgreSQL 15+</span>
-                        <span class="paper-pill">JWT + RBAC</span>
-                        <span class="paper-pill">BCrypt</span>
-                      </div>
-                    </div>
+                  </svg><span>06</span></span>
+              <span class="project-name">EmPay</span>
+              <span class="project-brief">Manages attendance, payroll and access for HR teams.</span>
+              <span class="project-subtitle">Human resource management system</span>
+            </summary>
+            <div class="project-card-body-grid">
+              <div class="project-card-left">
+                <p class="paper-project-desc">
+                  Enterprise HR, attendance, and payroll backend built with Java 17, Spring Boot 3.2, and
+                  PostgreSQL 15+, emphasizing strong RBAC security and relational integrity.
+                </p>
+                <ul class="paper-project-bullets">
+                  <li>Implemented multi-role authentication across Admin, HR Officer, Payroll Officer, and Employee
+                    roles using JWT sessions and BCrypt password hashing.</li>
+                  <li>Engineered transactional SQL migrations, caching workflows, employee lifecycle tracking, and
+                    automated payroll computation.</li>
+                </ul>
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">Java 17</span>
+                    <span class="paper-pill">Spring Boot 3.2</span>
+                    <span class="paper-pill">PostgreSQL 15+</span>
+                    <span class="paper-pill">JWT + RBAC</span>
+                    <span class="paper-pill">BCrypt</span>
                   </div>
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">ACCESS &amp; SECURITY TIERS</span>
-                    <div class="panel-insights-box">
-                      <span class="insights-title">ARCHITECTURE SUMMARY</span>
-                      <div class="metrics-grid">
-                        <div class="metric-col"><span class="metric-val">4 Roles</span><span class="metric-label">RBAC Hierarchy</span></div>
-                        <div class="metric-col"><span class="metric-val">ACID</span><span class="metric-label">PostgreSQL 15+</span></div>
-                        <div class="metric-col"><span class="metric-val">JWT</span><span class="metric-label">Stateless Auth</span></div>
-                      </div>
-                    </div>
+                </div>
+              </div>
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">ACCESS &amp; SECURITY TIERS</span>
+                <div class="panel-insights-box">
+                  <span class="insights-title">ARCHITECTURE SUMMARY</span>
+                  <div class="metrics-grid">
+                    <div class="metric-col"><span class="metric-val">4 Roles</span><span class="metric-label">RBAC Hierarchy</span></div>
+                    <div class="metric-col"><span class="metric-val">ACID</span><span class="metric-label">PostgreSQL 15+</span></div>
+                    <div class="metric-col"><span class="metric-val">JWT</span><span class="metric-label">Stateless Auth</span></div>
                   </div>
                 </div>
               </div>
             </div>
+          </details>
+          <div class="project-links">
+            <a href="https://github.com/NHR-09/empay" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="EmPay repository">Repo ↗</a>
+          </div>
+        </article>
 
-            <!-- PROJECT 7: 7/12 — Property as Token -->
-            <div class="paper-project-card-wrapper" id="prj-sec-7" tabindex="-1">
-              <div class="project-node-badge-group">
-                <div class="project-node-circle">
-                  <svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
+        <article class="paper-project-card-wrapper" id="prj-sec-7">
+          <details>
+            <summary>
+              <span class="project-number" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#3a342c" stroke-width="1.6" stroke-linecap="round">
                     <polygon points="16,5 27,13 27,26 5,26 5,13" />
                     <rect x="13" y="17" width="6" height="9" />
-                  </svg>
-                </div>
-                <span class="project-node-label">PRJ_07</span>
-              </div>
-
-              <div class="paper-project-card">
-                <div class="project-card-body-grid">
-                  <div class="project-card-left">
-                    <h3 class="paper-project-title">
-                      7/12 — Property as Token (Fractional Real Estate)
-                      <a href="https://github.com/NHR-09/property_tokenisation" target="_blank" rel="noopener noreferrer"
-                        class="project-ext-link" title="GitHub Repository">Repo ↗</a>
-                    </h3>
-                    <p class="paper-project-desc">
-                      Hackathon platform tokenizing physical real estate into fractional on-chain shares starting from
-                      ₹5,000 with proportional rental distributions, secondary trading, and holder governance.
-                    </p>
-                    <ul class="paper-project-bullets">
-                      <li>Built Solana smart contracts in Anchor (Rust) managing fixed-supply property tokens, Phantom
-                        Wallet purchases, and governance voting weight.</li>
-                      <li>Connected Next.js 16 / React 19 UI to FastAPI 0.111 backend services, Firebase Firestore, and
-                        JWT/bcrypt authentication.</li>
-                    </ul>
-                    <div class="paper-project-tech-footer">
-                      <span class="tech-stack-label">TECH STACK</span>
-                      <div class="paper-tech-pills">
-                        <span class="paper-pill">Solana + Anchor</span>
-                        <span class="paper-pill">Rust</span>
-                        <span class="paper-pill">Next.js 16</span>
-                        <span class="paper-pill">FastAPI</span>
-                        <span class="paper-pill">Firebase</span>
-                        <span class="paper-pill">Phantom Wallet</span>
-                      </div>
-                    </div>
+                  </svg><span>07</span></span>
+              <span class="project-name">7/12</span>
+              <span class="project-brief">Splits real estate into digital shares with voting and rental rights.</span>
+              <span class="project-subtitle">Property as Token · Fractional real estate</span>
+            </summary>
+            <div class="project-card-body-grid">
+              <div class="project-card-left">
+                <p class="paper-project-desc">
+                  Hackathon platform tokenizing physical real estate into fractional on-chain shares starting from
+                  ₹5,000 with proportional rental distributions, secondary trading, and holder governance.
+                </p>
+                <ul class="paper-project-bullets">
+                  <li>Built Solana smart contracts in Anchor (Rust) managing fixed-supply property tokens, Phantom
+                    Wallet purchases, and governance voting weight.</li>
+                  <li>Connected Next.js 16 / React 19 UI to FastAPI 0.111 backend services, Firebase Firestore, and
+                    JWT/bcrypt authentication.</li>
+                </ul>
+                <div class="paper-project-tech-footer">
+                  <span class="tech-stack-label">TECH STACK</span>
+                  <div class="paper-tech-pills">
+                    <span class="paper-pill">Solana + Anchor</span>
+                    <span class="paper-pill">Rust</span>
+                    <span class="paper-pill">Next.js 16</span>
+                    <span class="paper-pill">FastAPI</span>
+                    <span class="paper-pill">Firebase</span>
+                    <span class="paper-pill">Phantom Wallet</span>
                   </div>
-                  <div class="project-card-right-panel">
-                    <span class="panel-meta-title">ON-CHAIN TOKENOMICS</span>
-                    <div class="panel-insights-box">
-                      <span class="insights-title">PLATFORM FLOW</span>
-                      <div class="stepper-row">
-                        <div class="step-item"><span class="step-circle">1</span><span>Tokenize</span></div>
-                        <span class="step-arrow">→</span>
-                        <div class="step-item"><span class="step-circle">2</span><span>Fractionalize</span></div>
-                        <span class="step-arrow">→</span>
-                        <div class="step-item"><span class="step-circle">3</span><span>Yield &amp; Vote</span></div>
-                      </div>
-                    </div>
+                </div>
+              </div>
+              <div class="project-card-right-panel">
+                <span class="panel-meta-title">ON-CHAIN TOKENOMICS</span>
+                <div class="panel-insights-box">
+                  <span class="insights-title">PLATFORM FLOW</span>
+                  <div class="stepper-row">
+                    <div class="step-item"><span class="step-circle">1</span><span>Tokenize</span></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step-item"><span class="step-circle">2</span><span>Fractionalize</span></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step-item"><span class="step-circle">3</span><span>Yield &amp; Vote</span></div>
                   </div>
                 </div>
               </div>
             </div>
-
+          </details>
+          <div class="project-links">
+            <a href="https://github.com/NHR-09/property_tokenisation" target="_blank" rel="noopener noreferrer" class="project-ext-link" aria-label="7/12 repository">Repo ↗</a>
           </div>
-
-        </div>
+        </article>
 
         <!-- Extended Engineering Archive (Collaborations & Cloud/Mobile Builds) -->
         <section class="additional-builds-section" aria-label="Additional GitHub Builds">
           <div class="additional-builds-header">
-            <h3 class="additional-builds-title">More builds</h3>
-            <span class="additional-builds-sub">29+ PUBLIC REPOS ACROSS @NHR-09 &amp; @NIHARMEHAKARE-MAX</span>
+            <div>
+              <h3 class="additional-builds-title">More builds</h3>
+              <span class="additional-builds-sub">29+ public repos across <span>@NHR-09</span> &amp; <span>@niharmehakare-max</span></span>
+            </div>
+            <img src="assets/chapters/nihar-sketch.webp" alt="Nihar sketching a system diagram" width="480" height="320"
+              loading="lazy" decoding="async" fetchpriority="low">
           </div>
 
           <div class="additional-builds-grid">
             <article class="archive-build-card">
-              <div class="archive-build-top">
-                <a href="https://github.com/sumit21012006/Route-Resilience-System" target="_blank" rel="noopener noreferrer" class="project-ext-link">Repo ↗</a>
-              </div>
-              <h4 class="archive-build-title">Route Resilience System (Pune &amp; Bengaluru)</h4>
-              <p class="archive-build-desc">Urban road-network resilience decision tool combining OpenStreetMap graph criticality, SegFormer MIT-B2 satellite segmentation with Grad-CAM XAI, DEM flood exposure, and emergency routing.</p>
-              <div class="archive-build-tags">
-                <span class="paper-pill">SegFormer PyTorch</span>
-                <span class="paper-pill">FastAPI</span>
-                <span class="paper-pill">Next.js</span>
-                <span class="paper-pill">Groq</span>
-              </div>
+              <details>
+                <summary>
+                  <span class="archive-build-title">Route Resilience</span>
+                  <span class="project-brief">Maps flood exposure and emergency routes in Pune and Bengaluru.</span>
+                </summary>
+                <p class="archive-build-desc">Urban road-network resilience decision tool combining OpenStreetMap graph criticality, SegFormer MIT-B2 satellite segmentation with Grad-CAM XAI, DEM flood exposure, and emergency routing.</p>
+                <div class="archive-build-tags">
+                  <span class="paper-pill">SegFormer PyTorch</span>
+                  <span class="paper-pill">FastAPI</span>
+                  <span class="paper-pill">Next.js</span>
+                  <span class="paper-pill">Groq</span>
+                </div>
+              </details>
+              <a aria-label="Route Resilience repository" href="https://github.com/sumit21012006/Route-Resilience-System" target="_blank" rel="noopener noreferrer" class="project-ext-link">Repo ↗</a>
             </article>
 
             <article class="archive-build-card">
-              <div class="archive-build-top">
-                <a href="https://github.com/NHR-09/digi-library" target="_blank" rel="noopener noreferrer" class="project-ext-link">Repo ↗</a>
-              </div>
-              <h4 class="archive-build-title">Digital Library &amp; TipTap Publication Engine</h4>
-              <p class="archive-build-desc">Editorial publication and digital garden featuring live taxonomy counters, automated TOC parsing, TipTap block editing, sharp image optimization, and JSON-LD SEO.</p>
-              <div class="archive-build-tags">
-                <span class="paper-pill">Next.js 16</span>
-                <span class="paper-pill">TypeScript</span>
-                <span class="paper-pill">Prisma ORM</span>
-                <span class="paper-pill">Neon PostgreSQL</span>
-              </div>
+              <details>
+                <summary>
+                  <span class="archive-build-title">Digital Library</span>
+                  <span class="project-brief">A publishing tool with a TipTap editor and automatic tables of contents.</span>
+                </summary>
+                <p class="archive-build-desc">Editorial publication and digital garden featuring live taxonomy counters, automated TOC parsing, TipTap block editing, sharp image optimization, and JSON-LD SEO.</p>
+                <div class="archive-build-tags">
+                  <span class="paper-pill">Next.js 16</span>
+                  <span class="paper-pill">TypeScript</span>
+                  <span class="paper-pill">Prisma ORM</span>
+                  <span class="paper-pill">Neon PostgreSQL</span>
+                </div>
+              </details>
+              <a aria-label="Digital Library repository" href="https://github.com/NHR-09/digi-library" target="_blank" rel="noopener noreferrer" class="project-ext-link">Repo ↗</a>
             </article>
 
             <article class="archive-build-card">
-              <div class="archive-build-top">
-                <a href="https://github.com/NHR-09/HQConnect" target="_blank" rel="noopener noreferrer" class="project-ext-link">Repo ↗</a>
-              </div>
-              <h4 class="archive-build-title">HQ Connect — E2EE Mobile Comms</h4>
-              <p class="archive-build-desc">Secure React Native communication application implementing end-to-end encryption, WebSocket real-time transport, screenshot prevention, and native device security enforcement.</p>
-              <div class="archive-build-tags">
-                <span class="paper-pill">React Native</span>
-                <span class="paper-pill">WebSockets</span>
-                <span class="paper-pill">E2EE</span>
-              </div>
+              <details>
+                <summary>
+                  <span class="archive-build-title">HQ Connect</span>
+                  <span class="project-brief">A mobile messaging app with end-to-end encryption.</span>
+                </summary>
+                <p class="archive-build-desc">Secure React Native communication application implementing end-to-end encryption, WebSocket real-time transport, screenshot prevention, and native device security enforcement.</p>
+                <div class="archive-build-tags">
+                  <span class="paper-pill">React Native</span>
+                  <span class="paper-pill">WebSockets</span>
+                  <span class="paper-pill">E2EE</span>
+                </div>
+              </details>
+              <a aria-label="HQ Connect repository" href="https://github.com/NHR-09/HQConnect" target="_blank" rel="noopener noreferrer" class="project-ext-link">Repo ↗</a>
             </article>
 
             <article class="archive-build-card">
-              <div class="archive-build-top">
-                <a href="https://github.com/NHR-09/xrwvm-fullstack_developer_capstone" target="_blank" rel="noopener noreferrer" class="project-ext-link">Capstone ↗</a>
-              </div>
-              <h4 class="archive-build-title">IBM Cloud Microservices &amp; Automation Suite</h4>
-              <p class="archive-build-desc">Full-stack dealership microservices platform (React, Django, Node/MongoDB, Flask NLTK VADER, Docker/K8s) alongside AI Task Planner &amp; Python media pipeline (<code>wally-storage</code>).</p>
-              <div class="archive-build-tags">
-                <span class="paper-pill">Django + Express</span>
-                <span class="paper-pill">Docker / K8s</span>
-                <span class="paper-pill">IBM Cloud</span>
-              </div>
+              <details>
+                <summary>
+                  <span class="archive-build-title">IBM Cloud</span>
+                  <span class="project-brief">A dealership platform with cloud microservices and automation tools.</span>
+                </summary>
+                <p class="archive-build-desc">Full-stack dealership microservices platform (React, Django, Node/MongoDB, Flask NLTK VADER, Docker/K8s) alongside AI Task Planner &amp; Python media pipeline (<code>wally-storage</code>).</p>
+                <div class="archive-build-tags">
+                  <span class="paper-pill">Django + Express</span>
+                  <span class="paper-pill">Docker / K8s</span>
+                  <span class="paper-pill">IBM Cloud</span>
+                </div>
+              </details>
+              <a aria-label="IBM Cloud capstone" href="https://github.com/NHR-09/xrwvm-fullstack_developer_capstone" target="_blank" rel="noopener noreferrer" class="project-ext-link">Capstone ↗</a>
             </article>
           </div>
         </section>
-
-        <!-- Bottom Cursive Script & Airplane Illustration -->
-        <div class="projects-footer-script">
-          <span class="footer-script-text">29+ Repositories across @NHR-09 &amp; @niharmehakare-max...</span>
-          <div class="paper-plane-sketch">
-            <svg viewBox="0 0 100 50" fill="none" stroke="#4a433a" stroke-width="1.3" stroke-linecap="round"
-              stroke-linejoin="round">
-              <path d="M 10 25 L 85 10 L 45 40 L 35 28 L 10 25 Z M 45 40 L 40 23 L 85 10" />
-              <path d="M 5 28 Q 15 32 25 29" stroke-dasharray="2,2" />
-            </svg>
-          </div>
-        </div>
 
         <button type="button" class="turn-page" id="journey-to-experience"><small>Next</small> Experience <span aria-hidden="true">↗</span></button>
 
@@ -2409,7 +2353,9 @@
               <a class="listen-link" href="https://open.spotify.com/user/31g4h27krgsjgtuplfle5beft3mu" target="_blank" rel="noopener noreferrer">Open Spotify profile ↗</a>
             </div>
           </div>
-          <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/vinyl.svg" decoding="async">
+          <img class="chapter-illustration" width="756" height="504" alt="Nihar listening to a record through headphones"
+            src="assets/chapters/nihar-vinyl.webp" data-contents-src="assets/chapters/vinyl.svg"
+            loading="lazy" decoding="async" fetchpriority="low">
         </header>
 
         <div class="record-lists">

@@ -10,20 +10,20 @@ function initExperience() {
   const experienceClose = document.getElementById('experience-close');
   const workLog = document.getElementById('exp-timeline-cards');
 
-  // Dynamic Experience Data Store — Verified against Resume & Engineering Tenures
+  // Newest first. The list and detail badges share this order.
   const experiencesData = [
     {
-      startDate: "July 2025",
-      endDate: "December 2025",
-      role: "AI Team Lead | Industry Sponsored",
-      company: "Passion Info Tech – Pune",
-      title: "RAG-Based Semantic Search System",
+      startDate: "June 2026",
+      endDate: "August 2026",
+      role: "AI Team Lead",
+      company: "IEEE Computational Intelligence Society (CIS)",
+      title: "Dual-Model ML Malware Detection Pipeline",
       bullets: [
-        "Led a 5-member team in building a RAG-based semantic search system for religious sculptures, enabling theme-based queries and knowledge discovery.",
-        "Designed the retrieval pipeline using embeddings and vector search, indexing nearly the complete text of the Bhagavad Gita, Quran, and Bible to fetch theme-relevant verses.",
-        "Integrated LLM-based summarization to generate concise, context-aware responses and managed project execution and stakeholder communication."
+        "Led a 4-member team building an ML-based malware-detection pipeline that combines a 174-feature static PE analyzer with a 33-feature live-behavior model to classify executables as benign or malicious.",
+        "Trained and tuned both Random Forest classifiers — a 300-tree static-PE model and a behavioral model trained on live-process telemetry — and engineered a synthetic testing dataset to validate accuracy.",
+        "Built the static-analysis feature-extraction pipeline with pefile, engineering a 174-dimension feature vector from executable headers, sections, imports, and data directories."
       ],
-      tags: ["RAG System", "Vector Search", "Embeddings", "LLM Summarization"]
+      tags: ["Random Forest (300-Tree)", "pefile (174 Features)", "Behavioral Telemetry", "Cybersecurity AI"]
     },
     {
       startDate: "January 2026",
@@ -52,17 +52,17 @@ function initExperience() {
       tags: ["OpenCV", "Tesseract OCR", "Computer Vision", "Human-in-the-Loop"]
     },
     {
-      startDate: "June 2026",
-      endDate: "August 2026",
-      role: "AI Team Lead",
-      company: "IEEE Computational Intelligence Society (CIS)",
-      title: "Dual-Model ML Malware Detection Pipeline",
+      startDate: "July 2025",
+      endDate: "December 2025",
+      role: "AI Team Lead | Industry Sponsored",
+      company: "Passion Info Tech – Pune",
+      title: "RAG-Based Semantic Search System",
       bullets: [
-        "Led a 4-member team building an ML-based malware-detection pipeline that combines a 174-feature static PE analyzer with a 33-feature live-behavior model to classify executables as benign or malicious.",
-        "Trained and tuned both Random Forest classifiers — a 300-tree static-PE model and a behavioral model trained on live-process telemetry — and engineered a synthetic testing dataset to validate accuracy.",
-        "Built the static-analysis feature-extraction pipeline with pefile, engineering a 174-dimension feature vector from executable headers, sections, imports, and data directories."
+        "Led a 5-member team in building a RAG-based semantic search system for religious sculptures, enabling theme-based queries and knowledge discovery.",
+        "Designed the retrieval pipeline using embeddings and vector search, indexing nearly the complete text of the Bhagavad Gita, Quran, and Bible to fetch theme-relevant verses.",
+        "Integrated LLM-based summarization to generate concise, context-aware responses and managed project execution and stakeholder communication."
       ],
-      tags: ["Random Forest (300-Tree)", "pefile (174 Features)", "Behavioral Telemetry", "Cybersecurity AI"]
+      tags: ["RAG System", "Vector Search", "Embeddings", "LLM Summarization"]
     }
   ];
 

@@ -1,4 +1,5 @@
 /* Liner notes */
+#spotify-overlay .chapter-illustration { width: min(100%, 340px); justify-self: center; }
 #spotify-overlay .chapter-intro h2 { font-size: clamp(60px,8vw,115px); }
 .record-info {
   display: flex;

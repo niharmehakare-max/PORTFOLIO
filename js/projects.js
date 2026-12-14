@@ -15,10 +15,12 @@ function initProjects() {
   // Keep shortcuts within the scrollable chapter without changing the page URL.
   projectsScroll?.querySelectorAll('.project-index a').forEach(link => {
     link.addEventListener('click', event => {
-      const project = document.getElementById(link.hash.slice(1));
+      const project = document.getElementById(link.hash.slice(1))?.querySelector('details');
       if (!project) return;
       event.preventDefault();
-      project.focus({ preventScroll: true });
+      link.closest('details').open = false;
+      project.open = true;
+      project.querySelector('summary').focus({ preventScroll: true });
       project.scrollIntoView({
         block: 'start',
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'

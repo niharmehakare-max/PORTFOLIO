@@ -15,8 +15,9 @@ function initBlueprintMap(chapters) {
     button.dataset.mapDest = id;
     const number = document.createElement('small');
     number.textContent = String(index + 1).padStart(2, '0');
-    const art = document.querySelector('#' + id + '-overlay .chapter-illustration').cloneNode();
-    art.removeAttribute('class');
+    const illustration = document.querySelector('#' + id + '-overlay .chapter-illustration');
+    const art = new Image();
+    art.src = illustration.dataset.contentsSrc || illustration.src;
     art.alt = '';
     button.append(number, title, art);
     button.addEventListener('click', () => {
