@@ -1,14 +1,59 @@
 /* A compact index and native disclosures keep the full build notes searchable. */
 .project-index { position: relative; margin-bottom: 10px; }
-.project-index h3, .additional-builds-title {
+.additional-builds-title {
   font: italic 500 clamp(30px, 2.6vw, 42px)/1.1 var(--display);
   letter-spacing: -.035em;
 }
-.project-index h3 { position: absolute; top: 2px; pointer-events: none; }
+.project-search {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: min(430px, 100% - 132px);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--print);
+}
+.project-search svg { flex: none; }
+.project-search input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  font: 400 16px var(--body);
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+}
+.project-search input::placeholder { color: var(--muted); }
+#projects-overlay .project-search input:focus {
+  outline: none;
+  box-shadow: inset 0 -2px var(--print);
+}
+.project-search input::-webkit-search-cancel-button { display: none; }
+.project-search:has(button:not([hidden])) { width: min(430px, 100% - 96px); }
+.project-search button {
+  min-height: 44px;
+  font: 500 14px var(--body);
+  color: var(--print);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-count:not(:empty) {
+  display: block;
+  text-align: right;
+  font: 500 12px/46px var(--code);
+  color: var(--print);
+}
+.project-empty { padding: 18px 0; border-top: 1px solid var(--rule); color: var(--muted); }
+.archive-build-card[hidden] { display: none; }
 #projects-overlay summary { list-style: none; cursor: pointer; }
 #projects-overlay summary::-webkit-details-marker { display: none; }
 .project-index summary {
   display: flex;
+  width: fit-content;
+  margin-left: auto;
   justify-content: end;
   align-items: center;
   gap: 10px;
@@ -48,7 +93,7 @@
   border-top: 1px solid var(--rule);
   scroll-margin-top: 8px;
 }
-.project-index + .paper-project-card-wrapper { border-color: var(--ink); }
+.project-empty + .paper-project-card-wrapper { border-color: var(--ink); }
 .paper-project-card-wrapper summary {
   display: grid;
   grid-template-columns: 5% 22% minmax(0,1fr) 114px var(--control);
@@ -204,8 +249,7 @@ details[open] .project-subtitle { display: block; }
   .project-links { right: calc(var(--control) + 8px); gap: 10px; }
   .project-links a { font-size: 13px; }
   .project-index { margin-bottom: 4px; }
-  .project-index h3, .additional-builds-title { font-size: 27px; }
-  .project-index h3 { top: 7px; }
+  .additional-builds-title { font-size: 27px; }
   .project-index summary { font-size: 14px; }
   .project-index a { font-size: 15px; }
   .project-index span { font-size: 12px; }

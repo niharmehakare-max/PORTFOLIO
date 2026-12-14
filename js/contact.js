@@ -1,7 +1,5 @@
 // Contact links and return to the cover
 function initContact() {
-  const contactBtn = document.getElementById('nav-contact-btn');
-  const mobNavContact = document.getElementById('mob-nav-contact-btn');
   const contactOverlay = document.getElementById('contact-overlay');
   const contactClose = document.getElementById('contact-close');
   const contactScroll = document.getElementById('contact-scroll');
@@ -9,6 +7,26 @@ function initContact() {
   const projectsOverlay = document.getElementById('projects-overlay');
   const experienceOverlay = document.getElementById('experience-overlay');
   const journeyToHero = document.getElementById('journey-to-hero');
+  const address = contactOverlay.querySelector('.letter-address span');
+  const result = document.getElementById('copy-result');
+  let feedbackTimer;
+
+  document.getElementById('copy-email').addEventListener('click', async () => {
+    clearTimeout(feedbackTimer);
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      result.textContent = 'Email copied';
+    } catch {
+      // Some in-app browsers disallow clipboard writes.
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      result.textContent = 'Email selected. Use Copy to save it.';
+    }
+    feedbackTimer = setTimeout(() => { result.textContent = ''; }, 3500);
+  });
 
   function openContact() {
     if (!contactOverlay) return;
@@ -47,25 +65,6 @@ function initContact() {
 
   window.openContact = openContact;
   window.closeContact = closeContact;
-
-  if (contactBtn && contactOverlay) {
-    contactBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openContact();
-    });
-  }
-
-  if (mobNavContact && contactOverlay) {
-    mobNavContact.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof window.closeMobileNav === 'function') {
-        window.closeMobileNav();
-      }
-      openContact();
-    });
-  }
 
   if (contactClose) {
     contactClose.addEventListener('click', (e) => {

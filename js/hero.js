@@ -4,65 +4,32 @@ function initHero() {
   // ---------- Mobile Navigation Drawer Controller ----------
   const navMobileToggle = document.getElementById('nav-mobile-toggle');
   const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
-  const mobileNavBackdrop = document.getElementById('mobile-nav-backdrop');
-  const mobNavAbout = document.getElementById('mob-nav-about-btn');
-  const mobNavExperience = document.getElementById('mob-nav-experience-btn');
-
   function openMobileNav() {
-    if (navMobileToggle && mobileNavDrawer) {
-      navMobileToggle.classList.add('active');
+    if (!mobileNavDrawer.open) {
       navMobileToggle.setAttribute('aria-expanded', 'true');
-      mobileNavDrawer.classList.add('active');
-      mobileNavDrawer.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      mobileNavDrawer.showModal();
+      mobileNavDrawer.scrollTop = 0;
     }
   }
 
   function closeMobileNav() {
-    if (navMobileToggle && mobileNavDrawer) {
-      navMobileToggle.classList.remove('active');
+    if (mobileNavDrawer.open) {
       navMobileToggle.setAttribute('aria-expanded', 'false');
-      mobileNavDrawer.classList.remove('active');
-      mobileNavDrawer.setAttribute('aria-hidden', 'true');
-      if (!document.querySelector('.about-overlay.active')) {
-        document.body.style.overflow = '';
-      }
+      mobileNavDrawer.close();
     }
   }
 
-  if (navMobileToggle) {
-    navMobileToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (mobileNavDrawer.classList.contains('active')) {
-        closeMobileNav();
-      } else {
-        openMobileNav();
-      }
-    });
-  }
-
-  if (mobileNavBackdrop) {
-    mobileNavBackdrop.addEventListener('click', closeMobileNav);
-  }
-
-  // Hook mobile drawer buttons whose modules don't bind mob-* directly
-  if (mobNavAbout) {
-    mobNavAbout.addEventListener('click', (e) => {
-      e.preventDefault();
+  navMobileToggle.addEventListener('click', openMobileNav);
+  document.getElementById('mobile-nav-close').addEventListener('click', closeMobileNav);
+  mobileNavDrawer.addEventListener('cancel', closeMobileNav);
+  mobileNavDrawer.addEventListener('click', event => {
+    if (event.target === mobileNavDrawer && event.clientX < mobileNavDrawer.getBoundingClientRect().left) {
       closeMobileNav();
-      const aboutBtn = document.getElementById('nav-about-btn');
-      if (aboutBtn) aboutBtn.click();
-    });
-  }
-
-  if (mobNavExperience) {
-    mobNavExperience.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeMobileNav();
-      const expBtn = document.getElementById('nav-experience-btn');
-      if (expBtn) expBtn.click();
-    });
-  }
+    }
+  });
+  matchMedia('(min-width: 1025px)').addEventListener('change', event => {
+    if (event.matches) closeMobileNav();
+  });
 
   const mobNav3d = document.getElementById('mob-nav-3d-btn');
   if (mobNav3d) {

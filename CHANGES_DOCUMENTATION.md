@@ -1,4 +1,7 @@
 # Portfolio Enhancement & Section-by-Section Changes Documentation
+
+See [the current enhancement report](TASKS.md) for the task list, verification notes and browser test instructions.
+
 ## Implementation of Award-Winning Creative On-Scroll & Interactive Effects
 
 This document details the architectural and visual upgrades implemented across Nihar Mehakare's portfolio website. The modifications create a consistent, physical, and highly creative experience inspired by the in-depth study of seven benchmark websites (`ollivere.webflow.io`, `danilodemarco.com`, `www.thibaut.cool`, `bulbs.simondupety.com`, `niccolomiranda.com`, `2xa.studio`, and `bleibtgleich.dev`).

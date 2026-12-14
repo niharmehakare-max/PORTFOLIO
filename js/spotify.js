@@ -300,19 +300,6 @@ function initSpotify() {
     }
   }
 
-  // Navigation triggers (desktop nav, hero dock, mobile drawer)
-  ['nav-spotify-btn', 'hero-spotify-dock-btn', 'mob-nav-spotify-btn'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
-        openSpotify();
-      });
-    }
-  });
-
   if (spotifyCloseBtn) {
     spotifyCloseBtn.addEventListener('click', (e) => {
       e.preventDefault();

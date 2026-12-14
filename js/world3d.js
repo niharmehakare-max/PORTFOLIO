@@ -2046,7 +2046,8 @@ class SpatialWorld3D {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: !this.isMobile,
-      alpha: true,
+      // The garden fills the frame. Keep cutout foliage from exposing the HTML preview beneath it.
+      alpha: false,
       powerPreference: this.isMobile ? 'default' : 'high-performance',
       // Preserve texture coordinates and lighting gradients on mobile GPUs.
       precision: 'highp'

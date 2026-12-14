@@ -3,7 +3,6 @@
    ============================================ */
 
 function initAbout() {
-  const aboutBtn = document.getElementById('nav-about-btn');
   const aboutOverlay = document.getElementById('about-overlay');
   const aboutClose = document.getElementById('about-close');
   const aboutScroll = document.getElementById('about-scroll');
@@ -80,13 +79,7 @@ function initAbout() {
   window.openAbout = openAbout;
   window.closeAbout = closeAbout;
 
-  if (aboutBtn && aboutOverlay) {
-    aboutBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openAbout();
-    });
-
+  if (aboutOverlay) {
     if (aboutClose) {
       aboutClose.addEventListener('click', (e) => {
         e.preventDefault();

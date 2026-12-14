@@ -5,7 +5,6 @@
 function initExperience() {
   const aboutOverlay = document.getElementById('about-overlay');
   const projectsOverlay = document.getElementById('projects-overlay');
-  const experienceBtn = document.getElementById('nav-experience-btn');
   const experienceOverlay = document.getElementById('experience-overlay');
   const experienceClose = document.getElementById('experience-close');
   const workLog = document.getElementById('exp-timeline-cards');
@@ -140,13 +139,7 @@ function initExperience() {
   window.openExperience = openExperience;
   window.closeExperience = closeExperience;
 
-  if (experienceBtn && experienceOverlay) {
-    experienceBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      openExperience();
-    });
-
+  if (experienceOverlay) {
     if (experienceClose) {
       experienceClose.addEventListener('click', (e) => {
         e.preventDefault();

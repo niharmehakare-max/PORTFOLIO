@@ -143,43 +143,7 @@ function initMicroInteractions() {
   }
 
   // ============================================
-  // 6. KEYBOARD CHAPTER SHORTCUTS
-  // ============================================
-  window.addEventListener('keydown', (e) => {
-    // When in 3D exploration mode, NEVER intercept movement keys (WASD, arrows) or letters
-    if (document.body.classList.contains('mode-3d-fullscreen')) return;
-
-    if (document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select')) {
-      return;
-    }
-
-    const key = e.key.toLowerCase();
-
-    if (key === '1') {
-      e.preventDefault();
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-about-btn');
-      if (btn) btn.click();
-    } else if (key === '2') {
-      e.preventDefault();
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-projects-btn');
-      if (btn) btn.click();
-    } else if (key === '3') {
-      e.preventDefault();
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-experience-btn');
-      if (btn) btn.click();
-    } else if (key === '4') {
-      e.preventDefault();
-      playShishiOdoshiSound();
-      const btn = document.getElementById('nav-contact-btn');
-      if (btn) btn.click();
-    }
-  });
-
-  // ============================================
-  // 7. HERO WHEEL SCROLL BRIDGE (Ollivere style)
+  // 6. HERO WHEEL SCROLL BRIDGE (Ollivere style)
   // ============================================
   const heroSection = document.getElementById('hero');
 

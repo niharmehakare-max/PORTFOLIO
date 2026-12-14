@@ -4,3 +4,9 @@
 node_modules
 .vercel
 2d-audit-report.md
+test-results/
+playwright-report/
+CHANGES_DOCUMENTATION.md
+AGENTS.md
+INSPIRATION_STUDY.md
+TASKS.md

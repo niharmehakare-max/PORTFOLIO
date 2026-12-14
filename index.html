@@ -62,12 +62,12 @@
     </a>
 
     <ul class="nav-links" id="nav-links">
-      <li><a href="#" id="nav-about-btn"><span class="nav-label">About</span></a></li>
-      <li><a href="#" id="nav-projects-btn"><span class="nav-label">Projects</span></a></li>
-      <li><a href="#" id="nav-experience-btn"><span class="nav-label">Experience</span></a></li>
-      <li><a href="#" id="nav-gaming-btn" title="Gaming - Currently Playing"><span
+      <li><a href="#about" id="nav-about-btn"><span class="nav-label">About</span></a></li>
+      <li><a href="#projects" id="nav-projects-btn"><span class="nav-label">Projects</span></a></li>
+      <li><a href="#experience" id="nav-experience-btn"><span class="nav-label">Experience</span></a></li>
+      <li><a href="#gaming" id="nav-gaming-btn" title="Gaming - Currently Playing"><span
             class="nav-label">Gaming</span></a></li>
-      <li><a href="#" id="nav-spotify-btn" title="Spotify - What I Listen To"><span class="nav-label">Music</span></a>
+      <li><a href="#music" id="nav-spotify-btn" title="Spotify - What I Listen To"><span class="nav-label">Music</span></a>
       </li>
     </ul>
 
@@ -89,7 +89,7 @@
       </div>
 
       <div class="nav-cta">
-        <a href="#" id="nav-contact-btn" class="nav-cta-link">
+        <a href="#contact" id="nav-contact-btn" class="nav-cta-link">
           <span class="cta-label">Contact</span>
           <span class="cta-arrow-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -102,7 +102,7 @@
       </div>
     </div>
     <!-- Mobile Hamburger Toggle -->
-    <button class="nav-mobile-toggle" id="nav-mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+    <button class="nav-mobile-toggle" id="nav-mobile-toggle" aria-label="Open navigation menu" aria-controls="mobile-nav-drawer" aria-haspopup="dialog" aria-expanded="false">
       <span class="hamburger-line line-1"></span>
       <span class="hamburger-line line-2"></span>
       <span class="hamburger-line line-3"></span>
@@ -110,8 +110,7 @@
   </nav>
 
   <!-- Mobile Navigation Drawer Overlay -->
-  <div class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
-    <div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>
+  <dialog class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Portfolio navigation">
     <div class="mobile-nav-content">
       <div class="mobile-nav-header">
         <div class="mobile-nav-brand-group">
@@ -123,31 +122,35 @@
           </span>
           <span class="mobile-nav-brand">NIHAR<span class="dot"></span></span>
         </div>
-        <span class="mobile-nav-status">AI ARCHITECT</span>
+        <button type="button" id="mobile-nav-close" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M4 4l12 12M4 16 16 4"/>
+          </svg>
+        </button>
       </div>
       <ul class="mobile-nav-list">
-        <li><a href="#" id="mob-nav-about-btn" class="mobile-nav-item"><span class="mob-item-left"><span
+        <li><a href="#about" id="mob-nav-about-btn" class="mobile-nav-item"><span class="mob-item-left"><span
                 class="mob-item-num">01</span><span class="mob-item-label">About</span></span><svg class="mob-arrow"
               viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <line x1="7" y1="17" x2="17" y2="7" />
               <polyline points="7 7 17 7 17 17" />
             </svg></a></li>
-        <li><a href="#" id="mob-nav-projects-btn" class="mobile-nav-item"><span class="mob-item-left"><span
+        <li><a href="#projects" id="mob-nav-projects-btn" class="mobile-nav-item"><span class="mob-item-left"><span
                 class="mob-item-num">02</span><span class="mob-item-label">Projects</span></span><svg class="mob-arrow"
               viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <line x1="7" y1="17" x2="17" y2="7" />
               <polyline points="7 7 17 7 17 17" />
             </svg></a></li>
-        <li><a href="#" id="mob-nav-experience-btn" class="mobile-nav-item"><span class="mob-item-left"><span
+        <li><a href="#experience" id="mob-nav-experience-btn" class="mobile-nav-item"><span class="mob-item-left"><span
                 class="mob-item-num">03</span><span class="mob-item-label">Experience</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="7" y1="17" x2="17" y2="7" />
               <polyline points="7 7 17 7 17 17" />
             </svg></a></li>
-        <li><a href="#" id="mob-nav-gaming-btn" class="mobile-nav-item"><span class="mob-item-left"><span
+        <li><a href="#gaming" id="mob-nav-gaming-btn" class="mobile-nav-item"><span class="mob-item-left"><span
                 class="mob-item-num">04</span><span class="mob-item-label">Gaming</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -157,7 +160,7 @@
               <circle cx="15" cy="11" r="1" />
               <circle cx="17" cy="13" r="1" />
             </svg></a></li>
-        <li><a href="#" id="mob-nav-spotify-btn" class="mobile-nav-item"><span class="mob-item-left"><span
+        <li><a href="#music" id="mob-nav-spotify-btn" class="mobile-nav-item"><span class="mob-item-left"><span
                 class="mob-item-num">05</span><span class="mob-item-label">Music</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -165,29 +168,29 @@
               <path
                 d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
             </svg></a></li>
-        <li><a href="#" id="mob-nav-map-btn" class="mobile-nav-item"><span class="mob-item-left"><span
-                class="mob-item-num">06</span><span class="mob-item-label">Contents</span></span><svg
+        <li><a href="#contact" id="mob-nav-contact-btn" class="mobile-nav-item"><span class="mob-item-left"><span
+                class="mob-item-num">06</span><span class="mob-item-label">Contact</span></span><svg class="mob-arrow"
+              viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg></a></li>
+      </ul>
+      <ul class="mobile-nav-tools">
+        <li><a href="#" id="mob-nav-map-btn" class="mobile-nav-item"><span class="mob-item-left"><span class="mob-item-label">Contents</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
               <line x1="8" y1="2" x2="8" y2="18" />
               <line x1="16" y1="6" x2="16" y2="22" />
             </svg></a></li>
-        <li><a href="#" id="mob-nav-3d-btn" class="mobile-nav-item"><span class="mob-item-left"><span
-                class="mob-item-num">07</span><span class="mob-item-label">3D Atelier</span></span><svg
+        <li><a href="#" id="mob-nav-3d-btn" class="mobile-nav-item"><span class="mob-item-left"><span class="mob-item-label">3D Atelier</span></span><svg
               class="mob-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path
                 d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
               <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
               <line x1="12" y1="22.08" x2="12" y2="12" />
-            </svg></a></li>
-        <li><a href="#" id="mob-nav-contact-btn" class="mobile-nav-item"><span class="mob-item-left"><span
-                class="mob-item-num">08</span><span class="mob-item-label">Contact</span></span><svg class="mob-arrow"
-              viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-              <polyline points="22,6 12,13 2,6" />
             </svg></a></li>
       </ul>
       <div class="mobile-nav-footer">
@@ -231,7 +234,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- True 3D WebGL Spatial World (Three.js Spatial Engine) -->
   <div id="webgl-container" class="webgl-container" aria-label="3D portfolio">
@@ -1302,7 +1305,15 @@
         </header>
 
         <nav class="project-index" aria-label="Project index">
-          <h3>Build notes</h3>
+          <search class="project-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input id="project-query" type="search" aria-label="Search projects by name, topic or technology"
+              placeholder="Project or tool" autocomplete="off" spellcheck="false">
+            <button type="button" hidden>Clear</button>
+          </search>
+          <output for="project-query" class="project-count"></output>
           <details>
             <summary>Jump to project</summary>
             <div>
@@ -1317,6 +1328,7 @@
           </details>
         </nav>
 
+        <p class="project-empty" hidden>Try another name or tool, like Solana or FastAPI.</p>
         <article class="paper-project-card-wrapper" id="prj-sec-1">
           <details>
             <summary>
@@ -2125,7 +2137,15 @@
             <p class="chapter-kicker"><span>06</span>Correspondence</p>
             <h2>Get in <em>touch.</em></h2>
             <p class="chapter-deck">Have a project in mind or an opening in AI or software engineering? I’d love to hear from you.</p>
-            <a class="letter-address" href="mailto:nihar.mehakare24@vit.edu">nihar.mehakare24@vit.edu <span>↗</span></a>
+            <div class="email-row">
+              <a class="letter-address" href="mailto:nihar.mehakare24@vit.edu"><span>nihar.mehakare24@vit.edu</span> ↗</a>
+              <button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
+                </svg>
+              </button>
+              <span id="copy-result" role="status"></span>
+            </div>
           </div>
           <img class="chapter-illustration" width="580" height="380" alt="" src="assets/chapters/mail.svg" decoding="async">
         </header>

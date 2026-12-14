@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node dev-server.js",
     "dev": "npm start",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -22,5 +22,8 @@
   "homepage": "https://github.com/niharmehakare-max/PORTFOLIO#readme",
   "dependencies": {
     "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
   }
 }

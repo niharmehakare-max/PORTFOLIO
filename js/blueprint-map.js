@@ -23,7 +23,6 @@ function initBlueprintMap(chapters) {
     button.addEventListener('click', () => {
       close();
       window[action]();
-      document.getElementById(id + '-overlay').focus({ preventScroll: true });
     });
     links.append(button);
   });

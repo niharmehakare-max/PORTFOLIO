@@ -82,19 +82,6 @@ function initGaming() {
     }
   }
 
-  // Wire up desktop nav, hero dock, and mobile drawer triggers
-  ['nav-gaming-btn', 'hero-gaming-dock-btn', 'mob-nav-gaming-btn'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (btn) {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof window.closeMobileNav === 'function') window.closeMobileNav();
-        openGaming();
-      });
-    }
-  });
-
   if (gamingCloseBtn) {
     gamingCloseBtn.addEventListener('click', (e) => {
       e.preventDefault();
