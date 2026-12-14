@@ -517,7 +517,6 @@ class SpatialWorld3D {
 
     // Solid Physics, Surface Elevation, Collision & 3rd-Person Avatar State
     this.staticColliders = [];
-    this.walkableMounds = [];
     this.steppingStonePads = [];
     this.boardwalkEnds = [-23.75, 22.65];
     this.elevatedTerraces = [];
@@ -599,7 +598,6 @@ class SpatialWorld3D {
     this.waypointPortals = [];
     this.tapeReels = [];
     this.blinkingLeds = [];
-    this.craneFlock = [];
     this.hangingBronzeLanterns = [];
     this.teaSteam = null;
     this.minimapActive = false;
@@ -622,7 +620,7 @@ class SpatialWorld3D {
     this.setupControls();
 
     // Procedural 3D Japanese Architectural World
-    this.buildGroundAndEngawa();
+    const ground = this.buildGroundAndEngawa();
     this.buildEntranceDoors();
     this.buildTimelinePathCorridor();
     this.buildGrandSakuraTree();
@@ -647,8 +645,7 @@ class SpatialWorld3D {
     this.buildPlayerAvatar();
     this.buildWaypointPortals();
     this.buildContactWaterDock();
-    this.scenery = new GardenScenery(this);
-    this.buildHorizonCranes();
+    this.scenery = new GardenScenery(this, ground);
 
     // Dynamic Particle FX & Physical Connectivity
     this.buildSakuraParticles();
@@ -1839,7 +1836,7 @@ class SpatialWorld3D {
   // Batch fixed opaque geometry by material and neighborhood. Controllers and hit
   // targets keep their original transforms, materials and scene hierarchy.
   prepareSceneBudget() {
-    const retained = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish]);
+    const retained = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.scenery.cranes]);
     const retain = (item) => {
       if (item?.isObject3D) retained.add(item);
       else if (item && Object.getPrototypeOf(item) === Object.prototype) {
@@ -1894,7 +1891,7 @@ class SpatialWorld3D {
     const instanceBounds = new THREE.Box3();
     const bounds = new THREE.Box3();
     const existingDetails = new Set(this.distanceDetails.map(item => item.mesh));
-    const uncapped = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.craneFlock.map(crane => crane.group)]);
+    const uncapped = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.scenery.cranes]);
     const inspect = (mesh) => {
       if (uncapped.has(mesh) || !mesh.visible) return;
       mesh.children.forEach(inspect);
@@ -1991,7 +1988,7 @@ class SpatialWorld3D {
     const eye = this.camera.position;
     if (!force && this.budgetPosition.distanceToSquared(eye) < 2.25) return;
     this.budgetPosition.copy(eye);
-    this.scenery.setRiverVisibility(eye);
+    this.scenery.updateVisibility(eye);
     if (this.loadDojoArt && eye.distanceToSquared(this.waypoints.gaming.pos) < 50 ** 2) {
       this.loadDojoArt();
     }
@@ -2697,6 +2694,12 @@ class SpatialWorld3D {
       hillY = Math.max(hillY, rim * rise);
     }
 
+    // Blend small mounds into the same surface used by the camera and avatar.
+    for (const m of this.meadowMounds) {
+      if (Math.abs(x - m.x) > m.rx || Math.abs(z - m.z) > m.rz) continue;
+      const d = ((x - m.x) / m.rx) ** 2 + ((z - m.z) / m.rz) ** 2;
+      if (d < 1) hillY = Math.max(hillY, m.h * (1 - d) ** 2);
+    }
     return hillY * mask;
   }
 
@@ -2707,18 +2710,6 @@ class SpatialWorld3D {
     const consider = (h) => {
       if (h > bestY && h <= maxStep) bestY = h;
     };
-
-    // 1. Walkable Tsukiyama Moss Mounds (natural springy elevation domes)
-    for (let i = 0; i < this.walkableMounds.length; i++) {
-      const m = this.walkableMounds[i];
-      const nx = (x - m.x) / m.rx;
-      const nz = (z - m.z) / m.rz;
-      const d2 = nx * nx + nz * nz;
-      if (d2 < 1.0) {
-        const domeY = m.baseY + m.h * Math.sqrt(1.0 - d2);
-        consider(domeY);
-      }
-    }
 
     // 2. Elevated Hilltop Scenic Overlook Terraces
     for (let i = 0; i < this.elevatedTerraces.length; i++) {
@@ -2888,6 +2879,20 @@ class SpatialWorld3D {
      ============================================ */
   buildGroundAndEngawa() {
     const dummy = new THREE.Object3D();
+
+    const moundLocations = [
+      [-38.0, -52.0, 3.2, 0.9], [-42.5, -45.0, 2.8, 0.8], // Zen Pagoda Flank
+      [-12.5, 8.0, 3.4, 0.9], [-8.0, 12.0, 2.6, 0.7],     // Entrance Sakura Base
+      [32.5, -14.0, 3.0, 0.8], [25.7, -20.0, 1.4, 0.5],    // Gallery Poles
+      [-32.5, -14.0, 2.9, 0.8],                            // Atelier Border
+      [43.5, -46.0, 2.4, 0.9],                             // CRT Lab Flank
+      [-46.0, -32.0, 3.2, 0.9], [-47.0, -24.0, 2.7, 0.8], // Spotify Sound Pavilion Border
+      [48.0, -32.0, 3.2, 0.9], [49.0, -24.0, 2.7, 0.8],   // Gaming Dojo Flank
+      [-6.0, -42.0, 2.8, 0.7], [6.0, -42.0, 2.8, 0.7],     // Azumaya surroundings
+      [-6.0, -62.0, 2.6, 0.6], [6.0, -62.0, 2.6, 0.6]      // Dock approach
+    ];
+
+    this.meadowMounds = moundLocations.map(([x, z, radius, h]) => ({ x, z, h, rx: radius * 1.4, rz: radius * 1.2 }));
 
     // Sculpted ground transitions from courtyard gravel to meadow.
     const groundGeo = new THREE.PlaneGeometry(260, 260, 104, 104);
@@ -3060,35 +3065,7 @@ class SpatialWorld3D {
     slabInst.instanceMatrix.needsUpdate = true;
     mossInst.instanceMatrix.needsUpdate = true;
     this.scene.add(slabInst, mossInst);
-
-    // Walkable moss mounds (Tsukiyama 築山).
-    const mossMaterials = [0xbdc998, 0xd2dbb7, 0xc5d5a2].map(
-      color => this.getGardenMaterial('grass', color, 2)
-    );
-    const sharedMoundGeo = new THREE.SphereGeometry(1, 10, 8);
-    const moundLocations = [
-      [-38.0, -52.0, 3.2, 0.9], [-42.5, -45.0, 2.8, 0.8], // Zen Pagoda Flank
-      [-12.5, 8.0, 3.4, 0.9], [-8.0, 12.0, 2.6, 0.7],     // Entrance Sakura Base
-      [32.5, -14.0, 3.0, 0.8], [25.7, -20.0, 1.4, 0.5],    // Gallery Poles
-      [-32.5, -14.0, 2.9, 0.8],                            // Atelier Border
-      [43.5, -46.0, 2.4, 0.9],                             // CRT Lab Flank
-      [-46.0, -32.0, 3.2, 0.9], [-47.0, -24.0, 2.7, 0.8], // Spotify Sound Pavilion Border
-      [48.0, -32.0, 3.2, 0.9], [49.0, -24.0, 2.7, 0.8],   // Gaming Dojo Flank
-      [-6.0, -42.0, 2.8, 0.7], [6.0, -42.0, 2.8, 0.7],     // Azumaya surroundings
-      [-6.0, -62.0, 2.6, 0.6], [6.0, -62.0, 2.6, 0.6]      // Dock approach
-    ];
-
-    moundLocations.forEach(([x, z, radius, height], idx) => {
-      const baseY = this.getTerrainElevation(x, z);
-      const rx = radius * 1.4;
-      const rz = radius * 1.2;
-      const mound = new THREE.Mesh(sharedMoundGeo, mossMaterials[idx % mossMaterials.length]);
-      mound.scale.set(rx, height, rz);
-      mound.position.set(x, baseY, z);
-      mound.receiveShadow = true;
-      this.scene.add(mound);
-      this.walkableMounds.push({ x, z, rx, rz, h: height, baseY });
-    });
+    return ground;
   }
 
   /* ============================================
@@ -3113,8 +3090,8 @@ class SpatialWorld3D {
       group.position.set(ov.x, yBase, ov.z);
 
       // Walkable carved stone summit pad
-      const terrace = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.85, 0.24, 12), stoneMat);
-      terrace.position.y = 0.08;
+      const terrace = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.85, 0.8, 12), stoneMat);
+      terrace.position.y = -0.2;
       terrace.receiveShadow = true;
       group.add(terrace);
       this.elevatedTerraces.push({ x: ov.x, z: ov.z, r: 2.65, y: yBase + 0.20, label: ov.label });
@@ -4457,53 +4434,6 @@ class SpatialWorld3D {
   }
 
   /* ============================================
-     CONNECTING FEATURE 5: FLYING SACRED CRANES (飛翔の丹頂鶴)
-     ============================================ */
-  buildHorizonCranes() {
-    const craneFlockGroup = new THREE.Group();
-    craneFlockGroup.position.set(0, 16, -55);
-
-    const bodyMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    const wingMat = new THREE.MeshBasicMaterial({ color: 0x1f1f1f, side: THREE.DoubleSide });
-    const crownMat = new THREE.MeshBasicMaterial({ color: 0xd8261c });
-
-    for (let c = 0; c < 3; c++) {
-      const craneGroup = new THREE.Group();
-      craneGroup.position.set(-6 + c * 6, c * 1.5, c * 4);
-
-      // Slender crane fuselage
-      const body = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1.8, 5), bodyMat);
-      body.rotation.x = Math.PI / 2;
-      craneGroup.add(body);
-
-      // Red crown on head
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), crownMat);
-      crown.position.set(0, 0.22, 0.9);
-      craneGroup.add(crown);
-
-      // Articulated Left & Right Wings for Flapping
-      const leftWing = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.65), wingMat);
-      leftWing.position.set(-0.85, 0.05, 0);
-      craneGroup.add(leftWing);
-
-      const rightWing = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.65), wingMat);
-      rightWing.position.set(0.85, 0.05, 0);
-      craneGroup.add(rightWing);
-
-      craneFlockGroup.add(craneGroup);
-      this.craneFlock.push({
-        group: craneGroup,
-        leftWing,
-        rightWing,
-        baseAngle: c * 0.8,
-        speed: 0.18 + c * 0.04
-      });
-    }
-
-    this.scene.add(craneFlockGroup);
-  }
-
-  /* ============================================
      PARTICLE FX: TEA HEARTH STEAM PARTICLES
      ============================================ */
   buildTeaSteamParticles() {
@@ -4556,48 +4486,79 @@ class SpatialWorld3D {
     thresholdSlab.receiveShadow = true;
     entranceGroup.add(thresholdSlab);
 
-    const floorDialCanvas = document.createElement('canvas');
-    floorDialCanvas.width = 512;
-    floorDialCanvas.height = 512;
-    const fctx = floorDialCanvas.getContext('2d');
-    fctx.fillStyle = '#231f1b';
-    fctx.beginPath();
-    fctx.arc(256, 256, 250, 0, Math.PI * 2);
-    fctx.fill();
-    fctx.strokeStyle = '#d4af37';
-    fctx.lineWidth = 8;
-    fctx.stroke();
-    fctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-    fctx.lineWidth = 3;
-    fctx.beginPath();
-    fctx.arc(256, 256, 198, 0, Math.PI * 2);
-    fctx.stroke();
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      fctx.strokeStyle = i % 6 === 0 ? '#e63946' : '#d4af37';
-      fctx.lineWidth = i % 6 === 0 ? 5 : 2;
-      fctx.beginPath();
-      fctx.moveTo(256 + Math.cos(a) * 198, 256 + Math.sin(a) * 198);
-      fctx.lineTo(256 + Math.cos(a) * 238, 256 + Math.sin(a) * 238);
-      fctx.stroke();
+    // North on the garden map is -Z, the top edge of this horizontal texture.
+    const face = document.createElement('canvas');
+    face.width = face.height = 512;
+    const ink = face.getContext('2d');
+    ink.translate(256, 256);
+    const brass = '#e4b161', dark = '#3d2520', paper = '#fff1c8';
+    function ring(radius, width, color) {
+      ink.beginPath();
+      ink.arc(0, 0, radius, 0, Math.PI * 2);
+      ink.strokeStyle = color;
+      ink.lineWidth = width;
+      ink.stroke();
     }
-    fctx.fillStyle = '#fbf6ea';
-    fctx.font = 'bold 26px monospace';
-    fctx.textAlign = 'center';
-    fctx.textBaseline = 'middle';
-    fctx.fillText('2024', 110, 256);
-    fctx.fillText('2028', 402, 256);
-    fctx.fillStyle = '#d4af37';
-    fctx.font = 'bold 20px monospace';
-    fctx.fillText('CHRONOLOGY', 256, 128);
-    fctx.fillText('THRESHOLD', 256, 384);
+    function facet(points, fill) {
+      ink.beginPath();
+      for (const [x, y] of points) ink.lineTo(x, y);
+      ink.closePath();
+      ink.fillStyle = fill;
+      ink.fill();
+      ink.strokeStyle = dark;
+      ink.lineWidth = 3;
+      ink.stroke();
+    }
+    ring(227, 48, dark);
+    ring(246, 6, brass);
+    ring(208, 3, brass);
+    ring(196, 2, dark);
+    ink.save();
+    for (let i = 0; i < 72; i++) {
+      if (i % 18 === 0) {
+        facet([[0,-242],[8,-226],[0,-211],[-8,-226]], i ? paper : '#fb5b37');
+      } else {
+        ink.fillStyle = brass;
+        ink.fillRect(-1.5, -237, 3, i % 3 ? 10 : 20);
+      }
+      ink.rotate(Math.PI / 36);
+    }
+    ink.restore();
+    // A narrow compass rose beneath the folded wings.
+    ink.save();
+    for (let i = 0; i < 8; i++) {
+      const tip = i % 2 ? -160 : -191;
+      facet([[0,tip],[15,-85],[0,-90]], brass);
+      facet([[0,tip],[-15,-85],[0,-90]], dark);
+      ink.rotate(Math.PI / 4);
+    }
+    ink.restore();
+    ring(106, 5, dark);
+    ring(100, 4, brass);
+    ink.beginPath();
+    ink.arc(0, 0, 98, 0, Math.PI * 2);
+    ink.fillStyle = '#304843';
+    ink.fill();
+    facet([[0,-87],[-59,56],[-9,31]], paper);
+    facet([[0,-87],[59,56],[9,31]], '#e45a33');
+    facet([[0,-87],[9,31],[-7,54],[-9,31]], '#ba762e');
+    ink.font = 'bold 22px Georgia, serif';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    ink.fillStyle = dark;
+    ink.fillText('2024', -137, -29);
+    ink.fillText('2028', 137, -29);
 
+    const texture = new THREE.CanvasTexture(face);
+    texture.encoding = THREE.sRGBEncoding;
+    texture.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
     const floorDial = new THREE.Mesh(
-      new THREE.CircleGeometry(2.1, 32),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(floorDialCanvas) })
+      new THREE.CircleGeometry(1.55, 64),
+      new THREE.MeshLambertMaterial({ map: texture, transparent: true, depthWrite: false })
     );
     floorDial.rotation.x = -Math.PI / 2;
-    floorDial.position.set(0, 0.148, 0.1);
+    floorDial.position.set(0, .147, 0);
+    floorDial.receiveShadow = true;
     entranceGroup.add(floorDial);
 
     // 2. Sculpted Asymmetric Wing Buttresses Cradling the Chronosphere & Door Pockets (x = ±3.25)
@@ -10696,7 +10657,6 @@ class SpatialWorld3D {
 
     // 2. 3rd-Person Roblox Character Controller, Elevation & Follow Camera (Active Only in 3D Mode)
     if (this.isFull3DMode && !this.photoMode.active) {
-      this.planes.animate(time);
       const isSprint = (this.keys.ShiftLeft || this.keys.ShiftRight || (this.touchJoystick && this.touchJoystick.sprint));
       const sprint = isSprint ? 1.45 : 1.0;
       const moveSpeed = 4.6 * sprint * delta;
@@ -10788,6 +10748,7 @@ class SpatialWorld3D {
       }
 
       const actualMoveSq = (this.playerPos.x - oldPx) * (this.playerPos.x - oldPx) + (this.playerPos.z - oldPz) * (this.playerPos.z - oldPz);
+      this.planes.animate(time);
       this.updatePlayerAvatarAnimation(delta, isMoving ? actualMoveSq : 0, sprint, time);
       // Flush the last step when movement ends, even inside the throttle window.
       if (actualMoveSq > 0) this.locationPending = true;
@@ -10899,17 +10860,7 @@ class SpatialWorld3D {
 
     if (this.fireflies.visible) this.fireflyTime.value = this.reduceAmbientMotion.matches ? 0 : time;
 
-    // 25. Sacred Cranes Majestic Horizon Flight & Wing Flap
-    for (let idx = 0; idx < this.craneFlock.length; idx++) {
-      const crane = this.craneFlock[idx];
-      const cAngle = time * crane.speed + crane.baseAngle;
-      crane.group.position.x = Math.sin(cAngle) * 32;
-      crane.group.position.z = -55 + Math.cos(cAngle) * 12;
-      crane.group.rotation.y = cAngle + Math.PI / 2;
-      const flap = Math.sin(time * 5.5 + idx) * 0.45;
-      crane.leftWing.rotation.z = flap;
-      crane.rightWing.rotation.z = -flap;
-    }
+    this.scenery.fly(this.reduceAmbientMotion.matches ? 0 : time);
 
     // Interior & distant pavilion animations only run when exploring in Full 3D mode
     if (this.isFull3DMode) {

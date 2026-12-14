@@ -1,9 +1,12 @@
 // Fixed scenery beyond the walking boundary. All ridge layers share one draw.
 class GardenScenery {
-  constructor(world) {
+  constructor(world, ground) {
     this.world = world;
     this.ridges = this.buildRidges();
     world.scene.add(this.ridges);
+    this.cranes = this.buildCranes();
+    this.meadows = this.buildMeadows(ground);
+    this.fly(0);
     this.fish = this.buildKoi();
     this.plants = this.buildRiverPlants();
     this.swim(0);
@@ -67,6 +70,87 @@ class GardenScenery {
       vertexColors: true, side: THREE.DoubleSide, toneMapped: false
     });
     return new THREE.Mesh(geometry, material);
+  }
+
+  buildMeadows(ground) {
+    // Place roots on the rendered triangles, including between grid samples.
+    const { width, height, widthSegments: sx, heightSegments: sz } = ground.geometry.parameters;
+    const vertices = ground.geometry.attributes.position;
+    function surface(x, z) {
+      const u = (x / width + .5) * sx, v = ((z - ground.position.z) / height + .5) * sz;
+      const a = Math.floor(u), b = Math.floor(v), i = a + b * (sx + 1);
+      const dx = u - a, dz = v - b;
+      const left = vertices.getY(i + sx + 1), right = vertices.getY(i + 1);
+      const y = dx + dz <= 1
+        ? vertices.getY(i) * (1 - dx - dz) + dx * right + dz * left
+        : vertices.getY(i + sx + 2) * (dx + dz - 1) + (1 - dx) * left + (1 - dz) * right;
+      return y + ground.position.y;
+    }
+    let seed = 723;
+    const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    const material = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, vertexColors: true });
+    material.customProgramCacheKey = () => 'meadow-breeze';
+    material.onBeforeCompile = shader => {
+      shader.uniforms.breeze = this.flightTime;
+      shader.vertexShader = 'attribute float bend; uniform float breeze;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        float phase = dot(position.xz, vec2(.85,.34)) - breeze * 1.45;
+        transformed.x += bend * (.085 * sin(phase) + .043 * sin(phase * 1.7));
+      `);
+    };
+    return this.world.elevatedTerraces.map(({x: cx, z: cz}) => {
+      const positions = [], colors = [], indices = [], bend = [];
+      const point = (x, y, z, weight, paint) => {
+        colors.push((paint >> 16) / 255, ((paint >> 8) & 255) / 255, (paint & 255) / 255);
+        bend.push(weight);
+        return positions.push(x, y, z) / 3 - 1;
+      };
+      const side = Math.sign(cx);
+      const patches = [[-4, 2],[-5, -1],[-7, 3],[2,4],[5,2],[5,-2],[1,-5],[9,3]];
+      if (cz > 0) patches.push([7,6],[12,3],[16,7],[14,-3],[21,4],[25,7]);
+      for (const [px,pz] of patches) {
+        const hue = [0xffdda1,0xff541f,0xf99133,0xffefd6,0xff8c81][Math.floor(rand()*5)];
+        const spread = 1.65 + rand() * 1.5;
+        for (let i = 0; i < 52; i++) {
+          const r = spread * Math.sqrt(rand()), angle = rand() * Math.PI * 2;
+          const x = cx + side * px + Math.cos(angle) * r;
+          const z = cz + pz + Math.sin(angle) * r * .66;
+          if (Math.hypot(x-cx,z-cz) < 3 || Math.abs(x) < 6.3 || z < -70 || z > 23 ||
+              this.world.steppingStonePads.some(p => (p.x-x)**2 + (p.z-z)**2 < 1.18)) continue;
+          const y = surface(x,z), h = .2 + rand() * .32;
+          const dx = Math.cos(angle), dz = Math.sin(angle);
+          for (let k = -1; k <= 1; k++) {
+            const width = k ? .035 : .014;
+            const stalk = point(x - dz*width,y-.065,z + dx*width,0,0x263609);
+            point(x + dz*width,y-.065,z - dx*width,0,0x3f5318);
+            point(x + dx*.19*k,y + h*(k ? .51 : 1),z + dz*.19*k,h, k ? 0x9fb438 : 0x778a31);
+            indices.push(stalk, stalk+1, stalk+2);
+          }
+          if (rand() > .44) continue;
+          const size = .05 + .061 * rand(), tilt = .3 + .5 * rand();
+          const center = point(x,y+h,z,h,0xfaa608);
+          const paint = rand() < .74 ? hue : 0xfff3d0;
+          for (let k = 0; k <= 12; k++) {
+            const a = k * Math.PI / 6;
+            const w = size * (k % 2 ? .68 : 1);
+            const rim = point(x + Math.cos(a)*w, y+h+w*(.26 + tilt*Math.sin(a+angle)),
+              z + Math.sin(a)*w,h,paint);
+            if (k) indices.push(center,rim,rim-1);
+          }
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      geometry.setAttribute('bend', new THREE.Float32BufferAttribute(bend, 1));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      const meadow = new THREE.Mesh(geometry, material);
+      this.world.scene.add(meadow);
+      return meadow;
+    });
   }
 
   buildRiverPlants() {
@@ -145,6 +229,101 @@ class GardenScenery {
     return bank;
   }
 
+  // One shared model for the flock. Forward is +Z, wings span the X axis.
+  buildCranes() {
+    const positions = [], colors = [], indices = [];
+    const ivory = 0xfff9e6, gray = 0x83898c, black = 0x191e24;
+    function point(x, y, z, color) {
+      colors.push((color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255);
+      return positions.push(x, y, z) / 3 - 1;
+    }
+    // Tapered cross sections for the torso, outstretched neck, head and beak.
+    function loft(cx, sections) {
+      sections.forEach(([z, y, width, height, paint], row) => {
+        for (let i = 0; i < 10; i++) {
+          const angle = i * Math.PI / 5;
+          const v = point(cx + width * Math.sin(angle), y + height * Math.cos(angle), z, paint);
+          const next = i === 9 ? v - 9 : v + 1;
+          if (row) indices.push(v-10, v, next, v-10, next, next-10);
+        }
+      });
+    }
+    loft(0, [
+      [-.76,.035,.006,.005,black],[-.54,.025,.13,.047,black],[-.38,0,.1,.09,gray],
+      [-.22,0,.15,.13,ivory],[.04,0,.16,.15,ivory],[.23,.02,.115,.106,ivory],
+      [.36,.037,.062,.062,ivory],[.54,.058,.042,.048,black],[.88,.09,.038,.046,black],
+      [.95,.11,.082,.077,black],[1.04,.116,.078,.069,ivory],[1.09,.107,.042,.032,black],
+      [1.39,.085,.002,.001,0xb67938]
+    ]);
+    loft(0, [[.93,.164,0,0,0x951b19],[1,.178,.061,.022,0xe22011],[1.08,.154,0,0,0xbf2510]]);
+    for (const side of [-1, 1]) {
+      loft(side * .051, [[-1.21,-.098,.003,.004,black],[-1.07,-.091,.018,.017,black],
+        [-.59,-.067,.017,.016,black],[-.17,-.04,.024,.024,gray]]);
+      // A cambered inner wing and overlapping primary feathers.
+      const wing = (x, y, z, paint) => point(side * x, y, z, paint);
+      const span = [[.09,.04,.25,-.39],[.36,.1,.28,-.51],[.78,.135,.21,-.48],
+        [1.1,.12,.24,-.4],[1.36,.07,.17,-.3],[1.58,.03,.03,-.13]];
+      span.forEach(([x, y, front, back], i) => {
+        const v = wing(x,y,front,ivory);
+        wing(x,y+.062,front*.52+back*.48,ivory);
+        wing(x,y-.04,back, i > 2 ? black : gray);
+        if (i) indices.push(v-3,v,v+1,v-3,v+1,v-2,v-2,v+1,v+2,v-2,v+2,v-1);
+      });
+      for (let i = 0; i < 10; i++) {
+        const u = i / 9, x = .54 + .97 * u, z = -.2 + .21 * u, y = .13 - .08 * u;
+        const sweep = .09 + .3 * u;
+        const v = wing(x, y, z, gray);
+        wing(x+.13,y,z+.022,ivory);
+        wing(x+sweep+.11,y-.054,z-.24,black);
+        wing(x+sweep+.065,y-.12,z-.39 + .19*u,black);
+        wing(x+sweep-.025,y-.067,z-.25,black);
+        indices.push(v,v+1,v+2,v,v+2,v+4,v+2,v+3,v+4);
+      }
+    }
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    shape.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    shape.setIndex(indices);
+    shape.computeVertexNormals();
+    const feathers = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    this.flightTime = { value: 0 };
+    feathers.customProgramCacheKey = () => 'crane-flight';
+    feathers.onBeforeCompile = shader => {
+      shader.uniforms.flight = this.flightTime;
+      shader.vertexShader = 'uniform float flight;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        float reach = max(abs(position.x) - .15, 0.);
+        float phase = flight + modelMatrix[3].y * .47;
+        float stroke = smoothstep(-.62, .16, cos(phase * .74));
+        float angle = .09 + stroke * .56 * sin(phase * 4.8 - reach * .54);
+        transformed.x += sign(position.x) * reach * (cos(angle) - 1.);
+        transformed.y += reach * sin(angle);
+      `);
+    };
+    return [0, -1, 1].map(side => {
+      const bird = new THREE.Mesh(shape, feathers);
+      bird.scale.setScalar(side ? .87 : 1);
+      this.world.scene.add(bird);
+      return bird;
+    });
+  }
+
+  fly(time) {
+    this.flightTime.value = time;
+    const angle = time * .145;
+    const x = 34 * Math.sin(angle), z = 25 * Math.cos(angle);
+    const yaw = Math.atan2(34 * Math.cos(angle), -25 * Math.sin(angle));
+    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    this.cranes.forEach((bird, i) => {
+      const offset = i === 0 ? 0 : i === 1 ? -4.7 : 4.7;
+      const trail = i ? 4.2 + .65 * Math.cos(time * .57 + i) : 0;
+      bird.position.set(x + dz * offset - dx * trail, 14 + i * 1.2 + 1.5 * Math.sin(angle * 2 + i),
+        -74 + z - dx * offset - dz * trail);
+      bird.rotation.set(0, yaw, -.14 - .12 * Math.sin(angle) ** 2, 'YXZ');
+    });
+  }
+
   buildKoi() {
     const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     material.customProgramCacheKey = () => 'swimming-koi';
@@ -207,7 +386,11 @@ class GardenScenery {
     return fish;
   }
 
-  setRiverVisibility(eye) {
+  updateVisibility(eye) {
+    for (const meadow of this.meadows) {
+      const { center, radius } = meadow.geometry.boundingSphere;
+      meadow.visible = eye.distanceToSquared(center) < (radius + 39) ** 2;
+    }
     this.plants.visible = Math.abs(eye.z + 50) < 40 && Math.abs(eye.x) < 58;
     this.riverVisible = Math.abs(eye.z + 50) < 28 && Math.abs(eye.x) < 38;
     for (const mesh of this.fish) mesh.visible = this.riverVisible;

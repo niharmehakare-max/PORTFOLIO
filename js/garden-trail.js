@@ -222,9 +222,10 @@ class GardenPlanes {
   refresh() {
     let count = 0;
     for (const { mesh, icon, bit } of this.items) {
-      mesh.visible = !(this.found & bit);
-      icon.style.display = mesh.visible ? '' : 'none';
-      if (!mesh.visible) count++;
+      const collected = Boolean(this.found & bit);
+      mesh.visible = !collected;
+      icon.style.display = collected ? 'none' : '';
+      if (collected) count++;
     }
     this.find.querySelector('span').textContent = this.found === this.all ? 'Play again' : 'Find planes';
     this.find.querySelector('small').textContent = count + '/' + this.items.length;
@@ -245,7 +246,7 @@ class GardenPlanes {
       this.notice.textContent = '';
       this.save();
     }
-    const next = this.items.filter(item => item.mesh.visible)
+    const next = this.items.filter(item => !(this.found & item.bit))
       .sort((a, b) => distance(a.place) - distance(b.place));
     const { place } = next.find(item => distance(item.place) > 3) || next[0];
     if (w.autoTourActive) w.toggleAutoTour();
@@ -259,14 +260,14 @@ class GardenPlanes {
   }
 
   checkLocation(x, z) {
-    for (const { bit, place, mesh } of this.items) {
+    for (const { bit, place } of this.items) {
       const distance = Math.hypot(place.x - x, place.z - z);
       if (place === this.replayOrigin) {
         if (distance <= 2) return place.label;
         this.replayOrigin = null;
       }
       if (distance > place.r) continue;
-      if (mesh.visible && distance <= 2 && this.world.isFull3DMode) {
+      if (!(this.found & bit) && distance <= 2 && this.world.isFull3DMode) {
         this.found |= bit;
         const count = this.save();
         this.notice.textContent = this.found === this.all ? 'All four paper planes found!' :
@@ -280,11 +281,16 @@ class GardenPlanes {
   }
 
   animate(time) {
-    if (this.reducedMotion.matches || this.found === this.all) return;
+    if (this.found === this.all) return;
     for (const { place, mesh, bit } of this.items) {
-      if (!mesh.visible) continue;
-      mesh.position.y = place.y + 1.75 + .12 * Math.sin(time * 1.6 + bit);
-      mesh.rotation.y = time * .65 + bit;
+      if (this.found & bit) continue;
+      if (!this.reducedMotion.matches) {
+        mesh.position.y = place.y + 1.75 + .12 * Math.sin(time * 1.6 + bit);
+        mesh.rotation.y = time * .65 + bit;
+      }
+      const distance = this.world.camera.position.distanceTo(mesh.position);
+      mesh.visible = distance > .85;
+      mesh.scale.setScalar(THREE.MathUtils.smoothstep(distance, .85, 2.25));
     }
   }
 }
