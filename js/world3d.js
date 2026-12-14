@@ -484,6 +484,7 @@ class SpatialWorld3D {
       contact: { pos: new THREE.Vector3(0, 1.85, -81.2), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'Ocean Dock' }
     };
 
+    this.gate = { pos: new THREE.Vector3(0, 1.85, 3.5), look: new THREE.Vector3(0, 1.65, -15), zone: 'Sanctuary Gate' };
     this.currentZone = 'hero';
     this.targetCameraPos = this.waypoints.hero.pos.clone();
     this.targetCameraLook = this.waypoints.hero.look.clone();
@@ -553,7 +554,6 @@ class SpatialWorld3D {
     this.timelineOrbNodes = [];
     this.ribbons = [];
     this.koiFish = [];
-    this.pathBeacons = [];
     this.shishiOdoshi = null;
     this.oscilloscope = null;
     this.candleLights = [];
@@ -655,7 +655,6 @@ class SpatialWorld3D {
     this.buildCoffeeSteamParticles();
     this.buildTeaSteamParticles();
     this.buildWaterSplashParticles();
-    this.buildPathEnergyBeacons();
     this.prepareSceneBudget();
 
     // TextureLoader returns a texture before its image is available. Keep the
@@ -2033,6 +2032,8 @@ class SpatialWorld3D {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
     this.setRenderResolution();
+    // Resizing clears the framebuffer, even while the map has paused the render loop.
+    if (this.minimapActive && !this.contextLost) this.renderer.render(this.scene, this.camera);
   }
 
   /* ============================================
@@ -3064,10 +3065,10 @@ class SpatialWorld3D {
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.72, roughness: 0.36 });
 
     const overlookConfigs = [
-      { x: -16, z: 10.5, rotY: 0.75, label: 'NW Torii Vista' },
-      { x: 16, z: 10.5, rotY: -0.75, label: 'NE Torii Vista' },
-      { x: -14, z: -64, rotY: 0.45, label: 'SW Harbor Cliff' },
-      { x: 14, z: -64, rotY: -0.45, label: 'SE Harbor Cliff' }
+      { x: -16, z: 10.5, rotY: 0.75, label: 'West Lookout' },
+      { x: 16, z: 10.5, rotY: -0.75, label: 'East Lookout' },
+      { x: -14, z: -64, rotY: 0.45, label: 'West Bluff' },
+      { x: 14, z: -64, rotY: -0.45, label: 'East Bluff' }
     ];
 
     overlookConfigs.forEach((ov) => {
@@ -3080,7 +3081,7 @@ class SpatialWorld3D {
       terrace.position.y = 0.08;
       terrace.receiveShadow = true;
       group.add(terrace);
-      this.elevatedTerraces.push({ x: ov.x, z: ov.z, r: 2.65, y: yBase + 0.20 });
+      this.elevatedTerraces.push({ x: ov.x, z: ov.z, r: 2.65, y: yBase + 0.20, label: ov.label });
 
       // Stone viewing bench on back rim facing outward toward center vista
       const sinR = Math.sin(ov.rotY);
@@ -4536,29 +4537,6 @@ class SpatialWorld3D {
     this.teaSteam = new THREE.Points(geo, steamMat);
     this.teaSteam.userData = { speeds };
     this.scene.add(this.teaSteam);
-  }
-
-  /* ============================================
-     PATHWAY ENERGY BEACONS (Guidance Light)
-     ============================================ */
-  buildPathEnergyBeacons() {
-    const beaconCoords = [
-      [-1.8, 1.2], [-3.8, -1.2], [-6.4, -4.2], [-8.6, -7.6], // to Atelier
-      [1.8, 1.2], [4.2, -1.2], [7.4, -4.0], [10.4, -7.2],   // to Gallery
-      [12.8, -14.2], [14.0, -18.8],                          // to Lab
-      [-10.8, -14.8], [-11.4, -19.6],                        // to Garden
-      [-5.5, -29.0], [-1.2, -33.5]                           // to Dock
-    ];
-
-    const beaconGeo = new THREE.SphereGeometry(0.06, 8, 8);
-    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xffcc44 });
-
-    beaconCoords.forEach(([x, z], bIdx) => {
-      const beacon = new THREE.Mesh(beaconGeo, beaconMat);
-      beacon.position.set(x, 0.12, z);
-      this.scene.add(beacon);
-      this.pathBeacons.push({ mesh: beacon, phase: bIdx * 0.4 });
-    });
   }
 
   /* ============================================
@@ -9652,101 +9630,56 @@ class SpatialWorld3D {
      3D SPATIAL MOVEMENT & DOOR ACTIONS
      ============================================ */
   openEntranceDoors() {
-    if (this.doorsOpen) {
-      if (!this.isFull3DMode) {
-        this.toggleFull3DMode();
-      }
-      this.navigateToZone('hero');
-      return;
-    }
-
-    this.doorsOpen = true;
-
-    if (this.audioEngine) {
-      this.audioEngine.playPaperRustle();
-      this.audioEngine.playTempleGong(110);
-    }
-
-    // Switch to full 3D mode immediately so the 2D UI fades out
-    if (!this.isFull3DMode) {
-      this.toggleFull3DMode();
-    }
-    document.body.classList.add('doors-opened');
-
-    // Glide smoothly through Torii corridor to face open Shoji gate in 3rd-person follow view
-    this.currentZone = 'hero';
-    const footY = this.getWalkableHeightAt(0, 3.5, 0.5);
-    this.playerPos.set(0, footY, 3.5);
-    this.playerYaw = Math.PI;
-    if (this.playerAvatar) {
-      this.playerAvatar.position.copy(this.playerPos);
-      this.playerAvatar.rotation.y = this.playerYaw;
-    }
-    this.playerVy = 0;
-    this.isGrounded = true;
-    this.targetCameraPos.set(0, footY + 2.35, 8.0);
-    this.targetCameraLook.set(0, footY + 1.35, 3.5);
-    this.isTransitioning = true;
-    this.transitionProgress = 0;
-
-    const zonePill = document.getElementById('webgl-zone-pill');
-    if (zonePill) {
-      const zoneNameEl = zonePill.querySelector('.zone-name');
-      if (zoneNameEl) zoneNameEl.textContent = 'Sanctuary Gate / Chronology';
-    }
-
-    document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
-      const current = btn.dataset.railZone === 'hero';
-      btn.classList.toggle('active', current);
-      if (current) btn.setAttribute('aria-current', 'location');
-      else btn.removeAttribute('aria-current');
-    });
-
-    let startTime = performance.now();
-    const duration = 1400;
-
-    const animateDoors = (now) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const ease = 1 - Math.pow(1 - progress, 5);
-
-      if (this.leftDoor) this.leftDoor.position.x = -1.08 - (ease * 2.12);
-      if (this.rightDoor) this.rightDoor.position.x = 1.08 + (ease * 2.12);
-
-      if (progress < 1) {
-        requestAnimationFrame(animateDoors);
-      } else {
-        // Lock 3rd-person camera target cleanly onto Nihar avatar at gate
-        if (this.isFull3DMode && this.controls && !this.photoMode.active) {
-          this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
-          this.controls.update();
-        }
-      }
-    };
-    requestAnimationFrame(animateDoors);
+    if (!this.isFull3DMode) this.toggleFull3DMode();
+    else this.navigateToZone('hero');
   }
 
-  navigateToZone(zoneId) {
-    if (zoneId === 'gaming') this.loadDojoArt?.();
-    let targetPos, targetLook, zoneName;
+  unlockGardenGate() {
+    if (this.doorsOpen) return;
+    this.doorsOpen = true;
+    this.audioEngine?.playPaperRustle();
+    this.audioEngine?.playTempleGong(110);
+    const start = performance.now();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animateDoors = now => {
+      const progress = reduced ? 1 : Math.min(1, (now - start) / 1400);
+      const offset = 1.08 + (1 - (1 - progress) ** 5) * 2.12;
+      this.leftDoor.position.x = -offset;
+      this.rightDoor.position.x = offset;
+      if (progress < 1) requestAnimationFrame(animateDoors);
+    };
+    animateDoors(start);
+  }
 
-    if (zoneId === 'hero') {
-      if (this.isFull3DMode && this.doorsOpen) {
-        targetPos = new THREE.Vector3(0, 1.85, 3.5);
-        targetLook = new THREE.Vector3(0, 1.65, -15);
-        zoneName = 'Sanctuary Gate / Chronology';
-      } else {
-        targetPos = this.waypoints.hero.pos;
-        targetLook = this.waypoints.hero.look;
-        zoneName = this.waypoints.hero.zone;
-      }
-    } else {
-      const wp = this.waypoints[zoneId];
-      if (!wp) return;
-      targetPos = wp.pos;
-      targetLook = wp.look;
-      zoneName = wp.zone;
-    }
+  framePlayer() {
+    const distance = this.getFollowDistance();
+    const { x, y, z } = this.playerPos;
+    const camX = x - Math.sin(this.playerYaw) * distance;
+    const camZ = z - Math.cos(this.playerYaw) * distance;
+    const camY = Math.max(y + (distance > 5 ? 2.6 : 2.35), this.getTerrainElevation(camX, camZ) + 0.65);
+    this.targetCameraPos.set(camX, camY, camZ);
+    this.targetCameraLook.set(x, y + 1.35, z);
+  }
+
+  resetView() {
+    if (!this.isFull3DMode) return;
+    this.exitFreeLookMode();
+    if (this.autoTourActive) this.toggleAutoTour();
+    this.isTransitioning = false;
+    this.framePlayer();
+    this.camera.position.copy(this.targetCameraPos);
+    this.controls.target.copy(this.targetCameraLook);
+    this.controls.update();
+    this.setDockOpen(false);
+  }
+
+  navigateToZone(zoneId, touring = false) {
+    if (this.autoTourActive && !touring) this.toggleAutoTour();
+    this.trail?.stop();
+    if (zoneId === 'gaming') this.loadDojoArt?.();
+    const stop = this.destination(zoneId);
+    if (!stop) return;
+    const { pos: targetPos, look: targetLook } = stop;
 
     this.currentZone = zoneId;
     if (zoneId === 'spotify' && typeof window.refreshSpotifyLive === 'function') {
@@ -9772,13 +9705,7 @@ class SpatialWorld3D {
     }
 
     if (this.isFull3DMode) {
-      // Frame follow camera cleanly behind Nihar's Roblox character looking at zone
-      const followDist = this.getFollowDistance();
-      const camX = THREE.MathUtils.clamp(this.playerPos.x - lookDir.x * followDist, -51.5, 51.5);
-      const camZ = THREE.MathUtils.clamp(this.playerPos.z - lookDir.z * followDist, -95, 25);
-      const camY = Math.max(this.playerPos.y + 2.35, this.getTerrainElevation(camX, camZ) + 0.65);
-      this.targetCameraPos.set(camX, camY, camZ);
-      this.targetCameraLook.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
+      this.framePlayer();
     } else {
       this.targetCameraPos.set(targetPos.x, Math.max(targetPos.y, footY + this.playerEyeHeight), targetPos.z);
       this.targetCameraLook.copy(targetLook);
@@ -9793,18 +9720,46 @@ class SpatialWorld3D {
       this.audioEngine.playTempleGong(zoneId === 'hero' ? 110 : (zoneId === 'about' ? 130 : 150));
     }
 
-    const zonePill = document.getElementById('webgl-zone-pill');
-    if (zonePill) {
-      const zoneNameEl = zonePill.querySelector('.zone-name');
-      if (zoneNameEl) zoneNameEl.textContent = zoneName;
-    }
+    this.updateLocation();
+  }
 
-    document.querySelectorAll('.webgl-rail-btn').forEach(btn => {
-      const current = btn.dataset.railZone === zoneId;
-      btn.classList.toggle('active', current);
-      if (current) btn.setAttribute('aria-current', 'location');
-      else btn.removeAttribute('aria-current');
-    });
+  destination(id) {
+    return id === 'hero' && this.doorsOpen && this.isFull3DMode ? this.gate : this.waypoints[id];
+  }
+
+  // Walking through an area should update the HUD without triggering travel or resetting the camera.
+  updateLocation() {
+    const { x, z } = this.playerPos;
+    let nearby = null;
+    let closest = 9 * 9;
+    for (const id of this.zoneOrder) {
+      const { pos } = this.destination(id);
+      const distanceSq = (pos.x - x) ** 2 + (pos.z - z) ** 2;
+      if (distanceSq < closest) {
+        nearby = id;
+        closest = distanceSq;
+      }
+    }
+    let name;
+    const lookout = this.planes?.checkLocation(x, z);
+    if (lookout) name = lookout;
+    else if (nearby) name = this.destination(nearby).zone;
+    else if (Math.abs(x) < 3 && Math.abs(z + 50) <= 7) name = 'Koi Bridge';
+    else if (Math.abs(x) < 5 && Math.abs(z + 34) < 5) name = 'Tea Gazebo';
+    else if (z < -71) name = 'Waterfront';
+    else if (Math.abs(x) < 3 || (Math.abs(z + 16) < 2 && Math.abs(x) < 24)) name = 'Boardwalk';
+    else name = x < 0 ? 'West Trail' : 'East Trail';
+    this.nearbyZone = nearby;
+    if (name === this.locationName) return;
+    this.locationName = name;
+    this.locationButton.querySelector('.zone-name').textContent = name;
+    this.locationButton.setAttribute('aria-label', name + ', open garden map');
+    for (const button of document.querySelectorAll('[data-rail-zone]')) {
+      const here = button.dataset.railZone === nearby;
+      button.classList.toggle('active', here);
+      if (here) button.setAttribute('aria-current', 'location');
+      else button.removeAttribute('aria-current');
+    }
   }
 
   stepZone(direction) {
@@ -9823,19 +9778,47 @@ class SpatialWorld3D {
     const tourBtn = document.getElementById('webgl-tour-btn');
     tourBtn.classList.toggle('active', this.autoTourActive);
     tourBtn.setAttribute('aria-pressed', String(this.autoTourActive));
-    if (this.autoTourActive && !this.isFull3DMode) {
-      this.toggleFull3DMode();
+    this.tourPanel.hidden = !this.autoTourActive;
+    if (!this.autoTourActive) return;
+    this.trail.stop();
+    this.setDockOpen(false);
+    this.setTourPaused(false);
+    this.tourStart = this.zoneOrder.indexOf(this.nearbyZone || this.currentZone);
+    this.autoTourIndex = 0;
+    this.showTourStop();
+  }
+
+  setTourPaused(paused) {
+    this.tourPaused = paused;
+    const pause = document.getElementById('tour-pause');
+    pause.setAttribute('aria-label', paused ? 'Resume tour' : 'Pause tour');
+    pause.querySelector('path').setAttribute('d', paused ? 'M3 2l10 6-10 6z' : 'M3 2h3v12H3zm7 0h3v12h-3z');
+  }
+
+  showTourStop() {
+    this.autoTourTimer = 0;
+    const total = this.zoneOrder.length;
+    if (this.autoTourIndex >= total) {
+      this.toggleAutoTour();
+      return;
     }
+    const id = this.zoneOrder[(this.tourStart + this.autoTourIndex) % total];
+    this.tourPanel.querySelector('span').textContent = 'Tour  ' + (this.autoTourIndex + 1) + ' / ' + total;
+    document.getElementById('tour-next').hidden = this.autoTourIndex + 1 === total;
+    this.navigateToZone(id, true);
   }
 
   toggleFull3DMode() {
+    this.hideMinimap();
     if (this.photoMode.active) this.photoMode.close();
     this.isFull3DMode = !this.isFull3DMode;
+    this.planes.group.visible = this.isFull3DMode;
     const container = document.getElementById('webgl-container');
     const toggleBtn = document.getElementById('nav-3d-toggle');
     const reticle = document.getElementById('webgl-interaction-reticle');
 
     if (this.isFull3DMode) {
+      this.unlockGardenGate();
       if (this.renderer && !this.isMobile) {
         this.renderer.shadowMap.needsUpdate = true;
       }
@@ -9857,7 +9840,7 @@ class SpatialWorld3D {
         this.playerVy = 0;
         this.isGrounded = true;
 
-        const wp = this.waypoints[this.currentZone] || this.waypoints.hero;
+        const wp = this.destination(this.currentZone) || this.waypoints.hero;
         const groundY = this.getWalkableHeightAt(wp.pos.x, wp.pos.z, 0.5);
         this.playerPos.set(wp.pos.x, groundY, wp.pos.z);
         this.resolvePlayerCollisions(this.playerPos, groundY);
@@ -9872,12 +9855,10 @@ class SpatialWorld3D {
           this.playerAvatar.rotation.y = this.playerYaw;
         }
 
-        const followDist = this.getFollowDistance();
-        const camX = THREE.MathUtils.clamp(this.playerPos.x - fwd.x * followDist, -51.5, 51.5);
-        const camZ = THREE.MathUtils.clamp(this.playerPos.z - fwd.z * followDist, -95, 25);
-        const camY = Math.max(this.playerPos.y + (followDist > 5 ? 2.6 : 2.35), this.getTerrainElevation(camX, camZ) + 0.65);
-        this.camera.position.set(camX, camY, camZ);
-        this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
+        this.updateLocation();
+        this.framePlayer();
+        this.camera.position.copy(this.targetCameraPos);
+        this.controls.target.copy(this.targetCameraLook);
         this.controls.update();
       }
     } else {
@@ -9885,13 +9866,7 @@ class SpatialWorld3D {
       document.getElementById('webgl-shortcuts')?.removeAttribute('open');
       if (this.playerAvatar) this.playerAvatar.visible = false;
       if (this.isMobile) this.container.classList.remove('scene-ready');
-      const hudOverlayEl = document.getElementById('webgl-hud-overlay');
-      const dockToggleEl = document.getElementById('webgl-hud-dock-toggle');
-      if (hudOverlayEl) hudOverlayEl.classList.remove('hud-dock-open');
-      if (dockToggleEl) {
-        dockToggleEl.setAttribute('aria-expanded', 'false');
-        dockToggleEl.title = 'Zones and tools';
-      }
+      this.setDockOpen(false);
       container.classList.remove('cinematic-3d-active');
       if (toggleBtn) toggleBtn.classList.remove('active');
       document.body.classList.remove('mode-3d-fullscreen');
@@ -9912,6 +9887,15 @@ class SpatialWorld3D {
     }
     if (!this.contextLost) this.resizeViewport();
     this.syncAnimation();
+  }
+
+  setDockOpen(open) {
+    this.resetJoystick?.();
+    document.getElementById('webgl-hud-overlay').classList.toggle('hud-dock-open', open);
+    const toggle = document.getElementById('webgl-hud-dock-toggle');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.title = open ? 'Hide menu' : 'Zones and tools';
+    toggle.setAttribute('aria-label', toggle.title);
   }
 
   toggleFreeLookMode() {
@@ -10073,7 +10057,12 @@ class SpatialWorld3D {
 
     // WASD & Arrow Key Ground Movement + Q/E Orbit + L Free Look + ESC to exit 3D mode
     window.addEventListener('keydown', (e) => {
-      if (this._activeDiegeticChapter) return;
+      if (this._activeDiegeticChapter || document.querySelector('.about-overlay.active')) return;
+      if (this.isFull3DMode && e.code === 'KeyM' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (!e.repeat) this.toggleMinimap();
+        return;
+      }
+      if (this.minimapActive || document.querySelector('dialog[open]')) return;
       if (this.isFull3DMode && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey &&
           !e.target.closest?.('input, textarea, [contenteditable]')) {
         if (!e.repeat) this.photoMode.active ? this.photoMode.close() : this.photoMode.open();
@@ -10090,13 +10079,13 @@ class SpatialWorld3D {
         shortcuts.open = false;
         return;
       }
-      if (e.target.closest?.('summary, .webgl-dock button') && (e.key === 'Enter' || e.code === 'Space')) return;
+      if (e.target.closest?.('summary, button') && (e.key === 'Enter' || e.code === 'Space')) return;
       if (e.key === 'Escape') {
         if ((this.canvas && document.pointerLockElement === this.canvas) || (performance.now() - this._lastPointerLockExitAt < 300)) {
           return;
         }
-        if (this.minimapActive) {
-          this.hideMinimap();
+        if (this.autoTourActive) {
+          this.toggleAutoTour();
           return;
         }
         if (this.isFull3DMode) {
@@ -10282,26 +10271,7 @@ class SpatialWorld3D {
       }
     });
 
-    // Minimap Button
-    const minimapBtn = document.getElementById('webgl-minimap-btn');
-    if (minimapBtn) {
-      minimapBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        this.toggleMinimap();
-      });
-    }
-
-    const minimapClose = document.getElementById('minimap-close-btn');
-    if (minimapClose) {
-      minimapClose.addEventListener('click', () => this.hideMinimap());
-    }
-
-    const minimapModal = document.getElementById('webgl-minimap-modal');
-    if (minimapModal) {
-      minimapModal.addEventListener('click', (e) => {
-        if (e.target === minimapModal) this.hideMinimap();
-      });
-    }
+    this.setupGardenMap();
 
     // Time of Day Button
     const todBtn = document.getElementById('webgl-tod-btn');
@@ -10340,9 +10310,12 @@ class SpatialWorld3D {
       dockToggleBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const isOpen = hudOverlay.classList.toggle('hud-dock-open');
-        dockToggleBtn.setAttribute('aria-expanded', String(isOpen));
-        dockToggleBtn.title = isOpen ? 'Hide menu' : 'Zones and tools';
+        this.setDockOpen(!hudOverlay.classList.contains('hud-dock-open'));
+      });
+      hudOverlay.querySelector('.webgl-room-rail').addEventListener('click', event => {
+        if (event.target.closest('[data-rail-zone]') && matchMedia('(max-width: 959px), (any-pointer: coarse)').matches) {
+          this.setDockOpen(false);
+        }
       });
     }
 
@@ -10387,6 +10360,13 @@ class SpatialWorld3D {
     }
 
     // Auto-Tour Button
+    this.tourPanel = document.querySelector('.garden-tour');
+    document.getElementById('tour-stop').onclick = () => this.toggleAutoTour();
+    document.getElementById('tour-pause').onclick = () => this.setTourPaused(!this.tourPaused);
+    document.getElementById('tour-next').onclick = () => {
+      this.autoTourIndex++;
+      this.showTourStop();
+    };
     const tourBtn = document.getElementById('webgl-tour-btn');
     if (tourBtn) {
       tourBtn.addEventListener('click', (e) => {
@@ -10398,12 +10378,7 @@ class SpatialWorld3D {
     // Reset Camera Button
     const resetCamBtn = document.getElementById('webgl-reset-cam');
     if (resetCamBtn) {
-      resetCamBtn.addEventListener('click', () => {
-        this.navigateToZone('hero');
-        if (this.isFull3DMode) {
-          this.toggleFull3DMode();
-        }
-      });
+      resetCamBtn.addEventListener('click', () => this.resetView());
     }
 
     // Initialize Mobile Touch Virtual Movement Joystick
@@ -10517,169 +10492,108 @@ class SpatialWorld3D {
     }
   }
 
-  /* ============================================
-     ARCHITECTURAL WASHI MINIMAP RADAR (境内絵図)
-     ============================================ */
-  toggleMinimap() {
-    this.minimapActive = !this.minimapActive;
-    if (this.minimapActive && typeof this.exitFreeLookMode === 'function') {
-      this.exitFreeLookMode();
-    }
-    const modal = document.getElementById('webgl-minimap-modal');
-    const btn = document.getElementById('webgl-minimap-btn');
-    if (modal) {
-      if (this.minimapActive) {
-        modal.classList.add('active');
-        if (btn) btn.classList.add('active');
-        if (this.audioEngine) this.audioEngine.playPaperRustle();
-        this.drawMinimap();
-      } else {
-        modal.classList.remove('active');
-        if (btn) btn.classList.remove('active');
+  // The atlas uses world coordinates. Negative Z is north, positive X is east.
+  setupGardenMap() {
+    const map = this.mapDialog = document.getElementById('webgl-minimap-modal');
+    this.trail = new GardenTrail(this);
+    this.planes = new GardenPlanes(this);
+    const methods = map.querySelectorAll('.map-method button');
+    const walk = map.querySelector('#map-walk');
+    methods.forEach(button => button.addEventListener('click', () => {
+      for (const method of methods) method.setAttribute('aria-pressed', String(method === button));
+    }));
+    const chart = map.querySelector('.garden-chart');
+    this.locationButton = document.getElementById('webgl-zone-pill');
+    this.locationButton.addEventListener('click', () => this.toggleMinimap());
+    document.getElementById('garden-trail-lines').setAttribute('d',
+      this.gardenPaths.map(path => 'M' + path.map(point => point.join(' ')).join('L')).join(' '));
+
+    this.mapStops = Array.from(document.querySelectorAll('[data-rail-zone]'), (rail, index) => {
+      const id = rail.dataset.railZone;
+      const number = String(index + 1).padStart(2, '0');
+      const pin = document.createElement('button');
+      pin.dataset.number = number;
+      pin.tabIndex = -1;
+      const row = document.createElement('button');
+      row.dataset.mapZone = id;
+      const label = document.createElement('small');
+      label.textContent = number;
+      const distance = document.createElement('span');
+      row.append(label, rail.textContent, distance);
+      const travel = () => {
+        if (this.autoTourActive) this.toggleAutoTour();
+        if (walk.getAttribute('aria-pressed') === 'true') this.trail.start(id, rail.textContent);
+        else this.navigateToZone(id);
+        this.hideMinimap();
+        this.setDockOpen(false);
+        document.getElementById('webgl-hud-dock-toggle').focus({ preventScroll: true });
+      };
+      for (const button of [pin, row]) {
+        button.addEventListener('click', travel);
+        for (const type of ['mouseenter', 'mouseleave', 'focus', 'blur']) {
+          button.addEventListener(type, () => {
+            const active = type === 'mouseenter' || type === 'focus';
+            pin.classList.toggle('highlight', active);
+            row.classList.toggle('highlight', active);
+          });
+        }
       }
-    }
+      chart.append(pin);
+      document.getElementById('map-stops').append(row);
+      return { id, pin, row, distance };
+    });
+    document.getElementById('webgl-minimap-btn').addEventListener('click', () => this.toggleMinimap());
+    document.getElementById('minimap-close-btn').addEventListener('click', () => this.hideMinimap());
+    map.addEventListener('cancel', event => {
+      event.preventDefault();
+      this.hideMinimap();
+    });
+    map.addEventListener('click', event => {
+      if (event.target === map) this.hideMinimap();
+    });
+  }
+
+  toggleMinimap() {
+    if (this.minimapActive) return this.hideMinimap();
+    if (!this.isFull3DMode || this.photoMode.active || document.querySelector('dialog[open], .about-overlay.active')) return;
+    this.exitFreeLookMode();
+    this.resetJoystick();
+    for (const key in this.keys) this.keys[key] = false;
+    document.getElementById('webgl-shortcuts').open = false;
+    this.minimapActive = true;
+    this.syncAnimation();
+    this.audioEngine?.playPaperRustle();
+    this.drawMinimap();
+    this.mapDialog.showModal();
+    this.mapDialog.scrollTop = 0;
   }
 
   hideMinimap() {
+    if (!this.minimapActive) return;
     this.minimapActive = false;
-    const modal = document.getElementById('webgl-minimap-modal');
-    const btn = document.getElementById('webgl-minimap-btn');
-    if (modal) modal.classList.remove('active');
-    if (btn) btn.classList.remove('active');
+    this.mapDialog.close();
+    this.syncAnimation();
   }
 
   drawMinimap() {
-    const canvas = document.getElementById('minimap-radar-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-
-    ctx.fillStyle = '#ede3d1';
-    ctx.fillRect(0, 0, w, h);
-
-    // Sumi-e grid lines
-    ctx.strokeStyle = 'rgba(60, 50, 40, 0.08)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-    const worldToCanvas = (wx, wz) => {
-      const cx = ((wx + 45) / 90) * (w - 40) + 20;
-      const cy = ((24 - wz) / 120) * (h - 40) + 20;
-      return { x: cx, y: cy };
+    // Match the SVG viewBox (-62, -98, 124, 124) at every screen size.
+    const place = (element, x, z) => {
+      element.style.left = (x + 62) / 124 * 100 + '%';
+      element.style.top = (z + 98) / 124 * 100 + '%';
     };
-
-    // Draw Ocean Water at bottom (z < -76)
-    const waterPt = worldToCanvas(0, -78);
-    ctx.fillStyle = 'rgba(61, 126, 204, 0.28)';
-    ctx.fillRect(0, waterPt.y, w, h - waterPt.y);
-
-    // Draw Central Promenade (z = 18 to z = -78)
-    const deckTop = worldToCanvas(-1.9, 18);
-    const deckBottom = worldToCanvas(1.9, -78);
-    ctx.fillStyle = 'rgba(54, 43, 34, 0.45)';
-    ctx.fillRect(deckTop.x, deckTop.y, deckBottom.x - deckTop.x, deckBottom.y - deckTop.y);
-
-    // Connecting cross branches (z = -16)
-    const atelierDeck = worldToCanvas(this.boardwalkEnds[0], -16);
-    const galleryDeck = worldToCanvas(this.boardwalkEnds[1], -16);
-    const crossY = worldToCanvas(0, -16).y;
-    ctx.fillRect(atelierDeck.x, crossY - 3, deckTop.x - atelierDeck.x, 6);
-    ctx.fillRect(deckBottom.x, crossY - 3, galleryDeck.x - deckBottom.x, 6);
-
-    // Azumaya Tea Gazebo at (0, -34)
-    const gz = worldToCanvas(0, -34);
-    ctx.fillStyle = 'rgba(181, 141, 61, 0.65)';
-    ctx.beginPath();
-    ctx.arc(gz.x, gz.y, 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Taiko Bridge Arch at (0, -50)
-    const tb = worldToCanvas(0, -50);
-    ctx.fillStyle = 'rgba(150, 26, 20, 0.8)';
-    ctx.fillRect(deckTop.x - 3, tb.y - 5, (deckBottom.x - deckTop.x) + 6, 10);
-
-    // Draw Zones
-    const zones = [
-      { id: 'hero', kanji: '門', title: 'ENTRANCE', x: 0, z: 18, color: '#e85338' },
-      { id: 'about', kanji: '略', title: 'ATELIER', x: -28, z: -16, color: '#d4af37' },
-      { id: 'projects', kanji: '廊', title: 'GALLERY', x: 28, z: -16, color: '#c8102e' },
-      { id: 'gaming', kanji: '遊', title: 'GAMING', x: 44, z: -29, color: '#ff007f' },
-      { id: 'studio', kanji: '工', title: 'CRT LAB', x: 36, z: -48, color: '#4ee068' },
-      { id: 'spotify', kanji: '音', title: 'SPOTIFY', x: -42, z: -29, color: '#1db954' },
-      { id: 'experience', kanji: '歴', title: 'GARDEN', x: -34, z: -48, color: '#8c2a22' },
-      { id: 'contact', kanji: '港', title: 'DOCK', x: 0, z: -78, color: '#3d7ecc' }
-    ];
-
-    // Connecting dashed paths between zones
-    ctx.strokeStyle = 'rgba(150, 26, 20, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
-    for (const path of this.gardenPaths) {
-      ctx.beginPath();
-      path.forEach(([x, z], i) => {
-        const point = worldToCanvas(x, z);
-        if (i === 0) ctx.moveTo(point.x, point.y);
-        else ctx.lineTo(point.x, point.y);
-      });
-      ctx.stroke();
+    for (const { id, pin, distance } of this.mapStops) {
+      const { pos } = this.destination(id);
+      const z = pos.z;
+      place(pin, pos.x, z);
+      const meters = Math.round(Math.hypot(this.playerPos.x - pos.x, this.playerPos.z - z));
+      distance.textContent = meters < 2 ? 'Here' : meters + ' m';
+      pin.style.visibility = meters < 2 ? 'hidden' : '';
     }
-    ctx.setLineDash([]);
-
-    // Draw Zone nodes
-    zones.forEach(z => {
-      const p = worldToCanvas(z.x, z.z);
-      const isCurrent = this.currentZone === z.id;
-
-      ctx.fillStyle = isCurrent ? z.color : 'rgba(28, 25, 22, 0.88)';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, isCurrent ? 13 : 10, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = z.color;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11px serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(z.kanji, p.x, p.y);
-
-      ctx.fillStyle = '#221d18';
-      ctx.font = 'bold 9px monospace';
-      ctx.fillText(z.title, p.x, p.y + 16);
-    });
-
-    // Draw Player Position Beacon (YOU)
-    const beaconPos = (this.isFull3DMode && this.playerPos) ? this.playerPos : this.camera.position;
-    if (beaconPos) {
-      const cp = worldToCanvas(beaconPos.x, beaconPos.z);
-      const now = performance.now() * 0.003;
-      const pulseRad = 6 + Math.sin(now * 3) * 3;
-
-      ctx.strokeStyle = '#c8102e';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(cp.x, cp.y, pulseRad * 1.6, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = '#c8102e';
-      ctx.beginPath();
-      ctx.arc(cp.x, cp.y, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      const forward = this._tmpFwd;
-      this.camera.getWorldDirection(forward);
-      const dirAngle = Math.atan2(forward.x, -forward.z);
-      ctx.fillStyle = 'rgba(200, 16, 46, 0.25)';
-      ctx.beginPath();
-      ctx.moveTo(cp.x, cp.y);
-      ctx.arc(cp.x, cp.y, 20, dirAngle - 0.4, dirAngle + 0.4);
-      ctx.closePath();
-      ctx.fill();
-    }
+    const marker = this.mapDialog.querySelector('.garden-position');
+    this.planes.drawMap(place);
+    place(marker, this.playerPos.x, this.playerPos.z);
+    const heading = this.camera.getWorldDirection(this._tmpFwd);
+    marker.style.transform = 'translate(-50%, -50%) rotate(' + Math.atan2(heading.x, -heading.z) + 'rad)';
   }
 
   /* ============================================
@@ -10687,7 +10601,7 @@ class SpatialWorld3D {
      ============================================ */
   syncAnimation() {
     const visible = this.isFull3DMode || (!this.isMobile && this.isHeroInView);
-    if (visible && !this.contextLost && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !document.querySelector('.about-overlay.active')) {
+    if (visible && !this.minimapActive && !this.contextLost && !document.hidden && !this._activeDiegeticChapter && !this.photoMode.file && !document.querySelector('.about-overlay.active')) {
       this.resumeAnimation();
     } else {
       this.pauseAnimation();
@@ -10772,6 +10686,7 @@ class SpatialWorld3D {
 
     // 2. 3rd-Person Roblox Character Controller, Elevation & Follow Camera (Active Only in 3D Mode)
     if (this.isFull3DMode && !this.photoMode.active) {
+      this.planes.animate(time);
       const isSprint = (this.keys.ShiftLeft || this.keys.ShiftRight || (this.touchJoystick && this.touchJoystick.sprint));
       const sprint = isSprint ? 1.45 : 1.0;
       const moveSpeed = 4.6 * sprint * delta;
@@ -10801,6 +10716,7 @@ class SpatialWorld3D {
       const oldPz = this.playerPos.z;
 
       if (moveDelta.lengthSq() > 0) {
+        if (this.autoTourActive) this.toggleAutoTour();
         this.isTransitioning = false;
         isMoving = true;
         this.playerPos.x += moveDelta.x;
@@ -10863,6 +10779,14 @@ class SpatialWorld3D {
 
       const actualMoveSq = (this.playerPos.x - oldPx) * (this.playerPos.x - oldPx) + (this.playerPos.z - oldPz) * (this.playerPos.z - oldPz);
       this.updatePlayerAvatarAnimation(delta, isMoving ? actualMoveSq : 0, sprint, time);
+      // Flush the last step when movement ends, even inside the throttle window.
+      if (actualMoveSq > 0) this.locationPending = true;
+      if (this.locationPending && (!actualMoveSq || nowMs >= (this.nextLocationAt || 0))) {
+        this.locationPending = false;
+        this.nextLocationAt = nowMs + 120;
+        this.updateLocation();
+        this.trail.update();
+      }
 
       if (isMoving && this.audioEngine) {
         this.stepTimer = (this.stepTimer || 0) + delta;
@@ -10881,8 +10805,9 @@ class SpatialWorld3D {
       if (!this._compassDeg) this._compassDeg = document.getElementById('compass-deg');
       if (this._compassNeedle || this._compassDeg) {
         this.camera.getWorldDirection(forward);
-        const headingRad = Math.atan2(forward.x, forward.z);
-        const headingDeg = Math.round(((headingRad * 180 / Math.PI) + 360) % 360);
+        const headingRad = Math.atan2(forward.x, -forward.z);
+        if (this.trail.id) this.trail.pointCamera(forward);
+        const headingDeg = Math.round(headingRad * 180 / Math.PI + 360) % 360;
         if (headingDeg !== this._lastHeadingDeg) {
           this._lastHeadingDeg = headingDeg;
           if (this._compassNeedle) this._compassNeedle.style.transform = `rotate(${-headingDeg}deg)`;
@@ -10892,12 +10817,11 @@ class SpatialWorld3D {
     }
 
     // 4. Auto-Tour Flythrough Engine
-    if (this.autoTourActive && !this.isTransitioning && !this.photoMode.active) {
+    if (this.autoTourActive && !this.tourPaused && !this.isTransitioning && !this.photoMode.active) {
       this.autoTourTimer += delta;
       if (this.autoTourTimer > 4.2) {
-        this.autoTourTimer = 0;
-        this.autoTourIndex = (this.autoTourIndex + 1) % this.zoneOrder.length;
-        this.navigateToZone(this.zoneOrder[this.autoTourIndex]);
+        this.autoTourIndex++;
+        this.showTourStop();
       }
     }
 
@@ -11112,14 +11036,6 @@ class SpatialWorld3D {
         koi.tail.rotation.z = Math.sin(time * 7 + koi.phase) * 0.45;
       }
 
-      // 16. Pathway Energy Beacons Flow
-      for (let i = 0; i < this.pathBeacons.length; i++) {
-        const b = this.pathBeacons[i];
-        const pulse = Math.sin(time * 3.0 + b.phase) * 0.5 + 0.5;
-        b.mesh.scale.setScalar(0.8 + pulse * 0.5);
-        b.mesh.material.opacity = 0.4 + pulse * 0.6;
-      }
-
       // 17. Hanging Clothesline Pendulum Physics
       for (let i = 0; i < this.hangingCanvases.length; i++) {
         const item = this.hangingCanvases[i];
@@ -11322,11 +11238,6 @@ class SpatialWorld3D {
         }
       }
 
-      // 31. Architectural Minimap Radar Refresh (throttled ~20 FPS)
-      if (this.minimapActive && nowMs - (this._lastMinimapUpdate || 0) > 50) {
-        this._lastMinimapUpdate = nowMs;
-        this.drawMinimap();
-      }
     }
 
     this.updateSceneBudget();

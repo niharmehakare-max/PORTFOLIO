@@ -88,9 +88,18 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
 }
 
 .webgl-zone-pill {
+  font: inherit;
   font-weight: 500;
-  letter-spacing: 0.025em;
+  color: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  pointer-events: auto;
+  background: none;
+  border: none;
+  min-height: 44px;
+  cursor: pointer;
 }
+.webgl-zone-pill:hover .zone-name { text-decoration: underline; text-underline-offset: 4px; }
 
 .webgl-zone-pill svg {
   flex: none;
@@ -283,8 +292,10 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   .webgl-dock .webgl-hud-dock-toggle { padding-inline: 6px; }
   .hud-dock-open .webgl-dock {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    --tool-count: 7;
+    grid-template-columns: repeat(var(--tool-count), minmax(0, 1fr)) 1fr;
     width: min(675px, calc(100% - 16px - var(--sal) - var(--sar)));
+    background: rgba(28, 27, 25, .92);
   }
   .webgl-room-rail {
     grid-column: 1 / -1;
@@ -297,12 +308,12 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
     border-bottom: 1px solid #ffffff30;
   }
   .webgl-hud-actions-dock {
-    grid-column: 1 / 8;
+    grid-column: 1 / -2;
     grid-row: 2;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0,1fr));
+    grid-template-columns: repeat(var(--tool-count), minmax(0,1fr));
   }
-  .hud-dock-open .webgl-hud-dock-toggle { grid-area: 2 / 8; width: 100%; }
+  .hud-dock-open .webgl-hud-dock-toggle { grid-area: 2 / -2; width: 100%; }
   .webgl-hud-actions-dock button {
     flex-direction: column;
     width: 100%;
@@ -322,6 +333,11 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
     bottom: calc(121px + var(--sab));
   }
 }
+@media (pointer: coarse) and (hover: none) {
+  /* Touch cameras orbit by dragging. Pointer lock requires a mouse. */
+  #webgl-freelook-btn { display: none; }
+  .hud-dock-open .webgl-dock { --tool-count: 6; }
+}
 @media (max-width: 559px) {
   .webgl-room-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .webgl-hud-overlay.hud-dock-open ~ :is(.webgl-touch-controls, .webgl-touch-actions) {
@@ -329,6 +345,7 @@ body.mode-3d-fullscreen .webgl-hud-overlay {
   }
 }
 @media (max-width: 359px) {
+  .hud-dock-open .webgl-dock { width: calc(100% - 8px - var(--sal) - var(--sar)); padding-inline: 1px; }
   .webgl-hud-overlay:not(.hud-dock-open) .webgl-dock { left: calc(50% + 18px); }
   .webgl-hud-actions-dock button > span:last-child { font-size: 10px; }
 }
@@ -834,175 +851,143 @@ body.inspecting-3d :is(.webgl-interaction-reticle, .webgl-touch-controls, .webgl
   .editing-crt .crt-palette { margin-top: 0; }
 }
 
-/* 12. Architectural Washi Minimap Modal (境内絵図) */
+/* Garden map */
 .webgl-minimap-modal {
   position: fixed;
   inset: 0;
-  z-index: 950;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgba(16, 13, 11, 0.38);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
-}
-
-.webgl-minimap-modal.active {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.minimap-panel {
-  background: rgba(248, 244, 236, 0.98);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1.5px solid rgba(26, 26, 26, 0.22);
-  border-radius: 10px;
-  padding: 1.5rem;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 4px 16px rgba(200, 16, 46, 0.12);
-  position: relative;
-  width: 380px;
-  max-width: calc(100vw - 2rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: scale(0.95) translateY(8px);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.webgl-minimap-modal.active .minimap-panel {
-  transform: scale(1) translateY(0);
-}
-
-.minimap-panel::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #961a14, #d4af37, #961a14);
-  border-radius: 8px 8px 0 0;
-}
-
-.minimap-close-btn {
-  position: absolute;
-  top: 0.85rem;
-  right: 1.0rem;
-  background: transparent;
+  margin: auto;
+  width: min(740px, 96vw);
+  max-width: none;
+  max-height: calc(100dvh - 20px - var(--sat) - var(--sab));
+  overscroll-behavior: contain;
+  background: #faf6ec;
+  color: #302b25;
   border: none;
-  font-size: 1.1rem;
-  color: var(--gray-600, #666666);
-  cursor: pointer;
-  transition: color 0.2s ease, transform 0.2s ease;
-  line-height: 1;
+  border-radius: 6px;
+  box-shadow: 0 18px 64px #18160f50;
+  font: 400 15px/1.3 var(--font-display);
 }
-
-.minimap-close-btn:hover {
-  color: var(--accent, #c8102e);
-  transform: scale(1.15);
-}
-
-.minimap-header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  margin-bottom: 1.0rem;
-}
-
-.minimap-seal {
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid #961a14;
-  color: #961a14;
-  font-family: var(--font-jp, serif);
-  font-size: 0.9rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.minimap-title {
-  font-family: var(--font-serif, serif);
-  font-size: 0.92rem;
-  font-weight: 900;
-  color: var(--black, #0a0a0a);
-  letter-spacing: 0.04em;
-  margin: 0;
-}
-
-.minimap-subtitle {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.6rem;
-  color: var(--gray-600, #666666);
-  letter-spacing: 0.08em;
-  margin: 0.15rem 0 0 0;
-}
-
-.minimap-canvas-container {
-  width: 320px;
-  height: 320px;
-  max-width: 100%;
-  border-radius: 4px;
-  border: 1px solid rgba(26, 26, 26, 0.15);
-  background: #ede3d1;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
-  margin-bottom: 1.0rem;
-}
-
-#minimap-radar-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.minimap-legend {
+.webgl-minimap-modal::backdrop { background: #19181682; }
+.minimap-panel {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.45rem;
-  width: 100%;
+  grid-template-columns: minmax(0,1fr) 214px;
+  grid-template-rows: auto 1fr;
+  gap: 4px 22px;
+  padding: 18px;
 }
-
-.legend-item {
+.minimap-header { display: flex; align-items: center; justify-content: space-between; }
+.minimap-header h2 { font: 600 33px/1 var(--font-serif); letter-spacing: -.035em; }
+.minimap-header em { color: #9c432e; font-weight: 500; }
+.minimap-panel button { cursor: pointer; background: none; border: none; color: inherit; font: inherit; }
+.minimap-panel button:focus-visible { outline: 2px solid #a7442b; outline-offset: -2px; }
+#minimap-close-btn { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
+.garden-chart {
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  justify-self: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #f4ebd7 url('../assets/garden/atlas.svg') center / cover;
+  outline: 1px solid #5c412133;
+  outline-offset: -1px;
+}
+.garden-trails { position: absolute; inset: 0; width: 100%; height: 100%; }
+.garden-position, .garden-chart button { position: absolute; transform: translate(-50%, -50%); }
+.garden-position { width: 23px; z-index: 1; pointer-events: none; filter: drop-shadow(0 1px 2px #24180f50); }
+.garden-chart button { display: grid; place-items: center; width: 40px; height: 40px; }
+.garden-chart button::before {
+  content: attr(data-number);
+  background: #2c4138;
+  color: #fffaf0;
+  font: 700 12px/25px var(--font-mono);
+  width: 25px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fffaf0, 0 3px 5px #3121134d;
+}
+.garden-chart button.highlight::before { background: #a13c24; }
+.map-index { display: flex; flex-direction: column; }
+.map-index p { font-size: 14px; color: #625a4e; }
+.map-method { display: flex; gap: 18px; }
+.map-method button {
+  min-height: 42px;
+  color: #675d51;
+  font: 500 14px var(--font-display);
+  border-bottom: 2px solid transparent;
+}
+.map-method button[aria-pressed="true"] { color: #a13c24; border-color: currentColor; }
+:is(.walk-guide, .garden-tour):not([hidden]) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(14px + var(--sat));
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.5rem;
-  background: rgba(26, 26, 26, 0.04);
-  border: 1px solid rgba(26, 26, 26, 0.1);
-  border-radius: 4px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: var(--gray-800, #2a2a2a);
-  cursor: pointer;
-  transition: all 0.2s ease;
+  gap: 8px;
+  padding-left: 12px;
+  pointer-events: auto;
+  font: 500 13px var(--font-display);
+  color: #fffcf4;
+  border-radius: 32px;
+  background: #201f1cc9;
   white-space: nowrap;
 }
-
-.legend-item:hover {
-  background: var(--black, #0a0a0a);
-  color: #ffffff;
-  border-color: var(--black, #0a0a0a);
-  transform: translateY(-1px);
+:is(.walk-guide, .garden-tour) button:not([hidden]) { display: grid; place-items: center; cursor: pointer; color: inherit; background: none; border: none; width: 44px; height: 44px; font: 20px var(--font-display); }
+.webgl-hud-overlay .garden-tour:not([hidden]) { gap: 0; padding-left: 17px; }
+.garden-tour span { margin-right: 6px; }
+.garden-tour button:hover { color: #ffcf97; }
+.garden-tour svg { width: 15px; height: 15px; }
+@media (max-width: 1050px) {
+  :is(.walk-guide, .garden-tour):not([hidden]) { top: calc(58px + var(--sat)); }
 }
-
-.legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
+#map-stops { display: grid; }
+#map-stops button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid #46321d30;
+  font-weight: 500;
+}
+#map-stops button.highlight { color: #a13c24; }
+#map-stops small { font: 12px var(--font-mono); color: #9c432e; }
+#map-stops span { margin-left: auto; color: #675e52; font: 12px var(--font-mono); }
+.map-footer, .map-key, #find-plane { display: flex; align-items: center; gap: 5px; }
+.map-footer { justify-content: space-between; margin-top: auto; border-top: 1px solid #46321d30; }
+#find-plane { min-height: 44px; font: 500 14px var(--font-display); color: #913820; }
+#find-plane:hover span { text-decoration: underline; text-underline-offset: 4px; }
+#find-plane small { font: 12px var(--font-mono); }
+.garden-chart .map-plane { position: absolute; width: 17px; transform: translate(-50%, -50%); pointer-events: none; }
+.plane-notice:not(:empty) {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  transform: translateX(-50%);
+  background: #fffaf0f5;
+  border-bottom: 2px solid #ac4329;
+  padding: 10px 16px;
+  color: #5b3628;
+  text-align: center;
+  font: 500 15px/1.4 var(--font-display);
+  width: max-content;
+  max-width: 90vw;
+}
+@media (max-width: 699px), (max-height: 540px) {
+  .webgl-minimap-modal { width: min(470px, 96vw); }
+  .minimap-panel { grid-template-columns: 1fr; padding: 6px 14px 12px; gap: 6px; }
+  .garden-chart { grid-area: auto; width: min(100%, max(200px, 100dvh - 362px - var(--sat) - var(--sab))); }
+  #map-stops { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 16px; }
+  #map-stops button { font-size: 14px; gap: 6px; }
+  #map-stops span, #map-stops small { font-size: 11px; }
+  .garden-chart button { width: 34px; height: 34px; }
+  .garden-chart button::before { width: 21px; font: 700 11px/21px var(--font-mono); }
+}
+@media (min-width: 590px) and (max-height: 540px) {
+  .webgl-minimap-modal { width: min(96vw, 840px); }
+  .minimap-panel { grid-template-columns: 1fr minmax(268px, 44%); gap: 0 14px; }
+  .garden-chart { grid-area: 1 / 1 / 3 / 2; width: min(100%, 100dvh - 44px); }
+  #map-stops button { min-height: clamp(38px, 12dvh, 44px); }
+  .map-method button, #find-plane { min-height: 36px; }
 }
 
 /* ==========================================================================
@@ -1096,7 +1081,6 @@ body.inspecting-3d :is(.webgl-interaction-reticle, .webgl-touch-controls, .webgl
   bottom: calc(1.15rem + var(--sab, 0px));
   z-index: 40;
   display: none;
-  transition: bottom 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;

@@ -45,6 +45,8 @@ class PhotoMode {
 
     world.exitFreeLookMode();
     world.resetJoystick?.();
+    if (world.trail?.markers) world.trail.markers.visible = false;
+    world.planes.group.visible = false;
     for (const key in world.keys) world.keys[key] = false;
     const controls = world.controls;
     controls.saveState();
@@ -70,6 +72,9 @@ class PhotoMode {
     this.pending = null;
     this.clearPreview();
     this.showAvatar(true);
+    const trail = this.world.trail;
+    this.world.planes.group.visible = true;
+    if (trail?.markers) trail.markers.visible = Boolean(trail.id && trail.markers.count);
     const controls = this.world.controls;
     controls.enabled = true;
     controls.reset();

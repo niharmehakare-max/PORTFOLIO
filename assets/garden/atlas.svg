@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -98 124 124">
+  <defs>
+    <pattern id="water" width="7" height="3.6" patternUnits="userSpaceOnUse">
+      <rect width="7" height="3.6" fill="#a9c6c3"/>
+      <path d="M0 1q1.75-1 3.5 0t3.5 0M1 2.8q1.75-1 3.5 0" fill="none" stroke="#f8f0df" stroke-width=".32"/>
+    </pattern>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10V0H10" fill="none" stroke="#86633c" stroke-width=".22" opacity=".32"/>
+    </pattern>
+    <g id="tree" stroke="#455b49" stroke-linejoin="round" stroke-width=".4">
+      <path d="M0 0v2" stroke-width=".65"/>
+      <path d="M0-5 -2-1.5h1L-2.5.4h5L1-1.5h1Z" fill="#829678"/>
+      <path d="M0-4v4h2L.5-1.6h1Z" stroke="none" fill="#526f5a"/>
+    </g>
+    <g id="grove">
+      <use href="#tree" x="-3.4"/><use href="#tree" x="1" y="-1.9"/>
+      <use href="#tree" x="4.6" y="1.3"/><use href="#tree" y="2.8"/>
+    </g>
+    <g id="hill" fill="none" stroke="#879976" stroke-width=".38">
+      <path d="M-10 3Q-8-4-3-4C5-9 14-3 12 3S1 10-5 7Q-11 7-10 3Z"/>
+      <path d="M-8 2Q-4-3 2-3C9-3 14 5 3 6S-10 6-8 2Z"/>
+      <path d="M-5 2Q1-2 5 1T-1 4Q-6 4-5 2Z"/>
+    </g>
+  </defs>
+  <rect x="-62" y="-98" width="124" height="124" fill="#f4ebd7"/>
+  <path fill="#d4dbc1" d="M-62-71Q-34-81-38-61T-50-27Q-58-13-40-7T-31 26H-62ZM62-76Q27-79 36-60T52-26Q59-11 33-5T20 26H62Z"/>
+  <use href="#hill" x="-45" y="-61"/><use href="#hill" x="49" y="-62"/>
+  <use href="#hill" x="40" y="10"/><use href="#hill" x="-44" y="13"/>
+  <path d="M-62-98H62V-78Q38-76 19-78T-23-77T-62-78Z" fill="url(#water)"/>
+  <rect x="-24" y="-57" width="48" height="14" rx="6" fill="url(#water)"/>
+  <g fill="#695031" opacity=".8" font-family="Georgia,serif" font-size="3.45" font-style="italic" letter-spacing=".35">
+    <text x="-50" y="-86">Ocean</text><text x="5" y="-49">Koi river</text>
+    <text x="5" y="-33">Gazebo</text>
+  </g>
+  <rect x="-62" y="-98" width="124" height="124" fill="url(#grid)"/>
+  <g fill="#caa575" stroke="#896444" stroke-width=".42">
+    <path d="M-1.9 18V-90H1.9V18Z M-24-17.5H23V-14.5H-24Z"/>
+    <path d="M-4-92H4V-86H-4Z"/>
+    <path d="M-2.8-55H2.8V-45H-2.8Z" fill="#b45035"/>
+    <path d="M0-39 4.4-36.5V-31.5L0-29 -4.4-31.5V-36.5Z" fill="#6a7868"/>
+    <path d="M-5.5-1H5.5V1H-5.5Z" fill="#a1452d"/>
+  </g>
+  <use href="#grove" x="-50" y="-50"/><use href="#grove" x="46" y="-55"/>
+  <use href="#grove" x="-39" y="-6"/><use href="#grove" x="44" y="-5"/>
+  <use href="#grove" x="27" y="-71"/><use href="#grove" x="-13" y="-30"/>
+  <use href="#grove" x="-27" y="19"/><use href="#grove" x="27" y="19"/>
+  <use href="#tree" x="-25" y="-70"/><use href="#tree" x="-30" y="-67"/>
+  <g transform="translate(51 14)" fill="#503f30">
+    <text text-anchor="middle" y="-7" font-size="4" font-family="serif">N</text>
+    <path d="M0-6 2.4 4 0 2 -2.4 4Z" fill="#9f4231"/><path d="M0-6V2L-2.4 4Z"/>
+  </g>
+</svg>
