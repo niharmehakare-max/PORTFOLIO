@@ -8,6 +8,11 @@ test('explore the garden, follow routes and collect paper planes', async ({ page
   test.setTimeout(120_000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && /WebGLProgram|SHADER_ERROR|shader error/i.test(message.text())) {
+      errors.push(message.text());
+    }
+  });
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== baseURL) return route.abort();
@@ -135,6 +140,36 @@ test('explore the garden, follow routes and collect paper planes', async ({ page
       return failures;
     });
     expect(failures).toEqual([]);
+  });
+  await test.step('render the river in evening light and hide distant details', async () => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      const w = spatialWorld;
+      w.playerPos.set(0, 1, -50);
+      w.playerYaw = Math.PI / 2;
+      w.resetView();
+      w.setTimeOfDay('night');
+    });
+    await page.waitForFunction(() => {
+      const w = spatialWorld;
+      return w.scenery.riverVisible && w.fireflyTime.value === 0 && w.fireflies.visible;
+    }, null, { timeout: 15000 });
+    const scenery = await page.evaluate(() => {
+      const w = spatialWorld;
+      const near = w.scenery.fish.filter(f => f.visible && f.position.y < 0).length;
+      const modes = ['night', 'dusk', 'day'].map(mode => {
+        w.setTimeOfDay(mode);
+        return [w.fireflies.visible, w.lanternLight.value];
+      });
+      w.navigateToZone('hero');
+      w.resetView();
+      w.updateSceneBudget(true);
+      const far = w.scenery.fish.filter(f => f.visible).length;
+      return { near, far, modes };
+    });
+    expect(scenery.near).toBe(6);
+    expect(scenery.far).toBe(0);
+    expect(scenery.modes).toEqual([[true, 1], [true, .53], [false, 0]]);
   });
   expect(errors).toEqual([]);
 });

@@ -54,7 +54,7 @@
     await Promise.all([
       loadScript('js/three.min.js').then(() => loadScript('js/OrbitControls.js')),
       loadScript('js/photo-mode.js'), loadScript('js/crt-lab.js'), loadScript('js/garden-trail.js'),
-      loadScript('js/world3d.js')
+      loadScript('js/garden-scenery.js'), loadScript('js/world3d.js')
     ]);
     if (!window.THREE?.OrbitControls || !window.SpatialWorld3D) throw new Error('Missing 3D engine');
     const world = new window.SpatialWorld3D();

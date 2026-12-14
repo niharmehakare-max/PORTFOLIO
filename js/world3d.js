@@ -536,7 +536,6 @@ class SpatialWorld3D {
     this.hangingCanvases = [];
     this.crtMonitors = [];
     this.sakuraParticles = null;
-    this.hotaruParticles = null;
     this.incenseSmoke = null;
     this.coffeeSteam = null;
     this.waterSplash = null;
@@ -553,12 +552,14 @@ class SpatialWorld3D {
     this.sanctuaryTimeRings = [];
     this.timelineOrbNodes = [];
     this.ribbons = [];
-    this.koiFish = [];
     this.shishiOdoshi = null;
     this.oscilloscope = null;
     this.candleLights = [];
     this.glowHalos = [];
     this.waterTimeUniform = { value: 0 };
+    this.rippleTexture = gardenRippleTexture();
+    this.bayLight = { value: new THREE.Color(0xffffff) };
+    this.lanternLight = { value: 0 };
     this.ambientLight = null;
     this.sunLight = null;
 
@@ -646,11 +647,12 @@ class SpatialWorld3D {
     this.buildPlayerAvatar();
     this.buildWaypointPortals();
     this.buildContactWaterDock();
+    this.scenery = new GardenScenery(this);
     this.buildHorizonCranes();
 
     // Dynamic Particle FX & Physical Connectivity
     this.buildSakuraParticles();
-    this.buildHotaruParticles();
+    this.buildFireflies();
     this.buildIncenseSmokeParticles();
     this.buildCoffeeSteamParticles();
     this.buildTeaSteamParticles();
@@ -1670,29 +1672,54 @@ class SpatialWorld3D {
     this.scene.environment = this.procTextures['reflection-' + mode];
   }
 
-  createWaterMaterial(color, opacity, swell = false) {
+  createWaterMaterial(color, opacity, surface = 'stream') {
+    const swell = surface === 'bay';
     const material = new THREE.MeshStandardMaterial({
-      color, roughness: 0.18, metalness: 0.16, envMapIntensity: 1.35,
+      color, roughness: 0.29, metalness: 0.1, envMapIntensity: 1.05,
       transparent: true, opacity, depthWrite: false
     });
-    material.customProgramCacheKey = () => swell ? 'harbor-swell' : 'garden-ripple';
+    material.customProgramCacheKey = () => 'garden-water-' + surface;
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uWaterTime = this.waterTimeUniform;
+      shader.uniforms.uRipples = { value: this.rippleTexture };
       shader.vertexShader = 'varying vec2 waterPosition;\nuniform float uWaterTime;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
         waterPosition = (modelMatrix * vec4(position, 1.0)).xz;
         ${swell ? 'transformed.z += 0.075 * sin(waterPosition.x * 0.48 + uWaterTime * 0.85) + 0.05 * cos(waterPosition.y * 0.62 + uWaterTime);' : ''}
       `);
-      shader.fragmentShader = 'varying vec2 waterPosition;\nuniform float uWaterTime;\n' + shader.fragmentShader;
+      shader.fragmentShader = 'varying vec2 waterPosition;\nuniform float uWaterTime;\nuniform sampler2D uRipples;\n' + shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
-        vec2 p = waterPosition;
-        float phase = dot(p, vec2(3.7, 5.3)) + uWaterTime * 1.35 + 0.72 * sin(p.x * 1.8 - uWaterTime * 0.48);
-        float crossWave = dot(p, vec2(-8.1, 3.8)) - uWaterTime * 1.64;
-        vec2 slopes = vec2(0.070, 0.115) * cos(phase) + vec2(-0.058, 0.036) * cos(crossWave);
-        normal = normalize(normal + mat3(viewMatrix) * vec3(-slopes.x, 0.0, -slopes.y));
+        vec2 drift = vec2(.008, .025) * uWaterTime;
+        vec2 slow = texture2D(uRipples, waterPosition * vec2(.012, .046) - drift * .52).rg;
+        vec2 fast = texture2D(uRipples, waterPosition * vec2(.034, .132) + slow * .014 + drift).ba;
+        vec2 wave = slow + fast - 1.;
+        normal = normalize(normal + mat3(viewMatrix) * vec3(-wave.x * .12, 0., -wave.y * .22));
       `);
+      if (surface === 'pond') {
+        shader.uniforms.uLanternLight = this.lanternLight;
+        shader.fragmentShader = 'uniform float uLanternLight;\n' + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', `
+          vec2 offset = abs(waterPosition + vec2(0., 50.)) - vec2(2.6, 5.4);
+          offset += wave * vec2(.17, .4);
+          float halo = 1. - smoothstep(.0, 2.55, length(offset));
+          gl_FragColor.rgb += vec3(1.,.57,.18) * halo * halo * uLanternLight * (.74 + wave.y * .46);
+          #include <fog_fragment>
+        `);
+      }
+      if (swell) {
+        const lamps = this.floatingLanterns.map(({ group }) => {
+          const pos = group.getWorldPosition(new THREE.Vector3());
+          return new THREE.Vector2(pos.x, pos.z);
+        });
+        shader.uniforms.uLanterns = { value: lamps };
+        shader.uniforms.uBayLight = this.bayLight;
+        shader.fragmentShader = `#define BAY_LIGHTS ${lamps.length}
+          uniform vec2 uLanterns[BAY_LIGHTS];
+          uniform vec3 uBayLight;
+        ` + shader.fragmentShader.replace('#include <fog_fragment>', gardenBayReflection + '\n#include <fog_fragment>');
+      }
     };
     return material;
   }
@@ -1812,7 +1839,7 @@ class SpatialWorld3D {
   // Batch fixed opaque geometry by material and neighborhood. Controllers and hit
   // targets keep their original transforms, materials and scene hierarchy.
   prepareSceneBudget() {
-    const retained = new Set([this.playerAvatar, this.skyDome]);
+    const retained = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish]);
     const retain = (item) => {
       if (item?.isObject3D) retained.add(item);
       else if (item && Object.getPrototypeOf(item) === Object.prototype) {
@@ -1867,7 +1894,7 @@ class SpatialWorld3D {
     const instanceBounds = new THREE.Box3();
     const bounds = new THREE.Box3();
     const existingDetails = new Set(this.distanceDetails.map(item => item.mesh));
-    const uncapped = new Set([this.playerAvatar, this.skyDome, ...this.craneFlock.map(crane => crane.group)]);
+    const uncapped = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.craneFlock.map(crane => crane.group)]);
     const inspect = (mesh) => {
       if (uncapped.has(mesh) || !mesh.visible) return;
       mesh.children.forEach(inspect);
@@ -1964,6 +1991,7 @@ class SpatialWorld3D {
     const eye = this.camera.position;
     if (!force && this.budgetPosition.distanceToSquared(eye) < 2.25) return;
     this.budgetPosition.copy(eye);
+    this.scenery.setRiverVisibility(eye);
     if (this.loadDojoArt && eye.distanceToSquared(this.waypoints.gaming.pos) < 50 ** 2) {
       this.loadDojoArt();
     }
@@ -2665,7 +2693,8 @@ class SpatialWorld3D {
       const rimX = Math.max(0, Math.abs(x) - 52) / 14;
       const rimZ = Math.max(0, z - 25) / 14;
       const rim = Math.min(1, Math.max(rimX, rimZ));
-      hillY = Math.max(hillY, rim * 4.2);
+      const rise = 3.5 + 1.4 * Math.sin(x * .13 + z * .17) + .65 * Math.cos(z * .33 - x * .24);
+      hillY = Math.max(hillY, rim * rise);
     }
 
     return hillY * mask;
@@ -2870,6 +2899,7 @@ class SpatialWorld3D {
     const grassCol = new THREE.Color(0xc9d3ac);
     const hillCol = new THREE.Color(0xb3c1a1);
     const shoreCol = new THREE.Color(0xdfd2ba);
+    const riverCol = new THREE.Color(0x214644);
     const tmpCol = new THREE.Color();
     const smoothstep = (e0, e1, v) => {
       const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
@@ -2880,7 +2910,9 @@ class SpatialWorld3D {
       const wx = gPos.getX(i);
       const wz = gPos.getZ(i) - 30;
       const elev = this.getTerrainElevation(wx, wz);
-      gPos.setY(i, elev);
+      // The river surface stays level. Only the visible gravel bed is recessed.
+      const pondBed = Math.abs(wx) < 24 && Math.abs(wz + 50) < 7;
+      gPos.setY(i, pondBed ? -.56 : elev);
 
       // Keep walkways, plazas, and architectural footprints sandy gravel; transition outer lawns & hills to green
       let pathClear = smoothstep(4.2, 8.2, Math.abs(wx));
@@ -2900,6 +2932,10 @@ class SpatialWorld3D {
       }
       if (wz < -68) {
         tmpCol.lerp(shoreCol, smoothstep(-68, -78, wz));
+      }
+      if (pondBed) {
+        const edge = Math.max(Math.abs(wx) / 24, Math.abs(wz + 50) / 7);
+        tmpCol.lerp(riverCol, .97 - .41 * smoothstep(.39, 1, edge));
       }
       gColors[i * 3] = tmpCol.r;
       gColors[i * 3 + 1] = tmpCol.g;
@@ -3869,24 +3905,35 @@ class SpatialWorld3D {
 
     // 0. Reflective Koi Pond River Crossing under Bridge
     const riverGeo = new THREE.PlaneGeometry(48, 14, 16, 8);
-    const riverMat = this.createWaterMaterial(0x386e71, 0.65);
+    const riverMat = this.createWaterMaterial(0x184b46, 0.34, 'pond');
+    riverMat.envMapIntensity = .38;
+    riverMat.roughness = .38;
     const river = new THREE.Mesh(riverGeo, riverMat);
     river.rotation.x = -Math.PI / 2;
     river.position.set(0, 0.04, 0);
     bridgeGroup.add(river);
 
-    // Instanced river stone borders along banks (42 stones -> 1 draw call)
+    // Bank stones and the little outcrops supporting the two waterside pines.
     const bankStones = [];
     [-6.8, 6.8].forEach(bz => {
       for (let bx = -22; bx <= 22; bx += 2.2) {
-        const s = 0.35 + (Math.sin(bx * 3) * 0.12);
+        if (Math.abs(bx) < 3) continue;
+        const s = 0.43 + Math.sin(bx * 1.7 + bz) * 0.23;
         bankStones.push({
           x: bx + (Math.cos(bx) * 0.4),
-          z: bz + (Math.sin(bx) * 0.3),
+          z: bz * .94 + Math.sin(bx + bz) * .53,
           s
         });
       }
     });
+    for (const side of [-1, 1]) {
+      bankStones.push({ x: side * 8, z: 4.34, s: .95 });
+      for (let i = 0; i < 13; i++) {
+        const angle = i * 2.4;
+        bankStones.push({ x: side * 8 + 1.48 * Math.cos(angle), z: 4.9 + .94 * Math.sin(angle), s: .36 + .2 * Math.cos(i) });
+        bankStones.push({ x: side * (22.8 + .64 * Math.cos(angle)), z: i - 6, s: .54 + .27 * Math.sin(i * 2) });
+      }
+    }
     const bankInst = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), stoneMat, bankStones.length);
     bankInst.frustumCulled = false;
     const bsDummy = new THREE.Object3D();
@@ -3993,59 +4040,6 @@ class SpatialWorld3D {
 
     this.scene.add(bridgeGroup);
 
-    // 5. ANIMATED SWIMMING KOI FISH (Nishikigoi 錦鯉)
-    const koiPondCenter = new THREE.Vector3(0, 0.12, -50.0);
-    const koiColors = [
-      { body: 0xffffff, patch: 0xd84315 }, // Kohaku
-      { body: 0xffffff, patch: 0xc8102e }, // Kohaku Red
-      { body: 0xffb300, patch: 0xffe082 }, // Yamabuki Ogon (Gold)
-      { body: 0x212121, patch: 0xd84315 }, // Showa
-      { body: 0xffffff, patch: 0x1a1a1a }, // Shiro Utsuri
-      { body: 0xff9800, patch: 0xffffff }  // Orenji Ogon
-    ];
-
-    koiColors.forEach((kc, kIdx) => {
-      const koiGroup = new THREE.Group();
-      const fishMat = new THREE.MeshStandardMaterial({ color: kc.body, roughness: 0.4 });
-      const patchMat = new THREE.MeshStandardMaterial({ color: kc.patch, roughness: 0.4 });
-
-      // Torpedo Fish Body
-      const bodyGeo = new THREE.ConeGeometry(0.12, 0.65, 8);
-      bodyGeo.rotateX(Math.PI / 2);
-      const body = new THREE.Mesh(bodyGeo, fishMat);
-      koiGroup.add(body);
-
-      // Color Patch on Back
-      const patch = new THREE.Mesh(new THREE.SphereGeometry(0.10, 6, 6), patchMat);
-      patch.scale.set(1.1, 0.4, 1.4);
-      patch.position.set(0, 0.05, 0.05);
-      koiGroup.add(patch);
-
-      // Pectoral Side Fins
-      [-0.12, 0.12].forEach(fx => {
-        const fin = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.08), patchMat);
-        fin.position.set(fx, -0.02, 0.1);
-        fin.rotation.z = (fx > 0 ? 1 : -1) * 0.4;
-        koiGroup.add(fin);
-      });
-
-      // Swishing Tail Fin
-      const tailFin = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.22), fishMat);
-      tailFin.position.set(0, 0, -0.4);
-      tailFin.rotation.y = Math.PI / 2;
-      koiGroup.add(tailFin);
-
-      this.scene.add(koiGroup);
-      this.koiFish.push({
-        group: koiGroup,
-        tail: tailFin,
-        radiusX: 3.2 + (kIdx * 0.8),
-        radiusZ: 2.2 + (kIdx * 0.6),
-        speed: 0.42 + (kIdx * 0.1),
-        phase: kIdx * 1.05,
-        center: koiPondCenter
-      });
-    });
   }
 
   /* ============================================
@@ -8534,7 +8528,7 @@ class SpatialWorld3D {
 
     // 3. Expansive Multi-Wave Ocean Water Plane (280m x 160m) - GPU Vertex Wave Displacement
     const waterGeo = new THREE.PlaneGeometry(280, 160, this.isMobile ? 20 : 48, this.isMobile ? 14 : 36);
-    const waterMat = this.createWaterMaterial(0x254e60, 0.94, true);
+    const waterMat = this.createWaterMaterial(0x254e60, 0.94, 'bay');
     this.waterMesh = new THREE.Mesh(waterGeo, waterMat);
     this.waterMesh.rotation.x = -Math.PI / 2;
     this.waterMesh.position.set(0, 0.25, -78);
@@ -8670,18 +8664,19 @@ class SpatialWorld3D {
       const elevation = (y + 8) / 16;
       const angle = Math.atan2(z, x);
       const ridges = Math.sin(angle * 11 + elevation) * 0.55 + Math.cos(angle * 23 - elevation * 2.5) * 0.27 + Math.sin(angle * 37) * 0.18;
-      const radius = (3.4 + 30 * (1 - elevation) ** 1.48) * (1 + ridges * 0.105);
-      vertices.setXYZ(i, Math.cos(angle) * radius, y + ridges * (0.24 + elevation * 0.17), Math.sin(angle) * radius);
-      const snowline = 0.69 + 0.095 * ridges + 0.037 * Math.cos(angle * 17 + elevation * 6);
-      const coverage = THREE.MathUtils.smoothstep(elevation, snowline - 0.025, snowline + 0.045);
-      shade.copy(rock).lerp(snow, coverage).multiplyScalar(0.85 + 0.13 * ridges);
+      const gully = ridges + .22 * Math.cos(angle * 43 - elevation * 8);
+      const radius = (2.2 + 31 * (1 - elevation) ** 1.34) * (1 + gully * .11);
+      vertices.setXYZ(i, Math.cos(angle) * radius, y + gully * .34, Math.sin(angle) * radius);
+      const snowline = .68 + .16 * gully + .05 * Math.cos(angle * 17 + elevation * 6);
+      const coverage = THREE.MathUtils.smoothstep(elevation, snowline - .02, snowline + .04);
+      shade.copy(rock).lerp(snow, coverage).multiplyScalar(.8 + .25 * gully);
       colors.push(shade.r, shade.g, shade.b);
     }
     mountainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     mountainGeo.computeVertexNormals();
     const fuji = new THREE.Mesh(mountainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
-    fuji.scale.set(1.6, 1, 0.78);
-    fuji.position.set(0, 7.5, -35);
+    fuji.scale.set(1.24, 1.72, 0.9);
+    fuji.position.set(0, 13, -35);
     seaToriiGroup.add(fuji);
 
     dockGroup.add(seaToriiGroup);
@@ -9017,43 +9012,54 @@ class SpatialWorld3D {
     this.scene.add(this.sakuraParticles);
   }
 
-  buildHotaruParticles() {
-    const count = this.isMobile ? 25 : 65;
+  buildFireflies() {
+    const count = this.isMobile ? 72 : 128;
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
-    const phases = new Float32Array(count);
-
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 44;
-      positions[i * 3 + 1] = 0.6 + Math.random() * 4.2;
-      positions[i * 3 + 2] = -4 - Math.random() * 32;
-      phases[i] = Math.random() * Math.PI * 2;
+      const side = i % 2 ? 1 : -1;
+      if (i < count / 2) {
+        positions[i * 3] = side * (9 + 5.6 * Math.cos(i * 2.4));
+        positions[i * 3 + 1] = .94 + .53 * Math.sin(i * 3.8);
+        positions[i * 3 + 2] = -50 + 4.8 * Math.sin(i * 1.3);
+      } else {
+        positions[i * 3] = side * (12 + 9 * Math.cos(i * 2.4));
+        positions[i * 3 + 1] = 2.14 + Math.sin(i * 1.7);
+        positions[i * 3 + 2] = -20 + 16 * Math.sin(i * 1.3);
+      }
     }
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 32;
-    canvas.height = 32;
-    const ctx = canvas.getContext('2d');
-    const grad = ctx.createRadialGradient(16, 16, 2, 16, 16, 16);
-    grad.addColorStop(0, '#ffff88');
-    grad.addColorStop(0.4, '#a8e063');
-    grad.addColorStop(1, 'rgba(168,224,99,0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 32, 32);
-
-    const hotaruMat = new THREE.PointsMaterial({
-      size: 0.44,
-      map: new THREE.CanvasTexture(canvas),
-      transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
+    const material = new THREE.PointsMaterial({
+      size: .37, transparent: true, blending: THREE.AdditiveBlending,
+      depthWrite: false, toneMapped: false, fog: false
     });
-
-    this.hotaruParticles = new THREE.Points(geometry, hotaruMat);
-    this.hotaruParticles.userData = { phases };
-    this.scene.add(this.hotaruParticles);
+    material.customProgramCacheKey = () => 'evening-fireflies';
+    material.onBeforeCompile = shader => {
+      shader.uniforms.clock = this.fireflyTime;
+      shader.vertexShader = 'uniform float clock; varying float pulse;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        float seed = dot(position, vec3(2.3, 5.6, 1.3));
+        float t = clock * (.83 + .18 * cos(seed));
+        transformed += vec3(.44 * sin(t + seed), .22 * cos(1.3 * t + seed), .36 * sin(.71 * t - seed));
+        pulse = .24 + .76 * smoothstep(.05, .97, sin(t * 1.74 + seed));
+      `).replace('#include <fog_vertex>', `
+        gl_PointSize = clamp(gl_PointSize, 3., 30.);
+        pulse *= smoothstep(1., 3., -mvPosition.z) * (1. - smoothstep(14., 27., -mvPosition.z));
+      `);
+      shader.fragmentShader = 'varying float pulse;\n' + shader.fragmentShader;
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_particle_fragment>', `
+        float r = length(gl_PointCoord - .5);
+        float core = 1. - smoothstep(.035, .13, r);
+        diffuseColor.rgb = mix(vec3(1., .69, .18), vec3(1., .99, .61), core);
+        diffuseColor.a *= pulse * (core + .32 * (1. - smoothstep(.0, .49, r)));
+      `);
+    };
+    this.fireflyTime = { value: 0 };
+    this.reduceAmbientMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.fireflies = new THREE.Points(geometry, material);
+    this.fireflies.visible = false;
+    this.scene.add(this.fireflies);
   }
 
   buildIncenseSmokeParticles() {
@@ -9195,6 +9201,10 @@ class SpatialWorld3D {
      ============================================ */
   setTimeOfDay(mode) {
     this.timeOfDay = mode;
+    this.scenery.setLight(mode);
+    this.lanternLight.value = mode === 'night' ? 1 : mode === 'dusk' ? .53 : 0;
+    this.fireflies.visible = mode !== 'day';
+    this.fireflies.material.opacity = this.lanternLight.value;
     const todBtn = document.getElementById('webgl-tod-btn');
     if (todBtn) {
       todBtn.setAttribute('aria-label', 'Cycle time of day, currently ' + mode);
@@ -10887,18 +10897,7 @@ class SpatialWorld3D {
       this.sakuraParticles.geometry.attributes.position.needsUpdate = true;
     }
 
-    // 22. Hotaru (Fireflies) Swarm Motion
-    if (this.hotaruParticles) {
-      const pos = this.hotaruParticles.geometry.attributes.position.array;
-      const phs = this.hotaruParticles.userData.phases;
-
-      for (let i = 0; i < phs.length; i++) {
-        pos[i * 3] += Math.sin(time * 1.2 + phs[i]) * 0.018 * frameStep;
-        pos[i * 3 + 1] += Math.cos(time * 1.5 + phs[i]) * 0.012 * frameStep;
-        pos[i * 3 + 2] += Math.sin(time * 0.9 + phs[i]) * 0.015 * frameStep;
-      }
-      this.hotaruParticles.geometry.attributes.position.needsUpdate = true;
-    }
+    if (this.fireflies.visible) this.fireflyTime.value = this.reduceAmbientMotion.matches ? 0 : time;
 
     // 25. Sacred Cranes Majestic Horizon Flight & Wing Flap
     for (let idx = 0; idx < this.craneFlock.length; idx++) {
@@ -11025,16 +11024,7 @@ class SpatialWorld3D {
         }
       }
 
-      // 15. Swimming Koi Fish Animation (太鼓橋の錦鯉)
-      for (let i = 0; i < this.koiFish.length; i++) {
-        const koi = this.koiFish[i];
-        const kAngle = time * koi.speed + koi.phase;
-        koi.group.position.x = koi.center.x + Math.cos(kAngle) * koi.radiusX;
-        koi.group.position.z = koi.center.z + Math.sin(kAngle) * koi.radiusZ;
-        koi.group.position.y = 0.18 + Math.sin(time * 2.0 + koi.phase) * 0.03;
-        koi.group.rotation.y = -kAngle + Math.PI / 2;
-        koi.tail.rotation.z = Math.sin(time * 7 + koi.phase) * 0.45;
-      }
+      if (this.scenery.riverVisible) this.scenery.swim(time);
 
       // 17. Hanging Clothesline Pendulum Physics
       for (let i = 0; i < this.hangingCanvases.length; i++) {
