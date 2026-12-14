@@ -208,6 +208,30 @@ test('explore the garden, follow routes and collect paper planes', async ({ page
     });
     expect(failures).toEqual([]);
   });
+  await test.step('frame the dock past its arch and keep the boat reachable', async () => {
+    const dock = await page.evaluate(() => {
+      const w = spatialWorld;
+      w.navigateToZone('contact');
+      w.resetView();
+      w.scene.updateMatrixWorld(true);
+      const origin = new THREE.Vector3(1.8, 2, -84);
+      const hits = [.26, 2.68].map(y => {
+        const point = w.connectBoat.localToWorld(new THREE.Vector3(0, y, -.35));
+        const ray = new THREE.Raycaster(origin, point.sub(origin).normalize());
+        return ray.intersectObjects(w.clickableObjects, true)[0]?.object.userData.targetProject;
+      });
+      const beacon = [false, true, false].map(full => {
+        w.updateSceneBudget(true, full);
+        return w.scenery.beacon.visible;
+      });
+      return { eye: w.camera.position.z, player: w.playerPos.z, hits, beacon };
+    });
+    expect(dock.eye).toBeLessThan(-78.52);
+    expect(dock.eye).toBeGreaterThan(dock.player);
+    expect(dock.hits).toEqual(['connect_boat', 'connect_boat']);
+    expect(dock.beacon).toEqual([true, true, true]);
+  });
+
   await test.step('render the river in evening light and hide distant details', async () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => {

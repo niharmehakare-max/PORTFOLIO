@@ -480,8 +480,9 @@ class SpatialWorld3D {
       gaming: { pos: new THREE.Vector3(44, 1.85, -22.5), look: new THREE.Vector3(44, 1.55, -29), zone: 'Cyber Sanctuary' },
       studio: { pos: new THREE.Vector3(36, 1.85, -44), look: new THREE.Vector3(36, 2, -48), zone: 'CRT Lab · Select a screen to draw' },
       spotify: { pos: new THREE.Vector3(-42, 1.85, -22.5), look: new THREE.Vector3(-42, 1.55, -29), zone: 'Sound Pavilion' },
-      experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -48), zone: 'Chronicle Garden' },
-      contact: { pos: new THREE.Vector3(0, 1.85, -81.2), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'Ocean Dock' }
+      experience: { pos: new THREE.Vector3(-28, 1.85, -42), look: new THREE.Vector3(-34, 1.65, -51.7), zone: 'Chronicle Garden' },
+      // Leave the entire follow camera on the water side of the entrance plaque.
+      contact: { pos: new THREE.Vector3(0, 1.85, -85.8), look: new THREE.Vector3(0, 1.55, -90.5), zone: 'Ocean Dock' }
     };
 
     this.gate = { pos: new THREE.Vector3(0, 1.85, 3.5), look: new THREE.Vector3(0, 1.65, -15), zone: 'Sanctuary Gate' };
@@ -524,6 +525,7 @@ class SpatialWorld3D {
     this.restPosition = new THREE.Vector3(Infinity, Infinity, Infinity);
     this.cameraFloor = new THREE.Vector3(Infinity, 0, Infinity);
     this.playerEyeHeight = 1.85;
+    this.followTargetHeight = 1.85;
     this.playerPos = new THREE.Vector3(0, 0.14, 18);
     this.playerYaw = Math.PI;
     this.playerVy = 0;
@@ -1865,7 +1867,9 @@ class SpatialWorld3D {
   // Batch fixed opaque geometry by material and neighborhood. Controllers and hit
   // targets keep their original transforms, materials and scene hierarchy.
   prepareSceneBudget(ground) {
-    const retained = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.scenery.cranes]);
+    // Landmark lights must bypass both the static batch limits and the detail pass.
+    const uncapped = new Set([this.playerAvatar, this.skyDome, this.scenery.beacon, ...this.scenery.fish, ...this.scenery.cranes]);
+    const retained = new Set(uncapped);
     const retain = (item) => {
       if (item?.isObject3D) retained.add(item);
       else if (item && Object.getPrototypeOf(item) === Object.prototype) {
@@ -1921,7 +1925,6 @@ class SpatialWorld3D {
     const bounds = new THREE.Box3();
     const existingDetails = new Set(this.distanceDetails.map(item => item.mesh));
     const viewBatches = [];
-    const uncapped = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.scenery.cranes]);
     const inspect = (mesh) => {
       if (uncapped.has(mesh) || !mesh.visible) return;
       mesh.children.forEach(inspect);
@@ -2167,8 +2170,11 @@ class SpatialWorld3D {
   }
 
   getFollowDistance() {
-    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    return aspect < 0.85 ? 5.9 : 4.5;
+    // The cedar behind the garden marker overhangs the path.
+    const garden = this.waypoints.experience.pos;
+    if (Math.hypot(this.playerPos.x - garden.x, this.playerPos.z - garden.z) < 2) return 4.3;
+    const byGate = Math.abs(this.playerPos.x) < 3 && Math.abs(this.playerPos.z - this.gate.pos.z) < 4;
+    return byGate ? 8 : 6.5;
   }
 
   resizeViewport() {
@@ -2997,6 +3003,7 @@ class SpatialWorld3D {
     const sandCol = new THREE.Color(0xf7efe0);
     const grassCol = new THREE.Color(0xc9d3ac);
     const hillCol = new THREE.Color(0xb3c1a1);
+    const woodlandCol = new THREE.Color(0x445b52);
     const shoreCol = new THREE.Color(0xdfd2ba);
     const riverCol = new THREE.Color(0x214644);
     const tmpCol = new THREE.Color();
@@ -3014,7 +3021,7 @@ class SpatialWorld3D {
       gPos.setY(i, pondBed ? -.56 : elev);
 
       // Keep walkways, plazas, and architectural footprints sandy gravel; transition outer lawns & hills to green
-      let pathClear = smoothstep(4.2, 8.2, Math.abs(wx));
+      let pathClear = Math.max(smoothstep(4.2, 8.2, Math.abs(wx)), smoothstep(25, 39, wz));
       if (wz > -21 && wz < -11 && Math.abs(wx) < 31) {
         pathClear *= smoothstep(2.0, 4.8, Math.abs(wz + 16));
       }
@@ -3028,6 +3035,11 @@ class SpatialWorld3D {
       tmpCol.copy(sandCol).lerp(grassCol, meadowFactor);
       if (elev > 0.35) {
         tmpCol.lerp(hillCol, smoothstep(0.35, 2.2, elev) * 0.8);
+      }
+      const rim = Math.max(Math.abs(wx) - 51.5, wz - 25);
+      if (rim > 0) {
+        const shade = .8 + .16 * Math.sin(wx * .37 + Math.cos(wz)) * Math.cos(wz * .24);
+        tmpCol.lerp(woodlandCol, smoothstep(0, 10, rim) * shade);
       }
       if (wz < -68) {
         tmpCol.lerp(shoreCol, smoothstep(-68, -78, wz));
@@ -8588,8 +8600,14 @@ class SpatialWorld3D {
     dockGroup.add(crestMesh);
     this.clickableObjects.push(crestMesh);
 
-    // 3. Expansive Multi-Wave Ocean Water Plane (280m x 160m) - GPU Vertex Wave Displacement
+    // Stretch only the last cells past the photo horizon. Keep the wave grid
+    // next to the dock and the exact shoreline at z = -76 unchanged.
     const waterGeo = new THREE.PlaneGeometry(280, 160, this.isMobile ? 20 : 48, this.isMobile ? 14 : 36);
+    const sea = waterGeo.attributes.position;
+    for (let i = 0; i < sea.count; i++) {
+      if (Math.abs(sea.getX(i)) === 140) sea.setX(i, Math.sign(sea.getX(i)) * 600);
+      if (sea.getY(i) === 80) sea.setY(i, 480);
+    }
     const waterMat = this.createWaterMaterial(0x254e60, 0.94, 'bay');
     this.waterMesh = new THREE.Mesh(waterGeo, waterMat);
     this.waterMesh.rotation.x = -Math.PI / 2;
@@ -8718,27 +8736,30 @@ class SpatialWorld3D {
     const mountainGeo = new THREE.CylinderGeometry(3.4, 33, 16, 96, 28, true);
     const vertices = mountainGeo.attributes.position;
     const colors = [];
-    const rock = new THREE.Color(0x596677);
+    const rock = new THREE.Color(0x243550);
     const snow = new THREE.Color(0xf3f3eb);
     const shade = new THREE.Color();
     for (let i = 0; i < vertices.count; i++) {
       const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
-      const elevation = (y + 8) / 16;
+      // Fold the last ring into the crater so aerial photos have a closed summit.
+      const summit = y === 8;
+      const elevation = Math.min(1, (y + 8) / 16 * 28 / 27);
       const angle = Math.atan2(z, x);
       const ridges = Math.sin(angle * 11 + elevation) * 0.55 + Math.cos(angle * 23 - elevation * 2.5) * 0.27 + Math.sin(angle * 37) * 0.18;
       const gully = ridges + .22 * Math.cos(angle * 43 - elevation * 8);
-      const radius = (2.2 + 31 * (1 - elevation) ** 1.34) * (1 + gully * .11);
-      vertices.setXYZ(i, Math.cos(angle) * radius, y + gully * .34, Math.sin(angle) * radius);
-      const snowline = .68 + .16 * gully + .05 * Math.cos(angle * 17 + elevation * 6);
+      const radius = summit ? 0 : (2.2 + 31 * (1 - elevation) ** 1.34) * (1 + gully * .16);
+      const strata = Math.cos(elevation * 46 + angle * 8) + .6 * Math.sin(elevation * 83 - angle * 23);
+      vertices.setXYZ(i, Math.cos(angle) * radius, summit ? 7.1 : y + gully * .3 + strata * .09, Math.sin(angle) * radius);
+      const snowline = .71 + .18 * gully + .07 * Math.cos(angle * 17 + elevation * 6) + .03 * strata;
       const coverage = THREE.MathUtils.smoothstep(elevation, snowline - .02, snowline + .04);
-      shade.copy(rock).lerp(snow, coverage).multiplyScalar(.8 + .25 * gully);
+      shade.copy(rock).lerp(snow, coverage).multiplyScalar(.78 + .27 * gully + .085 * strata);
       colors.push(shade.r, shade.g, shade.b);
     }
     mountainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     mountainGeo.computeVertexNormals();
     const fuji = new THREE.Mesh(mountainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
-    fuji.scale.set(1.24, 1.72, 0.9);
-    fuji.position.set(0, 13, -35);
+    fuji.scale.set(1.24, 1.72, 0.78);
+    fuji.position.set(0, 13, -43);
     seaToriiGroup.add(fuji);
 
     dockGroup.add(seaToriiGroup);
@@ -8897,15 +8918,15 @@ class SpatialWorld3D {
   buildConnectBoat(dockGroup) {
     const boatGroup = new THREE.Group();
     boatGroup.position.set(5.9, 0.28, -11.0);
-    boatGroup.rotation.y = -0.22;
+    this.mooringAngle = -.17;
+    boatGroup.rotation.y = this.mooringAngle;
     dockGroup.add(boatGroup);
     this.connectBoat = boatGroup;
     this.origamiBoat = boatGroup;
 
     const hullWoodMat = this.getGardenMaterial('cedar');
     const darkWoodMat = this.getGardenMaterial('dark');
-    const vermilionBoatMat = this.getGardenMaterial('vermilion');
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.72, roughness: 0.36 });
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0xffdd8b, emissive: 0xff9e2a, emissiveIntensity: .72 });
     const ropeMat = new THREE.MeshStandardMaterial({ color: 0xc4a36e });
 
     // 1. Sculpted Tapered Hull Shape (extruded sleek boat profile, pointed bow facing -Z)
@@ -8917,23 +8938,46 @@ class SpatialWorld3D {
     hullShape.quadraticCurveTo(-0.86, 2.1, -0.92, 0.6);
     hullShape.quadraticCurveTo(-0.95, -1.6, 0, -2.9);
 
-    const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
-      depth: 0.48,
-      bevelEnabled: true,
-      bevelThickness: 0.08,
-      bevelSize: 0.06,
-      bevelSegments: 2
+    // Loft the waterline, painted strake, rail and recessed cockpit in one mesh.
+    const outline = hullShape.getPoints(8);
+    outline.pop(); // duplicate bow
+    const rings = [
+      [.48, -.27, 0x222a36], [.87, .14, 0x192c3c], [.95, .31, 0x183547],
+      [.96, .34, 0xfee0a2], [.98, .38, 0xffd485], [1, .49, 0x972d18],
+      [1.04, .54, 0x652617], [1.04, .59, 0xdda05c], [.9, .59, 0xeabc73],
+      [.9, .52, 0x553222], [.79, .22, 0x40271c], [.76, .22, 0xb07842]
+    ];
+    const positions = [], colors = [], indices = [];
+    const n = outline.length;
+    rings.forEach(([scale, y, tint], row) => {
+      const color = new THREE.Color(tint);
+      outline.forEach(({ x, y: z }, i) => {
+        const lift = .23 * (Math.abs(z) / 2.9) ** 3;
+        positions.push(x * scale, y + lift, z * (.75 + scale * .25));
+        colors.push(color.r, color.g, color.b);
+        if (row === 0) return;
+        const a = row * n + i, b = row * n + (i + 1) % n;
+        indices.push(a - n, a, b, a - n, b, b - n);
+      });
     });
-    hullGeo.rotateX(Math.PI / 2);
-    const hullMesh = new THREE.Mesh(hullGeo, hullWoodMat);
-    hullMesh.position.y = 0.44;
+    const center = positions.length / 3;
+    positions.push(0, .21, 0);
+    colors.push(.48, .24, .1);
+    for (let i = 0; i < n; i++) indices.push(center, center - n + (i + 1) % n, center - n + i);
+    const hullGeo = new THREE.BufferGeometry();
+    hullGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    hullGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    hullGeo.setIndex(indices);
+    hullGeo.computeVertexNormals();
+    const hullMesh = new THREE.Mesh(hullGeo, new THREE.MeshLambertMaterial({ vertexColors: true }));
     hullMesh.receiveShadow = true;
     boatGroup.add(hullMesh);
 
-    // Sleek Vermilion Gunwale Trim & Deck Cabin Cushion
-    const deckStrip = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.04, 3.2), vermilionBoatMat);
-    deckStrip.position.set(0, 0.50, 0.15);
-    boatGroup.add(deckStrip);
+    for (const [z, width] of [[-1.32, 1.08], [.53, 1.72], [1.78, 1.52]]) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(width, .09, .38), hullWoodMat);
+      seat.position.set(0, .54 + .12 * Math.abs(z / 2), z);
+      boatGroup.add(seat);
+    }
 
     const bowTip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 0.72, 6), darkWoodMat);
     bowTip.position.set(0, 0.68, -2.75);
@@ -8941,17 +8985,17 @@ class SpatialWorld3D {
     boatGroup.add(bowTip);
 
     // Hemp mooring rope softly connecting boat bow/stern back to East Terrace bollards
-    [[-0.85, -2.0], [-0.85, 2.0]].forEach(([bx, bz]) => {
+    [[-.52, -1.48], [-.82, 1.57]].forEach(([bx, bz]) => {
       const mCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(bx, 0.52, bz),
+        new THREE.Vector3(bx, .6, bz),
         new THREE.Vector3(bx - 0.65, 0.42, bz),
-        new THREE.Vector3(-2.15, 0.72, bz * 0.85)
+        new THREE.Vector3(-2.18, .72, bz).applyAxisAngle(new THREE.Vector3(0, 1, 0), -this.mooringAngle)
       ]);
       const mRope = new THREE.Mesh(new THREE.TubeGeometry(mCurve, 10, 0.022, 6, false), ropeMat);
       boatGroup.add(mRope);
     });
 
-    // 2. Tall Stylized Mast & Iconic Rising-Sun Linen Sail (clean canvas, no clutter or crossing ropes)
+    // Mast and spars
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, 3.9, 10), darkWoodMat);
     mast.position.set(0, 2.25, -0.35);
     boatGroup.add(mast);
@@ -8966,27 +9010,40 @@ class SpatialWorld3D {
     boom.rotation.z = Math.PI / 2;
     boatGroup.add(boom);
 
-    // Clean Stylized Sun Crest Linen Sail Texture
+    // Stitched canvas and the folded paper plane from the walking trail.
     const sailCanvas = document.createElement('canvas');
-    sailCanvas.width = 512;
-    sailCanvas.height = 512;
+    sailCanvas.width = sailCanvas.height = 512;
     const sctx = sailCanvas.getContext('2d');
-    sctx.fillStyle = '#fcf8f0';
+    sctx.fillStyle = '#fff3d4';
     sctx.fillRect(0, 0, 512, 512);
-    sctx.strokeStyle = '#1f1b17';
-    sctx.lineWidth = 10;
-    sctx.strokeRect(10, 10, 492, 492);
-    sctx.fillStyle = '#c8102e';
+    sctx.strokeStyle = '#bd4229';
+    sctx.lineWidth = 15;
+    sctx.strokeRect(8, 8, 496, 496);
+    sctx.strokeStyle = '#7d5838';
+    sctx.lineWidth = 3;
+    sctx.setLineDash([9, 6]);
+    sctx.strokeRect(26, 26, 460, 460);
+    sctx.fillStyle = '#cfb892';
+    for (let i = 1; i <= 3; i++) sctx.fillRect(i * 128, 28, 2, 456);
     sctx.beginPath();
-    sctx.arc(256, 215, 86, 0, Math.PI * 2);
-    sctx.fill();
-    sctx.strokeStyle = '#1f1b17';
-    sctx.lineWidth = 5;
+    sctx.moveTo(32, 400);
+    sctx.bezierCurveTo(238, 430, 153, 250, 112, 340);
+    sctx.quadraticCurveTo(94, 405, 212, 304);
     sctx.stroke();
-    sctx.fillStyle = '#1f1b17';
-    sctx.font = 'bold 28px monospace';
-    sctx.textAlign = 'center';
-    sctx.fillText('NIHAR // STUDIO', 256, 385);
+    sctx.setLineDash([]);
+    sctx.lineWidth = 7;
+    sctx.lineJoin = 'round';
+    sctx.strokeStyle = '#422720';
+    for (const [path, color] of [
+      ['M90 235 L422 101 L271 353 L223 284 L192 324 L184 264 Z', '#c33b23'],
+      ['M90 235 L422 101 L184 264 Z', '#fffaf1'],
+      ['M184 264 L422 101 L218 279 L192 324 Z', '#7f241d']
+    ]) {
+      const fold = new Path2D(path);
+      sctx.fillStyle = color;
+      sctx.fill(fold);
+      sctx.stroke(fold);
+    }
 
     const sailGeo = new THREE.PlaneGeometry(2.2, 2.2, 14, 14);
     const sPos = sailGeo.attributes.position;
@@ -9001,20 +9058,20 @@ class SpatialWorld3D {
     sail.position.set(0, 2.60, -0.32);
     boatGroup.add(sail);
 
-    // Stern Stay Rope fastened BEHIND sail to sternpost (never crossing sail face)
+    // Forestay runs from the masthead to the raised bow.
     const stayCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 4.05, -0.35),
-      new THREE.Vector3(0, 0.65, 2.4)
+      new THREE.Vector3(0, .95, -2.84)
     ]);
     const stay = new THREE.Mesh(new THREE.TubeGeometry(stayCurve, 8, 0.015, 6, false), ropeMat);
     boatGroup.add(stay);
 
-    // Stern Brass Lantern
+    // Stern lantern
     const davit = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.72, 8), darkWoodMat);
     davit.position.set(0, 0.80, 2.35);
     boatGroup.add(davit);
 
-    const boatLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 8), brassMat);
+    const boatLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.28, 8), lampMat);
     boatLantern.position.set(0, 1.18, 2.35);
     boatGroup.add(boatLantern);
 
@@ -9728,9 +9785,9 @@ class SpatialWorld3D {
     const { x, y, z } = this.playerPos;
     const camX = x - Math.sin(this.playerYaw) * distance;
     const camZ = z - Math.cos(this.playerYaw) * distance;
-    const camY = Math.max(y + (distance > 5 ? 2.6 : 2.35), this.getTerrainElevation(camX, camZ) + 0.65);
+    const camY = Math.max(y + 2.72, this.getTerrainElevation(camX, camZ) + 0.65);
     this.targetCameraPos.set(camX, camY, camZ);
-    this.targetCameraLook.set(x, y + 1.35, z);
+    this.targetCameraLook.set(x, y + this.followTargetHeight, z);
   }
 
   resetView() {
@@ -10740,7 +10797,7 @@ class SpatialWorld3D {
       if (t >= 1.0 && this.camera.position.distanceTo(this.targetCameraPos) < 0.1) {
         this.isTransitioning = false;
         if (this.isFull3DMode && this.controls) {
-          this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
+          this.controls.target.set(this.playerPos.x, this.playerPos.y + this.followTargetHeight, this.playerPos.z);
           this.controls.update();
         }
       }
@@ -10859,7 +10916,7 @@ class SpatialWorld3D {
         }
         cameraPos.y = Math.max(cameraPos.y, this.cameraFloor.y);
         if (this.controls) {
-          this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
+          this.controls.target.set(this.playerPos.x, this.playerPos.y + this.followTargetHeight, this.playerPos.z);
         }
       }
 
@@ -11114,7 +11171,7 @@ class SpatialWorld3D {
         this.connectBoat.position.y = 0.30 + Math.sin(time * 1.8) * 0.035;
         this.connectBoat.rotation.z = Math.sin(time * 1.4) * 0.025;
         this.connectBoat.rotation.x = Math.cos(time * 1.1) * 0.018;
-        this.connectBoat.rotation.y = Math.sin(time * 0.7) * 0.012;
+        this.connectBoat.rotation.y = this.mooringAngle + Math.sin(time * 0.7) * 0.012;
       } else if (this.origamiBoat) {
         this.origamiBoat.position.y = 0.35 + Math.sin(time * 2.2) * 0.045;
         this.origamiBoat.rotation.z = Math.sin(time * 1.8) * 0.065;

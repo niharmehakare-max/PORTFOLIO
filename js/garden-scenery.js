@@ -4,13 +4,169 @@ class GardenScenery {
     this.world = world;
     this.ridges = this.buildRidges();
     world.scene.add(this.ridges);
+    const landscape = this.createLandscapeBuilder();
+    this.buildHeadlands(landscape);
+    this.buildLighthouse(landscape);
     this.cranes = this.buildCranes();
     this.groundHeight = this.terrainSampler(ground);
+    this.buildWoodlands(landscape);
     this.meadows = this.buildMeadows();
     this.fly(0);
     this.fish = this.buildKoi();
     this.plants = this.buildRiverPlants();
     this.swim(0);
+  }
+
+  // Bake each stretch of distant scenery into one independently culled mesh.
+  createLandscapeBuilder() {
+    const source = new THREE.Group();
+    const palette = new Map();
+    const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const place = (geometry, color, x, y, z, sx = 1, sy = 1, sz = 1, yaw = 0) => {
+      if (!palette.has(color)) palette.set(color, new THREE.MeshBasicMaterial({ color }));
+      const part = new THREE.Mesh(geometry, palette.get(color));
+      source.add(part);
+      part.position.set(x, y, z);
+      part.scale.set(sx, sy, sz);
+      part.rotation.y = yaw;
+    };
+    const rock = new THREE.IcosahedronGeometry(1);
+    const cliff = (x, y, z, width, height, depth, color) =>
+      place(rock, color, x, y, z, width, height, depth, x * 7);
+    // A broken lower edge keeps the branches from forming a straight skirt.
+    const cone = new THREE.ConeGeometry(1, 1, 8, 1, true);
+    const branches = cone.attributes.position;
+    for (let i = 0; i < branches.count; i++) {
+      if (branches.getY(i) > 0) continue;
+      const k = i % 9;
+      const length = k % 2 ? .6 : 1 + .12 * Math.sin(k * Math.PI * .25);
+      branches.setXYZ(i, branches.getX(i) * length, -.17 - .31 * length, branches.getZ(i) * length);
+    }
+    cone.computeVertexNormals();
+    const pine = (x, y, z, h) => {
+      const tint = Math.sin(x * 8 + z * 2);
+      place(cone, tint > 0 ? 0x132e24 : 0x102524, x, y + h * .36, z, h * .31, h * .72, h * .3, x);
+      place(cone, tint > 0 ? 0x1e412c : 0x16302b, x, y + h * .54, z, h * .26, h * .65, h * .26, z);
+      place(cone, tint > 0 ? 0x284631 : 0x1a3930, x, y + h * .73, z, h * .18, h * .54, h * .19, x + 1);
+    };
+    return (name, build) => {
+      build({ place, cliff, pine });
+      source.updateMatrixWorld(true);
+      // The merger detaches its inputs, leaving the staging group empty.
+      const batch = this.world.mergeStationaryMeshes(source.children.slice(), this.world.scene, material);
+      batch.name = name;
+    };
+  }
+
+  buildWoodlands(landscape) {
+    let seed = 3067;
+    const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const trunk = new THREE.CylinderGeometry(.075, .14, 1, 3, 1, true);
+    const crown = new THREE.IcosahedronGeometry(1);
+    // Each stand grows on the actual hill triangles, outside the walking limits.
+    const stands = [
+      [[-59,-69], [-65,-58], [-57,-51], [-66,-36], [-58,-29]],
+      [[-62,-16], [-58,-5], [-61,7], [-55,18]],
+      [[-45,28], [-35,35], [-20,32], [-11,39], [2,42]],
+      [[12,34], [23,38], [32,32], [43,29]],
+      [[57,17], [63,5], [57,-3], [61,-15]],
+      [[58,-24], [67,-32], [58,-47], [62,-57], [57,-68]]
+    ];
+    stands.forEach((stand, sector) => {
+      landscape('Valley grove ' + sector, ({ place, cliff, pine }) => {
+        for (const [cx, cz] of stand) {
+          for (let i = 0; i < 20; i++) {
+            const a = i * 2.4, r = Math.sqrt(random());
+            const x = cx + Math.cos(a) * 10 * r, z = cz + Math.sin(a) * 9 * r;
+            if ((Math.abs(x) < 56 && z < 30) || Math.hypot(x, z + 26) > 74) continue;
+            const y = this.groundHeight(x, z);
+            const h = (3.5 + random() * 5) * (1 - r * .48);
+            if (i % 5 === 0 || z < -70) {
+              cliff(x, y, z, h * .42, h * .2, h * .33, i % 2 ? 0x232f28 : 0x323829);
+              continue;
+            }
+            place(trunk, 0x34241b, x, y + h * .16, z, 1, h * .52, 1);
+            if (i % 9 === 0) {
+              place(crown, 0x622514, x, y + h * .53, z, h * .36, h * .24, h * .32, a);
+              place(crown, 0x88361b, x + h * .12, y + h * .71, z, h * .29, h * .19, h * .28, a);
+              place(crown, 0x783421, x - h * .21, y + h * .62, z, h * .24, h * .17, h * .24, a);
+            } else {
+              pine(x, y + h * .23, z, h * .85);
+            }
+          }
+        }
+      });
+    });
+  }
+
+  buildHeadlands(landscape) {
+    const fir = new THREE.ConeGeometry(1, 1, 5, 1, true);
+    landscape('Wooded headlands', ({ cliff, place }) => {
+      for (const [cx, cz, span, rise] of [[-29,-146,22,6], [23,-143,24,5], [-7,-140,18,2.3], [40,-148,13,3]]) {
+        for (let i = -8; i <= 8; i++) {
+          const x = cx + i * span / 8, z = cz + Math.sin(x) * 1.6;
+          const h = (.86 + .18 * Math.cos(x * .62)) * rise * (1 - i * i / 80);
+          cliff(x, 0, z, 4.3, h, 4.8, 0x26383b);
+          cliff(x, h * .46, z, 3.9, h * .65, 4.2, 0x294739);
+          if (i % 2 === 0) cliff(x, .1, z + 3.7, 2.6, .47 + h * .18, 1.9, 0x35434a);
+          for (let j = -1; j <= 1; j++) {
+            const height = .9 + (.55 + .4 * Math.sin(x * 3 + j)) * Math.min(3, h);
+            place(fir, j ? 0x173329 : 0x21463a, x + j * .94, h * .79 + height / 2, z + j * .31,
+              height * .26, height, height * .23, x);
+          }
+        }
+      }
+    });
+  }
+
+  buildLighthouse(landscape) {
+    const x = -31, z = -128;
+    landscape('West light', ({ place, cliff, pine }) => {
+      cliff(x, .6, z, 7.4, 3.1, 5.6, 0x34404a);
+      cliff(x, 1.9, z, 6.9, 2, 5.1, 0x445940);
+      for (let i = 0; i < 22; i++) {
+        const a = i * 2.4, spread = 6 + 2.5 * Math.sin(i * 5);
+        const h = 1.3 + .8 * Math.sin(i * 1.9);
+        cliff(x + spread * Math.cos(a), .1, z + spread * .63 * Math.sin(a), 2.5, h, 2, 0x39404a);
+      }
+      for (const [dx, dz, h] of [[-5,1,4], [-3,-.5,5.5], [-4,0,4.6], [3,-2,3.2], [5,0,3.6]]) {
+        pine(x + dx, 2, z + dz, h);
+      }
+
+      const chalk = 0xffebc6, red = 0xa51f14, iron = 0x162333;
+      const drum = (base, top, bottomRadius, topRadius, color) =>
+        place(new THREE.CylinderGeometry(topRadius, bottomRadius, top - base, 16), color, x, (base + top) / 2, z);
+      drum(2.9, 4.2, 2.1, 1.9, iron);
+      drum(4.2, 7, 1.72, 1.53, chalk);
+      drum(7, 9.4, 1.53, 1.37, red);
+      drum(9.4, 12.4, 1.37, 1.16, chalk);
+      drum(12.4, 12.95, 1.16, 1.84, iron);
+      drum(12.95, 13.12, 1.84, 1.84, red);
+      drum(13.12, 13.67, 1.06, 1.06, iron);
+      drum(15, 15.18, 1.39, 1.39, iron);
+      drum(15.18, 16.12, 1.39, .21, red);
+      drum(16.12, 16.96, .12, .04, iron);
+      const rail = new THREE.TorusGeometry(1.72, .055, 4, 16);
+      rail.rotateX(Math.PI / 2);
+      place(rail, iron, x, 13.9, z);
+      const beam = new THREE.BoxGeometry(1, 1, 1);
+      for (let i = 0; i < 12; i++) {
+        const a = Math.PI * i / 6, dx = Math.sin(a), dz = Math.cos(a);
+        const upright = (r, y, width, h) => place(beam, iron, x + r * dx, y, z + r * dz, width, h, .13, a);
+        upright(1.72, 13.5, .07, .83);
+        if (i % 2 === 0) upright(.96, 14.3, .11, 1.46);
+        if (i % 3 === 0) {
+          upright(1.62, 5.6, .52, 1.14);
+          upright(1.26, 10.86, .43, .92);
+        }
+      }
+    });
+    this.beacon = new THREE.Mesh(new THREE.CylinderGeometry(.94, .94, 1.36, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffdf89, toneMapped: false }));
+    this.beacon.position.set(x, 14.34, z);
+    const halo = this.world.createGlowHalo(0xffb74d, 7, .27);
+    halo.position.copy(this.beacon.position);
+    this.world.scene.add(this.beacon, halo);
   }
 
   buildRidges() {
@@ -46,9 +202,15 @@ class GardenScenery {
         const top = vertex(x, y, z, crest, shade);
         vertex(x * .94, y * .51, -26 - r * c * .94, crest, shade * 1.14);
         vertex(x * .9, -3, -26 - r * c * .9, foot, 1);
+        // Aerial cameras can look into the valley from behind the ridges.
+        // Overlap the next slope and dip below the water across the inlet.
+        const back = radius + (layer === 0 ? 36 : 47);
+        const valley = layer === 0 ? -4 : 1.65 + wave(19) - 6 * inlet;
+        vertex(back * s, valley, -26 - back * c, foot, .86);
         if (i) {
           indices.push(last, top, top+1, last, top+1, last+1,
-            last+1, top+1, top+2, last+1, top+2, last+2);
+            last+1, top+1, top+2, last+1, top+2, last+2,
+            last, last+3, top+3, last, top+3, top);
         }
         last = top;
         if (layer !== 2 || y < 1 || i === count) continue;
@@ -441,6 +603,8 @@ const gardenBayReflection = `
   vec2 ray = waterPosition - cameraPosition.xz;
   float eyeHeight = max(cameraPosition.y - .25, .08);
   float travel = length(ray);
+  // Let the distant water dissolve into the sky beneath the photo horizon.
+  gl_FragColor.a *= 1. - smoothstep(180., 340., travel);
   float facing = travel / max(.01, travel + eyeHeight);
   float deep = smoothstep(0., 18., -78. - waterPosition.y + wave.x * 2.);
   vec3 tint = mix(vec3(.24,.61,.56), vec3(.12,.36,.46), deep) * uBayLight;
@@ -448,10 +612,14 @@ const gardenBayReflection = `
   sea *= 1. + .12 * wave.x + .08 * wave.y;
   if (ray.y < -.01) {
     vec2 slope = vec2(ray.x, eyeHeight) / -ray.y + wave * vec2(.045, .13);
-    vec2 peak = vec2(waterPosition.x, 0.) + slope * (161. + waterPosition.y);
+    // Project the lantern at (-31, 14.34, -128) onto the same ripples as the gate.
+    vec2 light = vec2(waterPosition.x + 31., -14.09) + slope * (128. + waterPosition.y);
+    float lantern = 1. - smoothstep(.46, 2.4, length(light * vec2(1., .45)));
+    sea += vec3(1.,.62,.22) * lantern * (.62 + wave.y * .48) * (1. - .84 * uBayLight.r);
+    vec2 peak = vec2(waterPosition.x, 0.) + slope * (169. + waterPosition.y);
     float ridge = 26. * (1. - pow(min(1., abs(peak.x) / 42.), .75));
     float shadow = (1. - smoothstep(ridge - 2., ridge + 2., peak.y))
-      * (1. - smoothstep(31., 44., abs(peak.x))) * step(-161., waterPosition.y);
+      * (1. - smoothstep(31., 44., abs(peak.x))) * step(-169., waterPosition.y);
     sea = mix(sea, mix(vec3(.26,.34,.43), vec3(.84,.86,.91),
       smoothstep(15., 24., peak.y)) * uBayLight, shadow * .57);
     vec2 gate = vec2(waterPosition.x, 0.) + slope * (126. + waterPosition.y);
