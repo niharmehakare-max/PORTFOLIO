@@ -521,6 +521,8 @@ class SpatialWorld3D {
     this.boardwalkEnds = [-23.75, 22.65];
     this.elevatedTerraces = [];
     this.playerRadius = 0.42;
+    this.restPosition = new THREE.Vector3(Infinity, Infinity, Infinity);
+    this.cameraFloor = new THREE.Vector3(Infinity, 0, Infinity);
     this.playerEyeHeight = 1.85;
     this.playerPos = new THREE.Vector3(0, 0.14, 18);
     this.playerYaw = Math.PI;
@@ -556,6 +558,7 @@ class SpatialWorld3D {
     this.candleLights = [];
     this.glowHalos = [];
     this.waterTimeUniform = { value: 0 };
+    this.wader = { value: new THREE.Vector3() };
     this.rippleTexture = gardenRippleTexture();
     this.bayLight = { value: new THREE.Color(0xffffff) };
     this.lanternLight = { value: 0 };
@@ -654,7 +657,7 @@ class SpatialWorld3D {
     this.buildCoffeeSteamParticles();
     this.buildTeaSteamParticles();
     this.buildWaterSplashParticles();
-    this.prepareSceneBudget();
+    this.prepareSceneBudget(ground);
 
     // TextureLoader returns a texture before its image is available. Keep the
     // poster in place until every initial garden image has finished decoding.
@@ -1717,6 +1720,21 @@ class SpatialWorld3D {
           uniform vec3 uBayLight;
         ` + shader.fragmentShader.replace('#include <fog_fragment>', gardenBayReflection + '\n#include <fog_fragment>');
       }
+      if (surface !== 'stream') {
+        shader.uniforms.uWader = this.wader;
+        shader.fragmentShader = 'uniform vec3 uWader;\n' + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', `
+          if (uWader.z > 0.) {
+            float radius = length(waterPosition - uWader.xy);
+            if (radius < 1.3) {
+              float ring = fract(radius * 1.85 - uWaterTime * 1.8 + wave.y * .055);
+              float foam = (1. - smoothstep(.0, .105, abs(ring - .5))) * (1. - smoothstep(.3, 1.3, radius));
+              gl_FragColor.rgb += vec3(.46, .61, .57) * foam * uWader.z;
+            }
+          }
+          #include <fog_fragment>
+        `);
+      }
     };
     return material;
   }
@@ -1835,7 +1853,7 @@ class SpatialWorld3D {
 
   // Batch fixed opaque geometry by material and neighborhood. Controllers and hit
   // targets keep their original transforms, materials and scene hierarchy.
-  prepareSceneBudget() {
+  prepareSceneBudget(ground) {
     const retained = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.scenery.cranes]);
     const retain = (item) => {
       if (item?.isObject3D) retained.add(item);
@@ -1891,6 +1909,7 @@ class SpatialWorld3D {
     const instanceBounds = new THREE.Box3();
     const bounds = new THREE.Box3();
     const existingDetails = new Set(this.distanceDetails.map(item => item.mesh));
+    const viewBatches = [];
     const uncapped = new Set([this.playerAvatar, this.skyDome, ...this.scenery.fish, ...this.scenery.cranes]);
     const inspect = (mesh) => {
       if (uncapped.has(mesh) || !mesh.visible) return;
@@ -1906,9 +1925,17 @@ class SpatialWorld3D {
         // The source geometry isn't itself an instance. Including its origin
         // makes distant batches intersect the camera even when wholly behind it.
         bounds.makeEmpty();
+        const centers = mesh.userData.cullInstances ? [] : null;
         for (let i = 0; i < mesh.count; i++) {
           mesh.getMatrixAt(i, instanceTransform);
-          bounds.union(instanceBounds.copy(source.boundingBox).applyMatrix4(instanceTransform));
+          instanceBounds.copy(source.boundingBox).applyMatrix4(instanceTransform);
+          bounds.union(instanceBounds);
+          if (centers) centers.push(instanceBounds.applyMatrix4(mesh.matrixWorld).getBoundingSphere(new THREE.Sphere()));
+        }
+        if (centers) {
+          const matrices = mesh.instanceMatrix;
+          matrices.setUsage(THREE.DynamicDrawUsage);
+          viewBatches.push({ mesh, centers, original: matrices.array.slice(), order: new Int32Array(mesh.count).fill(-1) });
         }
         geometry.boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());
         mesh.geometry = geometry;
@@ -1928,8 +1955,89 @@ class SpatialWorld3D {
       }
     };
     this.scene.children.forEach(inspect);
+    this.installViewCulling(viewBatches, ground);
     this.scene.matrixAutoUpdate = false;
     this.updateSceneBudget(true);
+  }
+
+  prepareTerrainPatches(ground) {
+    const geometry = ground.geometry;
+    const { widthSegments, heightSegments } = geometry.parameters;
+    const vertices = geometry.attributes.position;
+    const indices = geometry.index;
+    const patches = [];
+    const point = new THREE.Vector3();
+    // Keep the original grid and all shared edge normals. Only the index list changes.
+    for (let z = 0; z < heightSegments; z += 8) {
+      for (let x = 0; x < widthSegments; x += 8) {
+        const width = Math.min(8, widthSegments - x);
+        const height = Math.min(8, heightSegments - z);
+        const bounds = new THREE.Box3();
+        const faces = new Uint16Array(width * height * 6);
+        for (let row = 0; row <= height; row++) {
+          const start = (z + row) * (widthSegments + 1) + x;
+          for (let col = 0; col <= width; col++) {
+            bounds.expandByPoint(point.fromBufferAttribute(vertices, start + col));
+          }
+          if (row === height) break;
+          const offset = ((z + row) * widthSegments + x) * 6;
+          faces.set(indices.array.subarray(offset, offset + width * 6), row * width * 6);
+        }
+        bounds.applyMatrix4(ground.matrixWorld).expandByScalar(.01);
+        patches.push({ bounds, faces, visible: null });
+      }
+    }
+    indices.setUsage(THREE.DynamicDrawUsage);
+    return frustum => {
+      let changed = false;
+      for (const patch of patches) {
+        const visible = frustum.intersectsBox(patch.bounds);
+        if (patch.visible !== visible) changed = true;
+        patch.visible = visible;
+      }
+      if (!changed) return;
+      let count = 0;
+      for (const patch of patches) {
+        if (!patch.visible) continue;
+        indices.array.set(patch.faces, count);
+        count += patch.faces.length;
+      }
+      geometry.setDrawRange(0, count);
+      if (count) {
+        indices.updateRange.count = count;
+        indices.needsUpdate = true;
+      }
+    };
+  }
+
+  installViewCulling(batches, ground) {
+    const frustum = new THREE.Frustum();
+    const clip = new THREE.Matrix4(), previous = new THREE.Matrix4();
+    const cullTerrain = this.prepareTerrainPatches(ground);
+    // Three updates the camera before this hook, including during photo capture.
+    // Only static, non-shadow-casting batches opt in. Their full bounds stay valid.
+    this.scene.onBeforeRender = (renderer, scene, camera) => {
+      clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      if (clip.equals(previous)) return;
+      previous.copy(clip);
+      frustum.setFromProjectionMatrix(clip);
+      cullTerrain(frustum);
+      for (const { mesh, centers, original, order } of batches) {
+        let count = 0, dirty = false;
+        const matrices = mesh.instanceMatrix;
+        for (let i = 0; i < centers.length; i++) {
+          if (!frustum.intersectsSphere(centers[i])) continue;
+          if (order[count] !== i) {
+            order[count] = i;
+            for (let k = 0; k < 16; k++) matrices.array[count * 16 + k] = original[i * 16 + k];
+            dirty = true;
+          }
+          count++;
+        }
+        mesh.count = count;
+        if (dirty) matrices.needsUpdate = true;
+      }
+    };
   }
 
   mergeStationaryMeshes(objects, parent = this.scene, material = objects[0].material) {
@@ -2705,6 +2813,10 @@ class SpatialWorld3D {
 
   getWalkableHeightAt(x, z, footY = 0) {
     let bestY = this.getTerrainElevation(x, z);
+    // Sample the submerged gravel triangles rather than walking on the water surface.
+    if (Math.abs(x) < 24 && Math.abs(z + 50) < 7 && Math.abs(x) > 2.05) {
+      bestY = this.scenery.groundHeight(x, z);
+    }
     const maxStep = footY + 0.56;
 
     const consider = (h) => {
@@ -2787,6 +2899,7 @@ class SpatialWorld3D {
     const r = this.playerRadius;
 
     for (let iter = 0; iter < 3; iter++) {
+      const startX = pos.x, startZ = pos.z;
       // A. Dynamic Entrance Shoji Doors (solid until opened)
       if (!this.doorsOpen && pos.x > -2.35 - r && pos.x < 2.35 + r && pos.z > -0.25 - r && pos.z < 0.25 + r) {
         const dzNeg = Math.abs(pos.z - (-0.25 - r));
@@ -2794,41 +2907,7 @@ class SpatialWorld3D {
         pos.z = dzPos < dzNeg ? (0.25 + r) : (-0.25 - r);
       }
 
-      // B. Koi Pond River Water & Bridge Side Railings
-      if (pos.z > -56.5 && pos.z < -43.5) {
-        if (Math.abs(pos.x) <= 2.15 && pos.z >= -54.9 && pos.z <= -45.1) {
-          // Keep player inside bridge deck vermilion handrails
-          const maxBridgeX = 1.82 - r;
-          if (pos.x < -maxBridgeX) pos.x = -maxBridgeX;
-          if (pos.x > maxBridgeX) pos.x = maxBridgeX;
-        } else if (Math.abs(pos.x) > 1.85 && Math.abs(pos.x) < 24.6) {
-          // River banks stop walking onto river water outside the bridge
-          if (pos.z > -50.0) pos.z = -43.5;
-          else pos.z = -56.5;
-        }
-      }
-
-      // C. Deep Ocean Shoreline, Pier Corridor & Waterfront Terrace Bounds
-      if (pos.z < -77.25) {
-        if (pos.z <= -85.35) {
-          if (pos.x < -3.42) pos.x = -3.42;
-          if (pos.x > 3.42) pos.x = 3.42;
-          if (pos.z < -92.1) pos.z = -92.1;
-        } else if (Math.abs(pos.x) <= 1.62) {
-          if (pos.z < -78.2) {
-            if (pos.x < -1.35) pos.x = -1.35;
-            if (pos.x > 1.35) pos.x = 1.35;
-          }
-        } else if (pos.z < -81.2) {
-          if (pos.x < -3.42) pos.x = -3.42;
-          if (pos.x > 3.42) pos.x = 3.42;
-          pos.z = -85.35;
-        } else {
-          pos.z = -77.25;
-        }
-      }
-
-      // D. Registered Static World Object Colliders
+      // Banks are walkable. Only the physical rails, boat and other solids block movement.
       for (let i = 0; i < this.staticColliders.length; i++) {
         const c = this.staticColliders[i];
         if (c.maxY <= footY + 0.44 || c.minY >= footY + 1.82) continue;
@@ -2871,6 +2950,7 @@ class SpatialWorld3D {
           }
         }
       }
+      if (pos.x === startX && pos.z === startZ) break;
     }
   }
 
@@ -3042,6 +3122,7 @@ class SpatialWorld3D {
     const mossRimGeo = new THREE.TorusGeometry(0.95, 0.08, 5, 8, Math.PI);
     const slabInst = new THREE.InstancedMesh(slabGeo, stoneMat, steppingStones.length);
     const mossInst = new THREE.InstancedMesh(mossRimGeo, mossRimMat, steppingStones.length);
+    slabInst.userData.cullInstances = mossInst.userData.cullInstances = true;
     slabInst.receiveShadow = true;
     slabInst.frustumCulled = false;
     mossInst.frustumCulled = false;
@@ -3912,6 +3993,7 @@ class SpatialWorld3D {
       }
     }
     const bankInst = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), stoneMat, bankStones.length);
+    bankInst.userData.cullInstances = true;
     bankInst.frustumCulled = false;
     const bsDummy = new THREE.Object3D();
     bankStones.forEach((bs, idx) => {
@@ -3964,6 +4046,7 @@ class SpatialWorld3D {
 
     // 3. Arched Handrails & Giboshi Onion-Bulb Post Caps
     [-1.95, 1.95].forEach(ox => {
+      this.addBoxCollider(ox, -50, .07, 4.8, -.6, 2.2);
       const railCurve = new THREE.QuadraticBezierCurve3(
         new THREE.Vector3(ox, 0.95, 4.8),
         new THREE.Vector3(ox, 2.45, 0),
@@ -8437,12 +8520,14 @@ class SpatialWorld3D {
     addRailSegment(3.72, -7.2, 3.72, -14.45);
     addRailSegment(-3.72, -14.45, 3.72, -14.45);
 
-    // Subtle pier/terrace edge colliders so players stay safely inside cedar boardwalk
-    this.addBoxCollider(-1.82, -82.2, 0.14, 3.2, 0, 2.0);
-    this.addBoxCollider(1.82, -82.2, 0.14, 3.2, 0, 2.0);
-    this.addBoxCollider(-3.82, -88.9, 0.14, 3.8, 0, 2.0);
-    this.addBoxCollider(3.82, -88.9, 0.14, 3.8, 0, 2.0);
-    this.addBoxCollider(0, -92.55, 3.9, 0.16, 0, 2.0);
+    // Block both sides of the rails, including the shoulders of the wider deck.
+    for (const side of [-1, 1]) {
+      this.addBoxCollider(side * 1.82, -82, .14, 3.2, 0, 2);
+      this.addBoxCollider(side * 2.77, -85.2, 1.05, .08, 0, 2);
+      this.addBoxCollider(side * 3.82, -88.9, .14, 3.8, 0, 2);
+    }
+    this.addBoxCollider(0, -92.55, 3.9, .16, 0, 2);
+    this.addBoxCollider(5.9, -89, .93, 2.53, 0, 2);
 
     // Warm Maritime Corner Lanterns at North Overlook Corners
     [-1.35, 1.35].forEach((lx, idx) => {
@@ -9714,6 +9799,7 @@ class SpatialWorld3D {
     let name;
     const lookout = this.planes?.checkLocation(x, z);
     if (lookout) name = lookout;
+    else if (this.waterDepthAt(x, z, this.getWalkableHeightAt(x, z, this.playerPos.y)) > 0) name = z < -76 ? 'Harbor shallows' : 'Koi River';
     else if (nearby) name = this.destination(nearby).zone;
     else if (Math.abs(x) < 3 && Math.abs(z + 50) <= 7) name = 'Koi Bridge';
     else if (Math.abs(x) < 5 && Math.abs(z + 34) < 5) name = 'Tea Gazebo';
@@ -9731,6 +9817,12 @@ class SpatialWorld3D {
       if (here) button.setAttribute('aria-current', 'location');
       else button.removeAttribute('aria-current');
     }
+  }
+
+  waterDepthAt(x, z, y) {
+    if (z < -76 && (Math.abs(x) > 2.05 || z < -77.9)) return Math.max(0, .25 - y);
+    if (Math.abs(z + 50) < 7 && Math.abs(x) < 24) return Math.max(0, .04 - y);
+    return 0;
   }
 
   stepZone(direction) {
@@ -10659,7 +10751,8 @@ class SpatialWorld3D {
     if (this.isFull3DMode && !this.photoMode.active) {
       const isSprint = (this.keys.ShiftLeft || this.keys.ShiftRight || (this.touchJoystick && this.touchJoystick.sprint));
       const sprint = isSprint ? 1.45 : 1.0;
-      const moveSpeed = 4.6 * sprint * delta;
+      const depth = this.waterDepthAt(this.playerPos.x, this.playerPos.z, this.playerPos.y);
+      const moveSpeed = 4.6 * sprint * delta / (1 + depth);
       forward.y = 0;
       if (forward.lengthSq() > 0.001) forward.normalize();
       else forward.set(0, 0, -1);
@@ -10694,8 +10787,10 @@ class SpatialWorld3D {
         this.playerYaw = Math.atan2(moveDelta.x, moveDelta.z);
       }
 
-      if (!this.isTransitioning) {
-        // Resolve solid colliders directly on character feet/body with smooth wall-sliding
+      // Static terrain and solids need no repeat solve while the feet stay planted.
+      const resting = !isMoving && this.isGrounded && this.playerVy === 0 &&
+        this.restDoorsOpen === this.doorsOpen && this.restPosition.equals(this.playerPos);
+      if (!this.isTransitioning && !resting) {
         this.resolvePlayerCollisions(this.playerPos, oldPy);
       }
 
@@ -10706,9 +10801,8 @@ class SpatialWorld3D {
       // Terrain, Hill, Bridge, Pier Elevation, Gravity & Space Jump Physics
       const px = this.playerPos.x;
       const pz = this.playerPos.z;
-      const walkableY = this.getWalkableHeightAt(px, pz, this.playerPos.y);
-
       if (!this.isTransitioning) {
+        const walkableY = resting ? oldPy : this.getWalkableHeightAt(px, pz, oldPy);
         if (this.keys.Space && this.isGrounded) {
           this.playerVy = 6.2;
           this.isGrounded = false;
@@ -10729,6 +10823,11 @@ class SpatialWorld3D {
           this.playerPos.y += (walkableY - this.playerPos.y) * Math.min(1, 14 * delta);
           this.isGrounded = true;
         }
+        if (!resting && this.isGrounded && Math.abs(walkableY - this.playerPos.y) < .00001) {
+          this.playerPos.y = walkableY;
+          this.restPosition.copy(this.playerPos);
+          this.restDoorsOpen = this.doorsOpen;
+        }
 
         // Shift follow camera + OrbitControls target by exact resolved character displacement
         const dpx = this.playerPos.x - oldPx;
@@ -10738,16 +10837,20 @@ class SpatialWorld3D {
         this.camera.position.y += dpy;
         this.camera.position.z += dpz;
 
-        const camTerrainFloor = this.getTerrainElevation(this.camera.position.x, this.camera.position.z) + 0.55;
-        if (this.camera.position.y < camTerrainFloor) {
-          this.camera.position.y = camTerrainFloor;
+        const cameraPos = this.camera.position;
+        if (cameraPos.x !== this.cameraFloor.x || cameraPos.z !== this.cameraFloor.z) {
+          this.cameraFloor.set(cameraPos.x, this.getTerrainElevation(cameraPos.x, cameraPos.z) + .55, cameraPos.z);
         }
+        cameraPos.y = Math.max(cameraPos.y, this.cameraFloor.y);
         if (this.controls) {
           this.controls.target.set(this.playerPos.x, this.playerPos.y + 1.35, this.playerPos.z);
         }
       }
 
       const actualMoveSq = (this.playerPos.x - oldPx) * (this.playerPos.x - oldPx) + (this.playerPos.z - oldPz) * (this.playerPos.z - oldPz);
+      const wading = this.waterDepthAt(px, pz, this.playerPos.y) > 0;
+      const wake = wading && actualMoveSq > 0 && !this.reduceAmbientMotion.matches;
+      this.wader.value.set(px, pz, wake ? 1 : wading ? Math.max(0, this.wader.value.z - delta * 2) : 0);
       this.planes.animate(time);
       this.updatePlayerAvatarAnimation(delta, isMoving ? actualMoveSq : 0, sprint, time);
       // Flush the last step when movement ends, even inside the throttle window.
@@ -10764,8 +10867,8 @@ class SpatialWorld3D {
         if (this.stepTimer > (sprint > 1 ? 0.22 : 0.35)) {
           this.stepTimer = 0;
           let surface = 'wood';
-          if (this.playerPos.y > 0.35 && pz < -45) surface = 'wood';
-          else if (pz < -76 && Math.abs(px) > 2.1) surface = 'water';
+          if (wading) surface = 'water';
+          else if (this.playerPos.y > 0.35 && pz < -45) surface = 'wood';
           else if (Math.abs(px) > 3.5) surface = 'stone';
           this.audioEngine.playFootstep(surface);
         }
@@ -10837,6 +10940,7 @@ class SpatialWorld3D {
     }
 
     // 20a. GPU Vertex Shader Water Time Uniform (zero CPU vertex loop)
+    if (!this.isFull3DMode || this.photoMode.active) this.wader.value.z = 0;
     this.waterTimeUniform.value = time;
 
     // 21. Sakura Drifting Petals

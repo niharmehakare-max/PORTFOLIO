@@ -5,7 +5,8 @@ class GardenScenery {
     this.ridges = this.buildRidges();
     world.scene.add(this.ridges);
     this.cranes = this.buildCranes();
-    this.meadows = this.buildMeadows(ground);
+    this.groundHeight = this.terrainSampler(ground);
+    this.meadows = this.buildMeadows();
     this.fly(0);
     this.fish = this.buildKoi();
     this.plants = this.buildRiverPlants();
@@ -72,8 +73,8 @@ class GardenScenery {
     return new THREE.Mesh(geometry, material);
   }
 
-  buildMeadows(ground) {
-    // Place roots on the rendered triangles, including between grid samples.
+  terrainSampler(ground) {
+    // Share the exact triangle interpolation between wildflower roots and wading.
     const { width, height, widthSegments: sx, heightSegments: sz } = ground.geometry.parameters;
     const vertices = ground.geometry.attributes.position;
     function surface(x, z) {
@@ -86,6 +87,11 @@ class GardenScenery {
         : vertices.getY(i + sx + 2) * (dx + dz - 1) + (1 - dx) * left + (1 - dz) * right;
       return y + ground.position.y;
     }
+    return surface;
+  }
+
+  buildMeadows() {
+    const surface = this.groundHeight;
     let seed = 723;
     const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
     const material = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, vertexColors: true });

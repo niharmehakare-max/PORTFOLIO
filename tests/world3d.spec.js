@@ -78,6 +78,41 @@ test('explore the garden, follow routes and collect paper planes', async ({ page
     expect(labels[1]).toContain('Dock');
   });
 
+  await test.step('wade across both banks and the shore without crossing rails', async () => {
+    const result = await page.evaluate(() => {
+      const w = spatialWorld;
+      function walk(x, z, dx, dz, steps) {
+        const pos = new THREE.Vector3(x, w.getWalkableHeightAt(x, z, 1), z);
+        let depth = 0;
+        for (let i = 0; i < steps; i++) {
+          pos.x += dx;
+          pos.z += dz;
+          w.resolvePlayerCollisions(pos, pos.y);
+          pos.y = w.getWalkableHeightAt(pos.x, pos.z, pos.y);
+          depth = Math.max(depth, w.waterDepthAt(pos.x, pos.z, pos.y));
+        }
+        return { x: pos.x, z: pos.z, depth };
+      }
+      return {
+        north: walk(6, -42, 0, -.12, 140),
+        south: walk(-6, -58, 0, .12, 140),
+        beach: walk(11, -76, 0, -.12, 100),
+        bridge: walk(0, -50, .12, 0, 40),
+        outside: walk(4, -50, -.12, 0, 40),
+        pier: walk(0, -82, .12, 0, 40)
+      };
+    });
+    expect(result.north.z).toBeLessThan(-57);
+    expect(result.south.z).toBeGreaterThan(-43);
+    expect(result.north.depth).toBeGreaterThan(.5);
+    expect(result.south.depth).toBeGreaterThan(.5);
+    expect(result.beach.z).toBeCloseTo(-88);
+    expect(result.beach.depth).toBeGreaterThan(0);
+    expect(result.bridge.x).toBeLessThan(1.95);
+    expect(result.outside.x).toBeGreaterThan(1.95);
+    expect(result.pier.x).toBeLessThan(1.82);
+  });
+
   await test.step('complete and replay the hunt', async () => {
     await location.click();
     await map.locator('#find-plane').click();
@@ -170,6 +205,25 @@ test('explore the garden, follow routes and collect paper planes', async ({ page
     expect(scenery.near).toBe(6);
     expect(scenery.far).toBe(0);
     expect(scenery.modes).toEqual([[true, 1], [true, .53], [false, 0]]);
+  });
+  await test.step('restore terrain when the camera turns back from the sky', async () => {
+    const ranges = await page.evaluate(() => {
+      const w = spatialWorld;
+      const ground = w.scene.children.find(o => o.geometry?.attributes.meadow);
+      const camera = w.camera.clone();
+      camera.position.set(0, 15, 0);
+      const counts = [30, 0, 30].map(y => {
+        camera.lookAt(0, y, .01);
+        camera.updateMatrixWorld();
+        w.scene.onBeforeRender(w.renderer, w.scene, camera);
+        return ground.geometry.drawRange.count;
+      });
+      w.scene.onBeforeRender(w.renderer, w.scene, w.camera);
+      return counts;
+    });
+    expect(ranges[0]).toBe(0);
+    expect(ranges[1]).toBeGreaterThan(0);
+    expect(ranges[2]).toBe(0);
   });
   expect(errors).toEqual([]);
 });
